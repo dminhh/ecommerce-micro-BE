@@ -15,12 +15,12 @@
     <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <java.version>17</java.version>
-        <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
-        <spring-boot.repackage.skip>true</spring-boot.repackage.skip>
+        <springdoc.version>2.1.0</springdoc.version>
+        <commons.lang3.version>3.15.0</commons.lang3.version>
+        <spring.web.version>6.1.11</spring.web.version>
+<!--        <hibernate.jpamodelgen.version>5.4.9.Final</hibernate.jpamodelgen.version>-->
+<!--        <hibernate.core.version>6.5.2.Final</hibernate.core.version>-->
+        <hibernate.version>6.5.2.Final</hibernate.version>
     </properties>
     <dependencies>
         <dependency>
@@ -40,28 +40,30 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.1.0</version>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>3.15.0</version>
+            <version>${commons.lang3.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <version>6.1.11</version>
+            <version>${spring.web.version}</version>
         </dependency>
         <dependency>
             <groupId>org.hibernate</groupId>
             <artifactId>hibernate-jpamodelgen</artifactId>
-            <version>5.4.9.Final</version>
+<!--            <version>${hibernate.jpamodelgen.version}</version>-->
+            <version>${hibernate.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
-            <version>6.5.2.Final</version>
+<!--            <version>${hibernate.core.version}</version>-->
+            <version>${hibernate.version}</version>
             <type>pom</type>
         </dependency>
         <dependency>
@@ -85,6 +87,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
     </dependencies>
 
