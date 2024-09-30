@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: Identify service
+          uri:
+          predicates:
+            - Path=/api/ident/**
+          filters:
+            - JWTTokenFilter
+eureka:
+  client:
+    service-url:
+      default-zone: http://localhost:8765/eureka
