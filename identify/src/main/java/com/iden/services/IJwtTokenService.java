@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 @Service
 public interface IJwtTokenService {
     String generateToken(Account account);
-//    Integer getAccountId(String token);
+    Integer getAccountId(String token);
     String getUsernameByRequest(HttpServletRequest request);
     boolean validateToken(String token);
 }
