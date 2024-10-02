@@ -1,17 +1,19 @@
-package com.common.validations.login;
+package com.iden.validators;
 
-import com.common.validations.login.vldt.ValidDateOfBirthVld;
+import com.iden.validators.vldt.ValueRole;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
 @Documented
-@Constraint(validatedBy = ValidDateOfBirthVld.class)
+@Constraint(validatedBy = ValueRole.class)
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ValidDateOfBirth {
-    String message() default "User cant under 18 years old";
+public @interface IValueRole {
+    String message() default "Role invalid";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

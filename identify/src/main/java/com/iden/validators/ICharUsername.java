@@ -1,17 +1,19 @@
-package com.common.validations.login;
+package com.iden.validators;
 
-import com.common.validations.login.vldt.ValidPasswordCharacterVld;
+import com.iden.validators.vldt.CharUsername;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
 @Documented
-@Constraint(validatedBy = ValidPasswordCharacterVld.class)
+@Constraint(validatedBy = CharUsername.class)
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ValidPasswordCharacter {
-    String message() default "Password only A - Z, a - z, 0 - 9";
+public @interface ICharUsername {
+    String message() default "Username only contains a-z A-Z 0-9";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

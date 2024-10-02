@@ -22,12 +22,9 @@
 		<developer/>
 	</developers>
     <modules>
-        <module>gateway</module>
 		<module>common</module>
 		<module>logger</module>
 		<module>identify</module>
-        <module>eureka</module>
-		<module>info</module>
 	</modules>
     <scm>
 		<connection/>

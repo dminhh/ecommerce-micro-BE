@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
                 description = "API documentation"
         ),
         servers = {
-                @Server(url = "http://localhost:8080", description = "Local server")
+                @Server(url = "http://localhost:6061", description = "Identify Service")
         }
 )
 public class OpenAPIConfig {

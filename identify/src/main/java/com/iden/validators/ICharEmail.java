@@ -1,17 +1,17 @@
-package com.common.validations.login;
+package com.iden.validators;
 
-import com.common.validations.login.vldt.ValidDateOfBirthInputVld;
+import com.iden.validators.vldt.CharEmail;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
 @Documented
-@Constraint(validatedBy = ValidDateOfBirthInputVld.class)
+@Constraint(validatedBy = CharEmail.class)
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ValidDateOfBirthInput {
-    String message() default "Date ob birth not yyyy-mm-dd";
+public @interface ICharEmail {
+    String message() default "Email invalid";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }
