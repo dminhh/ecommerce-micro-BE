@@ -5,10 +5,14 @@ import com.iden.models.Account;
 import java.util.Optional;
 
 public interface IAccountService {
+    //get account
     Optional<Account> getAccountById(int id);
-    Optional<Account> getAccountByEmail(String email);
-    boolean checkIfPhoneExist(String phone);
     Optional<Account> getAccountByUsername(String username);
-    boolean createAccount(Account account);
-    boolean delete(Account account);
+    //create delete
+    void createAccount(Account account);
+    void deleteAccount(Account account);
+    //validate
+    boolean checkIfUsernameExists(String username);
+    boolean checkIfEmailExists(String email);
+    boolean checkIfPhoneExists(String phone);
 }

@@ -4,6 +4,8 @@ import com.iden.models.Account;
 import com.iden.repositories.IAccountRepository;
 import com.iden.services.IAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +13,7 @@ import java.util.Optional;
 import static com.iden.repositories.IAccountRepository.Specs.*;
 
 @Service
+@EnableAsync(proxyTargetClass = true)
 public class AccountService implements IAccountService {
     @Autowired
     private IAccountRepository accountRepository;
@@ -20,32 +23,37 @@ public class AccountService implements IAccountService {
     }
 
     @Override
-    public Optional<Account> getAccountByEmail(String email) {
-        return accountRepository.findOne(byEmail(email));
-    }
-
-    @Override
-    public boolean checkIfPhoneExist(String phone) {
-        return accountRepository.exists(byPhone(phone));
-    }
-
-    @Override
     public Optional<Account> getAccountByUsername(String username) {
         return accountRepository.findOne(byUsername(username));
     }
 
     @Override
     @Transactional
-    public boolean createAccount(Account account) {
-        Account account1 = accountRepository.save(account);
-        return account1 != null;
+    @Async("TransactionalExecutor")
+    public void createAccount(Account account) {
+        accountRepository.save(account);
     }
 
     @Override
     @Transactional
-    public boolean delete(Account account) {
-        int id = account.getId();
+    @Async("TransactionalExecutor")
+    public void deleteAccount(Account account) {
         accountRepository.delete(account);
-        return !accountRepository.existsById(id);
+    }
+
+    @Override
+    public boolean checkIfUsernameExists(String username) {
+        return accountRepository.exists(byUsername(username));
+    }
+
+    @Override
+    public boolean checkIfEmailExists(String email) {
+        return accountRepository.exists(byEmail(email));
+    }
+
+    @Override
+    public boolean checkIfPhoneExists(String phone) {
+        return accountRepository.exists(byPhone(phone));
     }
 }
+
