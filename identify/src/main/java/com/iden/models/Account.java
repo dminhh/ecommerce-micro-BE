@@ -1,5 +1,6 @@
 package com.iden.models;
 
+import com.iden.models.ENUM.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -28,6 +29,8 @@ public class Account implements UserDetails {
     private String phone;
     @Column(name = "email")
     private String email;
+    @Enumerated(EnumType.STRING)
+    private Role role;
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();

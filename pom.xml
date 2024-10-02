@@ -34,7 +34,6 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
-		<eureka.version>4.1.1</eureka.version>
 <!--	Cac thu vien bo sung	 -->
 		<httpcomponents.version>4.5.13</httpcomponents.version>
 		<woodstox.version>6.4.0</woodstox.version>
@@ -46,16 +45,6 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<version>1.18.30</version>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
-			<version>${eureka.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-			<version>${eureka.version}</version>
 		</dependency>
 <!--		Duoi day la cac thu vien them vao do co thong bao lo hong ve bao mat -->
 		<dependency>
