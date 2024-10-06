@@ -28,6 +28,11 @@ public class AccountService implements IAccountService {
     }
 
     @Override
+    public Optional<Account> getAccountByEmail(String email) {
+        return accountRepository.findOne(byEmail(email));
+    }
+
+    @Override
     @Transactional
     @Async("TransactionalExecutor")
     public void createAccount(Account account) {
