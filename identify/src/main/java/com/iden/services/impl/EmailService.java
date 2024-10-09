@@ -17,11 +17,13 @@ public class EmailService implements IEmailService {
     @Async("MailExecutor")
     @Override
     public void sendEmail(String from, String to, String subject, String body) {
+        String sub = "Valid Account ";
+        String bod = "This is OTP code for your account";
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(to);
-        message.setSubject(subject);
-        message.setText(body);
+        message.setSubject(sub + subject);
+        message.setText(bod + body);
         mailSender.send(message);
     }
 

@@ -9,6 +9,8 @@ import java.util.Optional;
 @Service
 public interface IOTPService {
     Optional<OTP> getOTPByOTPCode(String otpCode);
-    String getOTPService(int accountid);
-    void deleteOTPOutOfDate(int accountid);
+    Optional<OTP> getOTPByAccountId(int accountid);
+    void deleteOTPByAccountId(int accountid);
+    void deleteOTPByOTPCode(String otpCode);
+
 }

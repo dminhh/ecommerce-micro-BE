@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static com.iden.repositories.IOTPRepository.Specs.*;
@@ -29,23 +30,31 @@ public class OTPService implements IOTPService {
      * Tai 1 thoi diem nhat dinh chi cho phep toi da 1 ma OTP cung xuat hien tren 1 tai khoan, ma OTP co thoi gian ton tai 2p
      */
     @Override
-    public String getOTPService(int accountid) {
+    public Optional<OTP> getOTPByAccountId(int accountid) {
         Optional<OTP> otp = otpRepository.findOne(byAccountId(accountid));
         if (otp.isPresent()) {
-            return otp.get().getOtp();
+            return otp;
         } else {
-            return GenerateOTPCode.getOTPCode();
+            OTP o = OTP.builder()
+                    .accountid(accountid)
+                    .otp(GenerateOTPCode.getOTPCode())
+                    .created(LocalDateTime.now())
+                    .build();
+            return Optional.of(otpRepository.save(o));
         }
     }
 
     @Override
-    @Scheduled(fixedRate = 120000) //xoa ke tu luc goi ham sau 2 phut
-    public void deleteOTPOutOfDate(int accountid) {
-        String otp = getOTPService(accountid);
-        if (otp != null) {
+    public void deleteOTPByAccountId(int accountid) {
+        Optional<OTP> otp = getOTPByAccountId(accountid);
+        if (otp.isPresent()) {
             otpRepository.delete(byAccountId(accountid));
         }
     }
 
+    @Override
+    public void deleteOTPByOTPCode(String otpCode) {
+        otpRepository.delete(byOTPCode(otpCode));
+    }
 
 }

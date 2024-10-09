@@ -23,5 +23,7 @@ public class OTP {
     @Builder.Default
     private LocalDateTime created = LocalDateTime.now();
     @Builder.Default
+    //gia tri in Use su dung o day co nghia la trong khoang thoi gian 2 phut,
+    // OTP da duoc su dung hay chua
     private boolean inUse = false;
 }

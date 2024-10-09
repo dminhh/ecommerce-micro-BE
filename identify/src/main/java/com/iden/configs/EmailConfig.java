@@ -15,7 +15,7 @@ public class EmailConfig {
         mailSender.setHost("smtp.gmail.com");
         mailSender.setPort(587);
         mailSender.setUsername("montoan01102002@gmail.com");
-        mailSender.setPassword("kmoyhpdcxppsgdje"); // can 1 mail khac de dat lai phan key nay
+        mailSender.setPassword("gvmamfzgcgtttayx"); // can 1 mail khac de dat lai phan key nay
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth", "true");
