@@ -8,6 +8,11 @@ spring:
     hibernate:
       ddl-auto: update
     database-platform: org.hibernate.dialect.MySQLDialect
+    properties:
+      javax:
+        persistence:
+          validation:
+            mode: none
   batch:
     job:
       enabled: false
