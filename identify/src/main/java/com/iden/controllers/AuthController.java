@@ -42,8 +42,9 @@ public class AuthController {
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
      */
     @PostMapping("/login")
-    public ResponseEntity<DataOutput<Object>> login(@Valid @RequestHeader LoginInputDTO inputDTO) {
+    public ResponseEntity<DataOutput<Object>> login(@Valid @RequestBody LoginInputDTO inputDTO) {
         try {
+            log.info("login da vao");
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByUsername(inputDTO.getUsername());
             if (account.isPresent()) {
