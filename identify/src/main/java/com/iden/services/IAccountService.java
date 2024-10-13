@@ -8,6 +8,7 @@ public interface IAccountService {
     //get account
     Optional<Account> getAccountById(int id);
     Optional<Account> getAccountByUsername(String username);
+    Optional<Account> getAccountByEmail(String email);
     //create delete
     void createAccount(Account account);
     void deleteAccount(Account account);
