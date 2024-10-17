@@ -11,7 +11,7 @@ public interface AccountMapper {
     AccountMapper INSTANCE = Mappers.getMapper(AccountMapper.class);
     @Mapping(source = "regis.username", target = "username")
     @Mapping(source = "regis.password", target = "password")
-    @Mapping(source = "regis.phone", target = "phone")
+//    @Mapping(source = "regis.phone", target = "phone")
     @Mapping(source = "regis.email", target = "email")
     @Mapping(source = "role", target = "role")
     Account registryInputToAccount(RegistryInputDTO regis, Role role);

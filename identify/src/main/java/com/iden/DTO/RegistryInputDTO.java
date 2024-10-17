@@ -17,8 +17,8 @@ public class RegistryInputDTO {
     private String password;
     @ICharEmail
     private String email;
-    @ICharPhone
-    private String phone;
-    @IValueRole
+//    @ICharPhone
+//    private String phone;
+//    @IValueRole
     private String role;
 }

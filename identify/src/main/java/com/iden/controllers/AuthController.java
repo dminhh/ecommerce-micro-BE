@@ -142,6 +142,7 @@ public class AuthController {
      */
     @PostMapping("/registry")
     public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInputDTO inputDTO) {
+        log.info("register");
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             if (accountService.checkIfUsernameExists(inputDTO.getUsername())) {
@@ -152,11 +153,17 @@ public class AuthController {
                 dataOutput.setMessage("Email da ton tai");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
-            if (accountService.checkIfPhoneExists(inputDTO.getPhone())) {
-                dataOutput.setMessage("So dien thoai da ton tai");
-                return ResponseEntity.badRequest().body(dataOutput);
+//            if (accountService.checkIfPhoneExists(inputDTO.getPhone())) {
+//                dataOutput.setMessage("So dien thoai da ton tai");
+//                return ResponseEntity.badRequest().body(dataOutput);
+//            }
+            Role role;
+            if(inputDTO.getRole()==null){
+                role=Role.CUSTOMER;
             }
-            Role role = Role.valueOf(inputDTO.getRole());
+            else {
+                role=Role.valueOf(inputDTO.getRole());
+            }
             accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
             dataOutput.setSuccess(true)
                     .setData(null)
