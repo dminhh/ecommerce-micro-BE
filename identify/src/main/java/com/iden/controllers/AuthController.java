@@ -1,5 +1,6 @@
 package com.iden.controllers;
 
+import com.common.utils.ApiResponseUtil;
 import com.iden.DTO.ChangeInputDTO;
 import com.iden.DTO.DataOutput;
 import com.iden.DTO.LoginInputDTO;
@@ -16,6 +17,8 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -37,32 +40,40 @@ public class AuthController {
     @Autowired
     private IOTPService otpService;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     /**
      * Chuc nang dang nhap
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
      */
     @PostMapping("/login")
-    public ResponseEntity<DataOutput<Object>> login(@Valid @RequestBody LoginInputDTO inputDTO) {
+    public  ResponseEntity<Object> login(@Valid @RequestBody LoginInputDTO inputDTO) {
         try {
             log.info("login da vao");
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByUsername(inputDTO.getUsername());
-            if (account.isPresent()) {
+//check pass
+//            PasswordEncoder passwordEncoder  = new BCryptPasswordEncoder(10);
+            if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(),account.get().getPassword())) {
                 String JWT = jwtTokenService.generateToken(account.get());
                 log.info("Got JWT : {}", JWT);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
-                return ResponseEntity.ok(dataOutput);
+                return ApiResponseUtil.ok(JWT);
+//                        ResponseEntity.ok(dataOutput);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
-                return ResponseEntity.badRequest().body(dataOutput);
+                return ApiResponseUtil.invalidated(null,"Dang nhap khong thanh cong");
+//                        ResponseEntity.badRequest().body(dataOutput);
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ApiResponseUtil.error("Lỗi server");
+//                    ResponseEntity.badRequest().body(
+//                    DataOutput.builder()
+//                            .message("Gap loi server, kiem tra log")
+//                            .build()
+//            );
         }
     }
 
@@ -144,6 +155,7 @@ public class AuthController {
     public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInputDTO inputDTO) {
         log.info("register");
         try {
+//            PasswordEncoder passwordEncoder  = new BCryptPasswordEncoder(10);
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             if (accountService.checkIfUsernameExists(inputDTO.getUsername())) {
                 dataOutput.setMessage("Username da ton tai");
@@ -164,6 +176,7 @@ public class AuthController {
             else {
                 role=Role.valueOf(inputDTO.getRole());
             }
+            inputDTO.setPassword(passwordEncoder.encode(inputDTO.getPassword()));
             accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
             dataOutput.setSuccess(true)
                     .setData(null)
