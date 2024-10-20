@@ -1,4 +1,4 @@
-package com.common.utils;
+package com.common.controllers;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;

@@ -1,6 +1,6 @@
 package com.iden.controllers;
 
-import com.common.utils.ApiResponseUtil;
+import com.common.controllers.ApiResponseUtil;
 import com.iden.DTO.ChangeInputDTO;
 import com.iden.DTO.DataOutput;
 import com.iden.DTO.LoginInputDTO;
@@ -17,7 +17,6 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
