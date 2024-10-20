@@ -1,11 +1,11 @@
-package com.common.utils;
+package com.common.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 public class ApiResponseUtil {
     public static <T> ResponseEntity<Object> ok(T data) {
-        return ResponseEntity.status((HttpStatus.OK)).body(new ApiResponse<T>(true, data,
+        return ResponseEntity.status((HttpStatus.OK)).body(new ApiResponse<>(true, data,
 //                HttpStatus.OK.value(),
                 "ok"));
     }
