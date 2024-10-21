@@ -12,15 +12,6 @@
     <groupId>com.iden</groupId>
     <artifactId>identify</artifactId>
 
-    <properties>
-        <java.version>17</java.version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <org.mapstruct.version>1.4.2.Final</org.mapstruct.version>
-        <project.parent.version>0.0.1-SNAPSHOT</project.parent.version>
-        <lombok.version>1.18.30</lombok.version>
-        <lombok.mapstruct.binding>0.2.0</lombok.mapstruct.binding>
-        <jjwt.version>0.11.5</jjwt.version>
-    </properties>
     <dependencies>
         <dependency>
             <groupId>com.common</groupId>

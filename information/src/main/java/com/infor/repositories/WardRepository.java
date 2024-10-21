@@ -1,25 +1,23 @@
-package com.iden.repositories;
+package com.infor.repositories;
 
-import com.iden.models.OTP;
+import com.infor.models.Ward;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
-
 @Repository
 @EnableJpaRepositories
-public interface IOTPRepository extends JpaRepository<OTP, Integer>, JpaSpecificationExecutor<OTP> {
+public interface WardRepository extends JpaRepository<Ward, Integer>, JpaSpecificationExecutor<Ward> {
     interface Specs{
-        static Specification<OTP> byAccountId(int accountid){
+        static Specification<Ward> byName(String name){
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.equal(root.get("accountid"), accountid);
+                    -> criteriaBuilder.like(root.get("name"), name);
         }
-        static Specification<OTP> byOTPCode(String otp){
+        static Specification<Ward> byDistrictId(int districtId){
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.equal(root.get("otp"), otp);
+                    -> criteriaBuilder.equal(root.get("district_id"), districtId);
         }
-
     }
 }

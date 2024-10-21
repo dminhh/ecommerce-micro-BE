@@ -25,7 +25,8 @@
 		<module>common</module>
 		<module>logger</module>
 		<module>identify</module>
-	</modules>
+        <module>information</module>
+    </modules>
     <scm>
 		<connection/>
 		<developerConnection/>
@@ -34,7 +35,20 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<java.version>17</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<org.mapstruct.version>1.4.2.Final</org.mapstruct.version>
+		<project.parent.version>0.0.1-SNAPSHOT</project.parent.version>
+		<lombok.version>1.18.30</lombok.version>
+		<lombok.mapstruct.binding>0.2.0</lombok.mapstruct.binding>
+		<jjwt.version>0.11.5</jjwt.version>
+		<springdoc.version>2.1.0</springdoc.version>
+		<commons.lang3.version>3.15.0</commons.lang3.version>
+		<spring.web.version>6.1.14</spring.web.version>
+		<hibernate.version>6.5.2.Final</hibernate.version>
 <!--	Cac thu vien bo sung	 -->
+		<xmlunit.core>2.10.0</xmlunit.core>
+		<spring.context>6.1.14</spring.context>
 		<httpcomponents.version>4.5.13</httpcomponents.version>
 		<woodstox.version>6.4.0</woodstox.version>
 		<xstream.version>1.4.20</xstream.version>

@@ -1,6 +1,7 @@
 package com.iden.services;
 
-import com.iden.models.OTP;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.iden.DTO.OTP;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -8,9 +9,6 @@ import java.util.Optional;
 
 @Service
 public interface IOTPService {
-    Optional<OTP> getOTPByOTPCode(String otpCode);
-    Optional<OTP> getOTPByAccountId(int accountid);
-    void deleteOTPByAccountId(int accountid);
-    void deleteOTPByOTPCode(String otpCode);
-
+    OTP getOTPByAccountId(int accountid) throws JsonProcessingException;
+    void deleteOTPByAccountId(int accountid) throws JsonProcessingException;
 }

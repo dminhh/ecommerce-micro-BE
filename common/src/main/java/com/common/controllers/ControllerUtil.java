@@ -1,9 +1,12 @@
 package com.common.controllers;
 
+import com.common.DTO.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
 
-public class ApiResponseUtil {
+@Component
+public class ControllerUtil {
     public static <T> ResponseEntity<Object> ok(T data) {
         return ResponseEntity.status((HttpStatus.OK)).body(new ApiResponse<>(true, data,
 //                HttpStatus.OK.value(),

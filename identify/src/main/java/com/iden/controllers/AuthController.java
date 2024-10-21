@@ -1,6 +1,7 @@
 package com.iden.controllers;
 
-import com.common.controllers.ApiResponseUtil;
+import com.common.controllers.ControllerUtil;
+import com.common.services.IRedisService;
 import com.iden.DTO.ChangeInputDTO;
 import com.iden.DTO.DataOutput;
 import com.iden.DTO.LoginInputDTO;
@@ -8,7 +9,7 @@ import com.iden.DTO.RegistryInputDTO;
 import com.iden.mappers.AccountMapper;
 import com.iden.models.Account;
 import com.iden.models.ENUM.Role;
-import com.iden.models.OTP;
+import com.iden.DTO.OTP;
 import com.iden.services.IAccountService;
 import com.iden.services.IEmailService;
 import com.iden.services.IJwtTokenService;
@@ -38,41 +39,34 @@ public class AuthController {
     private IEmailService emailService;
     @Autowired
     private IOTPService otpService;
-
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private IRedisService redisService;
 
     /**
      * Chuc nang dang nhap
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
      */
     @PostMapping("/login")
-    public  ResponseEntity<Object> login(@Valid @RequestBody LoginInputDTO inputDTO) {
+    public ResponseEntity<Object> login(@Valid @RequestBody LoginInputDTO inputDTO) {
         try {
             log.info("login da vao");
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByUsername(inputDTO.getUsername());
-//check pass
-//            PasswordEncoder passwordEncoder  = new BCryptPasswordEncoder(10);
-            if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(),account.get().getPassword())) {
+            //check pass
+            if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(), account.get().getPassword())) {
                 String JWT = jwtTokenService.generateToken(account.get());
                 log.info("Got JWT : {}", JWT);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
-                return ApiResponseUtil.ok(JWT);
-//                        ResponseEntity.ok(dataOutput);
+                return ControllerUtil.ok(JWT);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
-                return ApiResponseUtil.invalidated(null,"Dang nhap khong thanh cong");
-//                        ResponseEntity.badRequest().body(dataOutput);
+                return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ApiResponseUtil.error("Lỗi server");
-//                    ResponseEntity.badRequest().body(
-//                    DataOutput.builder()
-//                            .message("Gap loi server, kiem tra log")
-//                            .build()
-//            );
+            return ControllerUtil.error("Lỗi server");
         }
     }
 
@@ -81,16 +75,16 @@ public class AuthController {
      * Su dung email de nhan ma OTP
      */
     @PostMapping("/login/request")
-    public ResponseEntity<DataOutput<Object>> loginOTPRequest(@Valid @RequestHeader String email) {
+    public ResponseEntity<DataOutput<Object>> loginOTPRequest(@Valid @RequestBody String email) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByEmail(email);
             if (account.isPresent()) {
-                Optional<OTP> otp = otpService.getOTPByAccountId(account.get().getId());
-                if (otp.isPresent()) {
-                    String OTP = otp.get().getOtp();
+                OTP otp = otpService.getOTPByAccountId(account.get().getId());
+                if (otp != null) {
+                    String OTP = otp.getOtp();
                     emailService.sendEmail(ecommerceEmail, email, email, OTP);
-                    log.info("Got OTP : {}", otp.get().getOtp());
+                    log.info("Got OTP : {}", otp.getOtp());
                     dataOutput.setSuccess(true).setData(null).setMessage("Kiem tra email cua ban");
                     return ResponseEntity.ok().body(dataOutput);
                 } else {
@@ -103,11 +97,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
     }
 
@@ -116,15 +106,15 @@ public class AuthController {
      * Xac thuc Email va ma OTP
      */
     @PostMapping("/login/response")
-    public ResponseEntity<DataOutput<Object>> loginOTPResponse(@Valid @RequestHeader String OTPRequest, String email) {
+    public ResponseEntity<DataOutput<Object>> loginOTPResponse(@Valid @RequestBody String OTPRequest, String email, int account_id) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByEmail(email);
             if (account.isPresent()) {
-                Optional<OTP> OTP = otpService.getOTPByOTPCode(OTPRequest);
-                if (OTP.isPresent()) {
+                OTP OTP = otpService.getOTPByAccountId(account_id);
+                if (OTP != null) {
                     //xoa otp sau khi da su dung
-                    otpService.deleteOTPByOTPCode(OTP.get().getOtp());
+                    otpService.deleteOTPByAccountId(OTP.getAccountid());
                     String JWT = jwtTokenService.generateToken(account.get());
                     log.info("Got JWT : {}", JWT);
                     dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
@@ -139,11 +129,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
     }
 
@@ -154,7 +140,6 @@ public class AuthController {
     public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInputDTO inputDTO) {
         log.info("register");
         try {
-//            PasswordEncoder passwordEncoder  = new BCryptPasswordEncoder(10);
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             if (accountService.checkIfUsernameExists(inputDTO.getUsername())) {
                 dataOutput.setMessage("Username da ton tai");
@@ -164,31 +149,20 @@ public class AuthController {
                 dataOutput.setMessage("Email da ton tai");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
-//            if (accountService.checkIfPhoneExists(inputDTO.getPhone())) {
-//                dataOutput.setMessage("So dien thoai da ton tai");
-//                return ResponseEntity.badRequest().body(dataOutput);
-//            }
             Role role;
-            if(inputDTO.getRole()==null){
-                role=Role.CUSTOMER;
-            }
-            else {
-                role=Role.valueOf(inputDTO.getRole());
+            if (inputDTO.getRole() == null) {
+                role = Role.CUSTOMER;
+            } else {
+                role = Role.valueOf(inputDTO.getRole());
             }
             inputDTO.setPassword(passwordEncoder.encode(inputDTO.getPassword()));
             accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
-            dataOutput.setSuccess(true)
-                    .setData(null)
-                    .setMessage("Tao tai khoan thanh cong");
+            dataOutput.setSuccess(true).setData(null).setMessage("Tao tai khoan thanh cong");
             return ResponseEntity.ok(dataOutput);
 
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
     }
 
@@ -197,14 +171,14 @@ public class AuthController {
      * Su dung email de nhan ma OTP
      */
     @GetMapping("/forgot/request")
-    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestHeader String email) {
+    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestBody String email) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             Optional<Account> account = accountService.getAccountByEmail(email);
             if (account.isPresent()) {
-                Optional<OTP> OTP = otpService.getOTPByAccountId(account.get().getId());
-                if (OTP.isPresent()) {
-                    emailService.sendEmail(ecommerceEmail, email, email, OTP.get().getOtp());
+                OTP OTP = otpService.getOTPByAccountId(account.get().getId());
+                if (OTP != null) {
+                    emailService.sendEmail(ecommerceEmail, email, email, OTP.getOtp());
                     otpService.getOTPByAccountId(account.get().getId());
                     dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
                     return ResponseEntity.ok(dataOutput);
@@ -218,11 +192,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
 
     }
@@ -231,17 +201,12 @@ public class AuthController {
      * Xac thuc tai khoan su dung email va ma otp
      */
     @GetMapping("/forgot/response")
-    public ResponseEntity<DataOutput<Object>> responseForgotPassword(@Valid @RequestHeader String email, String otp) {
+    public ResponseEntity<DataOutput<Object>> responseForgotPassword(@Valid @RequestBody String email, String otp, int account_id) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
-            Optional<OTP> otp1 = otpService.getOTPByOTPCode(otp);
+            OTP otp1 = otpService.getOTPByAccountId(account_id);
             Optional<Account> account = accountService.getAccountByEmail(email);
-            if (otp1.isPresent()) {
-                if (otp1.get().isInUse()) {
-                    dataOutput.setMessage("Ma OTP da duoc su dung");
-                    otpService.deleteOTPByAccountId(account.get().getId());
-                    return ResponseEntity.badRequest().body(dataOutput);
-                }
+            if (otp1 != null) {
                 if (account.isPresent()) {
                     String JWT = jwtTokenService.generateToken(account.get());
                     log.info("Got JWT : {}", JWT);
@@ -258,11 +223,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
 
     }
@@ -285,10 +246,10 @@ public class AuthController {
                 return ResponseEntity.badRequest().body(dataOutput);
             }
             accounts.put(account.get().getId(), account.get());
-            Optional<OTP> otp = otpService.getOTPByAccountId(account.get().getId());
-            if (otp.isPresent()) {
+            OTP otp = otpService.getOTPByAccountId(account.get().getId());
+            if (otp != null) {
                 String email = account.get().getEmail();
-                String OTP = otp.get().getOtp();
+                String OTP = otp.getOtp();
                 emailService.sendEmail(ecommerceEmail, email, email, OTP);
                 dataOutput.setMessage("Kiem tra email cua ban").setData(null).setSuccess(true);
                 return ResponseEntity.ok().body(dataOutput);
@@ -298,11 +259,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
     }
 
@@ -316,15 +273,9 @@ public class AuthController {
                 dataOutput.setMessage("Tai khoan dang thuc hien yeu cau thay doi thong tin");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
-            Optional<OTP> otp = otpService.getOTPByAccountId(account.get().getId());
-            if (otp.isPresent()) {
-                Account accountInChange = Account.builder()
-                        .id(account.get().getId())
-                        .username(changeInputDTO.getUsername())
-                        .password(changeInputDTO.getPassword())
-                        .phone(account.get().getPhone())
-                        .email(account.get().getEmail())
-                        .build();
+            OTP otp = otpService.getOTPByAccountId(account.get().getId());
+            if (otp != null) {
+                Account accountInChange = Account.builder().id(account.get().getId()).username(changeInputDTO.getUsername()).password(changeInputDTO.getPassword()).phone(account.get().getPhone()).email(account.get().getEmail()).build();
                 accountService.createAccount(accountInChange);
                 String JWT = jwtTokenService.generateToken(accountInChange);
                 dataOutput.setData(JWT).setSuccess(true).setMessage("Thay doi thanh cong");
@@ -335,11 +286,7 @@ public class AuthController {
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    DataOutput.builder()
-                            .message("Gap loi server, kiem tra log")
-                            .build()
-            );
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
     }
 }

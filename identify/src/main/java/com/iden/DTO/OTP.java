@@ -1,4 +1,4 @@
-package com.iden.models;
+package com.iden.DTO;
 
 import com.iden.utils.otp.GenerateOTPCode;
 import jakarta.persistence.*;
@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "otp")
 @Builder
 public class OTP {
     @Id
@@ -20,10 +19,4 @@ public class OTP {
     private int accountid;
     @Builder.Default
     private String otp = GenerateOTPCode.getOTPCode();
-    @Builder.Default
-    private LocalDateTime created = LocalDateTime.now();
-    @Builder.Default
-    //gia tri in Use su dung o day co nghia la trong khoang thoi gian 2 phut,
-    // OTP da duoc su dung hay chua
-    private boolean inUse = false;
 }
