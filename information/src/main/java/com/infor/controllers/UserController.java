@@ -3,16 +3,23 @@ package com.infor.controllers;
 import com.common.DTO.ApiResponse;
 import com.common.utils.ConvertJson;
 import com.iden.services.IJwtTokenService;
+import com.infor.DTO.InfoInputDTO;
 import com.infor.models.User;
 import com.infor.services.IUserService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Optional;
 
+
+@Slf4j
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -26,7 +33,66 @@ public class UserController {
     private RedisTemplate<String, String> redisTemplate;
     @RequestMapping("/info")
     public ResponseEntity<ApiResponse<User>> getUserInfo(HttpServletRequest request) {
-        String JWT = jwtTokenService.getUsernameByRequest(request);
+        try {
+            String JWT = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(JWT);
+            Optional<User> user = userService.getUserByAccountId(accountId);
+            if(user.isPresent()) {
+                return ResponseEntity.ok().body(
+                        ApiResponse.<User>builder()
+                                .data(user.get())
+                                .isSuccess(true)
+                                .message("Lay thong tin thanh cong")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ApiResponse.<User>builder()
+                            .message("Khong tim thay user")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
 
+    }
+    @PostMapping("/change/info")
+    public ResponseEntity<ApiResponse<User>> changeUserInfo(
+            HttpServletRequest request,
+            @RequestBody InfoInputDTO input
+    ) {
+        try {
+            String JWT = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(JWT);
+            Optional<User> user = userService.getUserByAccountId(accountId);
+            if (user.isPresent()) {
+                user.get().setFull_name(input.getFull_name());
+                user.get().setPhone(input.getPhone());
+                User user1 = userService.createUser(user.get());
+                return ResponseEntity.ok().body(
+                        ApiResponse.<User>builder()
+                                .message("Thay doi thong tin thanh cong")
+                                .isSuccess(true)
+                                .data(user1)
+                                .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                        ApiResponse.<User>builder()
+                                .message("Khong tim thay user")
+                                .build()
+                );
+            }
+        } catch (Exception e){
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
     }
 }
