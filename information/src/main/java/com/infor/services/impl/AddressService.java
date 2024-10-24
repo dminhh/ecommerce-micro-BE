@@ -44,4 +44,9 @@ public class AddressService implements IAddressService {
     public List<Address> getAddressesByWardId(int ward_id) {
         return addressRepository.findAll(byWardId(ward_id));
     }
+
+    @Override
+    public void deleteAddress(Address address) {
+        addressRepository.delete(address);
+    }
 }

@@ -18,5 +18,5 @@ public interface IAddressService {
     List<Address> getAddressesByWardId(int ward_id);
     //update
     //delete
-
+    void deleteAddress(Address address);
 }

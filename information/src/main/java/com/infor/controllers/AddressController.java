@@ -1,0 +1,153 @@
+package com.infor.controllers;
+
+import com.common.DTO.ResponseObject;
+import com.iden.models.Account;
+import com.iden.services.IAccountService;
+import com.iden.services.IJwtTokenService;
+import com.infor.DTO.AddressDTO;
+import com.infor.mappers.AddressMapper;
+import com.infor.models.Address;
+import com.infor.services.IAddressService;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/address")
+public class AddressController {
+    @Autowired
+    private IAddressService addressService;
+    @Autowired
+    private IJwtTokenService jwtTokenService;
+    @Autowired
+    private IAccountService accountService;
+    @Autowired
+    private AddressMapper addressMapper;
+    @PostMapping("/create")
+    public ResponseEntity<ResponseObject<Address>> create(
+            @RequestBody AddressDTO address,
+            HttpServletRequest request
+    ) {
+        try {
+            String username = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(username);
+            Optional<Account> account = accountService.getAccountById(accountId);
+            if (account.isPresent()) {
+                String phone = address.getPhone();
+                if(phone == null){
+                    phone = account.get().getPhone();
+                }
+                Address address1 = addressService.createAddress(
+                        addressMapper.addressInputToAddress(address, phone)
+                );
+                if(address1 != null){
+                    return ResponseEntity.ok().body(
+                            ResponseObject.<Address>builder()
+                                    .data(address1)
+                                    .isSuccess(true)
+                                    .message("Tao moi dia chi thanh cong")
+                                    .build()
+                    );
+                } else return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Khong the tao dia chi")
+                                .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Khong tim thay tai khoan")
+                                .build()
+                );
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+    }
+    @GetMapping("/get")
+    public ResponseEntity<ResponseObject<Address>> get(
+            @RequestBody int id,
+            HttpServletRequest request
+    ) {
+        try {
+            String username = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(username);
+            Optional<Account> account = accountService.getAccountById(accountId);
+            if (account.isPresent()) {
+                Optional<Address> address = addressService.getAddressById(id);
+                if (address.isPresent()) {
+                    return ResponseEntity.ok().body(
+                            ResponseObject.<Address>builder()
+                                    .data(address.get())
+                                    .isSuccess(true)
+                                    .message("Tim duoc dia chi")
+                                    .build()
+                    );
+                } else return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Khong the tim duoc id dia chi")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Khong tim thay tai khoan")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+    }
+    @GetMapping("/delete")
+    public ResponseEntity<ResponseObject<Address>> delete(
+            @RequestBody int id,
+            HttpServletRequest request
+    ) {
+        try {
+            String username = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(username);
+            Optional<Account> account = accountService.getAccountById(accountId);
+            if (account.isPresent()) {
+                Optional<Address> address = addressService.getAddressById(id);
+                if (address.isPresent()) {
+                    addressService.deleteAddress(address.get());
+                    return ResponseEntity.ok().body(
+                            ResponseObject.<Address>builder()
+                                    .isSuccess(true)
+                                    .message("Xoa dia chi thanh cong")
+                                    .build()
+                    );
+                } else return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Khong the tim duoc id dia chi")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Khong tim thay tai khoan")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+    }
+}

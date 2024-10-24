@@ -10,4 +10,5 @@ public interface IJwtTokenService {
     Integer getAccountId(String token);
     String getUsernameByRequest(HttpServletRequest request);
     boolean validateToken(String token);
+    String getTokenFromRequest(HttpServletRequest request);
 }

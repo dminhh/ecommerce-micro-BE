@@ -66,6 +66,14 @@ public class JwtTokenService implements IJwtTokenService {
         }
         return false;
     }
+
+    @Override
+    public String getTokenFromRequest(HttpServletRequest request) {
+        return request
+                .getHeader(HttpHeaders.AUTHORIZATION)
+                .split(" ")[1].trim();
+    }
+
     private Claims getClaims(String token) {
         return Jwts.parser()
                 .setSigningKey(SECRET_KEY)

@@ -1,6 +1,6 @@
 package com.infor.controllers;
 
-import com.common.DTO.ApiResponse;
+import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
 import com.iden.services.IJwtTokenService;
 import com.infor.DTO.InfoInputDTO;
@@ -32,28 +32,28 @@ public class UserController {
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
     @RequestMapping("/info")
-    public ResponseEntity<ApiResponse<User>> getUserInfo(HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<User>> getUserInfo(HttpServletRequest request) {
         try {
             String JWT = jwtTokenService.getUsernameByRequest(request);
             int accountId = jwtTokenService.getAccountId(JWT);
             Optional<User> user = userService.getUserByAccountId(accountId);
             if(user.isPresent()) {
                 return ResponseEntity.ok().body(
-                        ApiResponse.<User>builder()
+                        ResponseObject.<User>builder()
                                 .data(user.get())
                                 .isSuccess(true)
                                 .message("Lay thong tin thanh cong")
                                 .build()
                 );
             } else return ResponseEntity.badRequest().body(
-                    ApiResponse.<User>builder()
+                    ResponseObject.<User>builder()
                             .message("Khong tim thay user")
                             .build()
             );
         } catch (Exception e){
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(
-                    ApiResponse.<User>builder()
+                    ResponseObject.<User>builder()
                             .message("Gap loi server")
                             .build()
             );
@@ -61,7 +61,7 @@ public class UserController {
 
     }
     @PostMapping("/change/info")
-    public ResponseEntity<ApiResponse<User>> changeUserInfo(
+    public ResponseEntity<ResponseObject<User>> changeUserInfo(
             HttpServletRequest request,
             @RequestBody InfoInputDTO input
     ) {
@@ -74,7 +74,7 @@ public class UserController {
                 user.get().setPhone(input.getPhone());
                 User user1 = userService.createUser(user.get());
                 return ResponseEntity.ok().body(
-                        ApiResponse.<User>builder()
+                        ResponseObject.<User>builder()
                                 .message("Thay doi thong tin thanh cong")
                                 .isSuccess(true)
                                 .data(user1)
@@ -82,14 +82,14 @@ public class UserController {
                 );
             } else {
                 return ResponseEntity.badRequest().body(
-                        ApiResponse.<User>builder()
+                        ResponseObject.<User>builder()
                                 .message("Khong tim thay user")
                                 .build()
                 );
             }
         } catch (Exception e){
             return ResponseEntity.badRequest().body(
-                    ApiResponse.<User>builder()
+                    ResponseObject.<User>builder()
                             .message("Gap loi server")
                             .build()
             );
