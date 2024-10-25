@@ -1,60 +1,58 @@
 package com.iden.services.impl;
 
-import com.iden.models.OTP;
-import com.iden.repositories.IOTPRepository;
+import com.common.services.IRedisService;
+import com.common.utils.ConvertJson;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.iden.DTO.OTP;
 import com.iden.services.IOTPService;
-import com.iden.utils.otp.GenerateOTPCode;
+import com.common.utils.otp.GenerateOTPCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static com.iden.repositories.IOTPRepository.Specs.*;
 
 @Service
 @Primary
 public class OTPService implements IOTPService {
     @Autowired
-    private IOTPRepository otpRepository;
-
-
-    @Override
-    public Optional<OTP> getOTPByOTPCode(String otpCode) {
-        return otpRepository.findOne(byOTPCode(otpCode));
-    }
-
+    private IRedisService redisService;
+    @Autowired
+    private ConvertJson convertJson;
     /**
-     * Tai 1 thoi diem nhat dinh chi cho phep toi da 1 ma OTP cung xuat hien tren 1 tai khoan, ma OTP co thoi gian ton tai 2p
+     * Tai 1 thoi diem nhat dinh chi cho phep toi da 1 ma OTP cung xuat hien tren 1 tai khoan,
+     * ma OTP co thoi gian ton tai 5p
      */
     @Override
-    public Optional<OTP> getOTPByAccountId(int accountid) {
-        Optional<OTP> otp = otpRepository.findOne(byAccountId(accountid));
-        if (otp.isPresent()) {
+    public OTP getOTPByAccountId(int accountid) throws JsonProcessingException {
+        OTP otp = convertJson.convertFromJson(
+                redisService.get(String.valueOf(accountid)),
+                OTP.class
+        );
+        if (otp != null) {
             return otp;
         } else {
+            String otpStr = GenerateOTPCode.getOTPCode();
             OTP o = OTP.builder()
                     .accountid(accountid)
-                    .otp(GenerateOTPCode.getOTPCode())
-                    .created(LocalDateTime.now())
+                    .otp(otpStr)
                     .build();
-            return Optional.of(otpRepository.save(o));
+            //OTP co thoi gian song 5 phut
+            redisService.saveWithTimeLine(
+                    "account_id:" + accountid,
+                    convertJson.convertToJson(o),
+                    300000
+            );
+            return o;
         }
     }
 
     @Override
-    public void deleteOTPByAccountId(int accountid) {
-        Optional<OTP> otp = getOTPByAccountId(accountid);
-        if (otp.isPresent()) {
-            otpRepository.delete(byAccountId(accountid));
+    public void deleteOTPByAccountId(int accountid) throws JsonProcessingException {
+        OTP o = convertJson.convertFromJson(
+                redisService.get("account_id:" + accountid),
+                OTP.class
+        );
+        if (o != null) {
+            redisService.delete("account_id:" + accountid);
         }
     }
-
-    @Override
-    public void deleteOTPByOTPCode(String otpCode) {
-        otpRepository.delete(byOTPCode(otpCode));
-    }
-
 }

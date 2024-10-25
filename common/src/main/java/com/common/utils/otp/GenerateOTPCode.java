@@ -1,4 +1,4 @@
-package com.iden.utils.otp;
+package com.common.utils.otp;
 
 import org.springframework.stereotype.Component;
 

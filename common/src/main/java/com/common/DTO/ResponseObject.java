@@ -1,4 +1,4 @@
-package com.common.controllers;
+package com.common.DTO;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -10,7 +10,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ApiResponse<T> {
+public class ResponseObject<T> {
     @Builder.Default
     @JsonProperty("isSuccess") // Sử dụng annotation này de giu isSuccess
     private boolean isSuccess = false;
