@@ -26,7 +26,8 @@
 		<module>logger</module>
 		<module>identify</module>
         <module>information</module>
-    </modules>
+		<module>product</module>
+	</modules>
     <scm>
 		<connection/>
 		<developerConnection/>
