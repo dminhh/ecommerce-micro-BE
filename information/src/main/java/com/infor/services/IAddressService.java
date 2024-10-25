@@ -12,7 +12,7 @@ public interface IAddressService {
     Address createAddress(Address address);
     //read
     Optional<Address> getAddressById(int id);
-    List<Address> getAddressesByUserId(int user_id);
+    Optional<Address> getAddressesByUserId(int user_id);
     List<Address> getAddressesByCityId(int city_id);
     List<Address> getAddressesByDistrictId(int district_id);
     List<Address> getAddressesByWardId(int ward_id);

@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @RestController
@@ -275,7 +276,14 @@ public class AuthController {
             }
             OTP otp = otpService.getOTPByAccountId(account.get().getId());
             if (otp != null) {
-                Account accountInChange = Account.builder().id(account.get().getId()).username(changeInputDTO.getUsername()).password(changeInputDTO.getPassword()).phone(account.get().getPhone()).email(account.get().getEmail()).build();
+                Account accountInChange = Account.builder()
+                        .id(account.get().getId())
+                        .username(changeInputDTO.getUsername())
+                        .password(changeInputDTO.getPassword())
+                        .phone(account.get().getPhone())
+                        .email(account.get().getEmail())
+                        .updated_at(LocalDateTime.now())
+                        .build();
                 accountService.createAccount(accountInChange);
                 String JWT = jwtTokenService.generateToken(accountInChange);
                 dataOutput.setData(JWT).setSuccess(true).setMessage("Thay doi thanh cong");

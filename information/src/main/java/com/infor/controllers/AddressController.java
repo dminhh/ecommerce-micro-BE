@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -134,6 +135,51 @@ public class AddressController {
                 } else return ResponseEntity.badRequest().body(
                         ResponseObject.<Address>builder()
                                 .message("Khong the tim duoc id dia chi")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Khong tim thay tai khoan")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+    }
+    @GetMapping("/update")
+    public ResponseEntity<ResponseObject<Address>> update(
+            @RequestBody AddressDTO aDTO,
+            HttpServletRequest request
+    ) {
+        try {
+            String username = jwtTokenService.getUsernameByRequest(request);
+            int accountId = jwtTokenService.getAccountId(username);
+            Optional<Account> account = accountService.getAccountById(accountId);
+            if (account.isPresent()) {
+                Optional<Address> address = addressService.getAddressesByUserId(aDTO.getUser_id());
+                if (address.isPresent()) {
+                    String phone = address.get().getPhone();
+                    if(phone == null){
+                        phone = account.get().getPhone();
+                    }
+                    Address address1 = addressService.createAddress(
+                            addressMapper.addressInputToAddress(aDTO, phone)
+                    );
+                    return ResponseEntity.ok().body(
+                            ResponseObject.<Address>builder()
+                                    .data(address1)
+                                    .isSuccess(true)
+                                    .message("Cap nhat dia chi thanh cong")
+                                    .build()
+                    );
+                } else return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Khong the tim duoc dia chi")
                                 .build()
                 );
             } else return ResponseEntity.badRequest().body(

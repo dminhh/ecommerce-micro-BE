@@ -5,7 +5,7 @@ import com.common.utils.ConvertJson;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.iden.DTO.OTP;
 import com.iden.services.IOTPService;
-import com.iden.utils.otp.GenerateOTPCode;
+import com.common.utils.otp.GenerateOTPCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;

@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Data
 @Table(name = "users")
@@ -23,4 +25,8 @@ public class User {
     private boolean is_active;
     private String avt;
     private int account_id;
+    @Builder.Default
+    private LocalDateTime created_at = LocalDateTime.now();
+    @Builder.Default
+    private LocalDateTime updated_at = LocalDateTime.now();
 }

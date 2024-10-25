@@ -26,8 +26,8 @@ public class AddressService implements IAddressService {
     }
 
     @Override
-    public List<Address> getAddressesByUserId(int user_id) {
-        return addressRepository.findAll(byUserId(user_id));
+    public Optional<Address> getAddressesByUserId(int user_id) {
+        return addressRepository.findOne(byUserId(user_id));
     }
 
     @Override

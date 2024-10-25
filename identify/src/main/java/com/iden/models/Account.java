@@ -6,6 +6,7 @@ import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -31,6 +32,10 @@ public class Account implements UserDetails {
     private String email;
     @Enumerated(EnumType.STRING)
     private Role role;
+    @Builder.Default
+    private LocalDateTime created_at = LocalDateTime.now();
+    @Builder.Default
+    private LocalDateTime updated_at = LocalDateTime.now();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -1,10 +1,8 @@
 package com.iden.DTO;
 
-import com.iden.utils.otp.GenerateOTPCode;
+import com.common.utils.otp.GenerateOTPCode;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter

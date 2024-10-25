@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Data
 @Entity
 @Table(name = "address")
@@ -22,6 +24,10 @@ public class Address {
     private int ward_id;
     private String street;
     private int user_id;
+    @Builder.Default
+    private LocalDateTime created_at = LocalDateTime.now();
+    @Builder.Default
+    private LocalDateTime updated_at = LocalDateTime.now();
     @Nullable
     private String phone = "";
 }
