@@ -25,8 +25,9 @@ public class AuthConfig {
     @Autowired
     private JwtTokenFilter jwtTokenFilter;
     private final List<String> apiEndpoints = List.of(
-            "http:/localhost:6061/",
-            "http:/localhost:6066/"
+            "http:/localhost:6061",
+            "http:/localhost:6066",
+            "http:/localhost:6071"
     );
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
