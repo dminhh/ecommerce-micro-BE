@@ -2,7 +2,7 @@ package com.iden.mappers;
 
 import com.iden.DTO.RegistryInputDTO;
 import com.iden.models.Account;
-import com.iden.models.ENUM.Role;
+import com.iden.models.Role;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;

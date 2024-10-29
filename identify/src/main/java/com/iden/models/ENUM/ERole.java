@@ -1,5 +1,5 @@
 package com.iden.models.ENUM;
 
-public enum Role {
+public enum ERole {
     OWNER, CUSTOMER
 }

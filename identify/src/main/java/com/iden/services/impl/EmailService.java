@@ -18,7 +18,7 @@ public class EmailService implements IEmailService {
     @Override
     public void sendEmail(String from, String to, String subject, String body) {
         String sub = "Valid Account ";
-        String bod = "This is OTP code for your account";
+        String bod = "Your new password for your account is: ";
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(to);

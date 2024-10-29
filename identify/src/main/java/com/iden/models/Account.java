@@ -1,6 +1,5 @@
 package com.iden.models;
 
-import com.iden.models.ENUM.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -22,15 +21,21 @@ public class Account implements UserDetails {
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id")
     private int id;
-    @Column(name = "username")
+    @Column(name = "user_name")
     private String username;
     @Column(name = "password")
     private String password;
-    @Column(name = "phone")
-    private String phone;
+//    @Column(name = "phone")
+//    private String phone;
     @Column(name = "email")
     private String email;
-    @Enumerated(EnumType.STRING)
+//    @Enumerated(EnumType.STRING)
+//    private Role role;
+//    @OneToOne
+//    @JoinColumn(name = "user_id") // Tạo khóa ngoại user_id trong bảng Account
+//    private User user;
+    @ManyToOne
+    @JoinColumn(name = "role_id")
     private Role role;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();

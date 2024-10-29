@@ -2,18 +2,12 @@ package com.iden.controllers;
 
 import com.common.controllers.ControllerUtil;
 import com.common.services.IRedisService;
-import com.iden.DTO.ChangeInputDTO;
-import com.iden.DTO.DataOutput;
-import com.iden.DTO.LoginInputDTO;
-import com.iden.DTO.RegistryInputDTO;
+import com.iden.DTO.*;
 import com.iden.mappers.AccountMapper;
 import com.iden.models.Account;
-import com.iden.models.ENUM.Role;
-import com.iden.DTO.OTP;
-import com.iden.services.IAccountService;
-import com.iden.services.IEmailService;
-import com.iden.services.IJwtTokenService;
-import com.iden.services.IOTPService;
+import com.iden.models.ENUM.ERole;
+import com.iden.models.Role;
+import com.iden.services.*;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -44,7 +39,8 @@ public class AuthController {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private IRedisService redisService;
-
+    @Autowired
+    private IRoleService roleService;
     /**
      * Chuc nang dang nhap
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
@@ -150,11 +146,14 @@ public class AuthController {
                 dataOutput.setMessage("Email da ton tai");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
-            Role role;
+            ERole eRole;
+            Role  role;
             if (inputDTO.getRole() == null) {
-                role = Role.CUSTOMER;
+                eRole = ERole.CUSTOMER;
+                role=roleService.getRoleByName(eRole.name());
             } else {
-                role = Role.valueOf(inputDTO.getRole());
+                eRole = ERole.valueOf(inputDTO.getRole());
+                role=roleService.getRoleByName(eRole.name());
             }
             inputDTO.setPassword(passwordEncoder.encode(inputDTO.getPassword()));
             accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
@@ -172,9 +171,10 @@ public class AuthController {
      * Su dung email de nhan ma OTP
      */
     @GetMapping("/forgot/request")
-    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestBody String email) {
+    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestBody SendMailInputDTO request) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
+            String email=request.getEmail();
             Optional<Account> account = accountService.getAccountByEmail(email);
             if (account.isPresent()) {
                 OTP OTP = otpService.getOTPByAccountId(account.get().getId());
@@ -280,7 +280,7 @@ public class AuthController {
                         .id(account.get().getId())
                         .username(changeInputDTO.getUsername())
                         .password(changeInputDTO.getPassword())
-                        .phone(account.get().getPhone())
+//                        .phone(account.get().getPhone())
                         .email(account.get().getEmail())
                         .updated_at(LocalDateTime.now())
                         .build();
@@ -296,5 +296,42 @@ public class AuthController {
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
         }
+    }
+
+//Gui mat khau cho nguoi dung khi quen mat khau
+    @PostMapping("/forgot-password")
+    public ResponseEntity<DataOutput<Object>> forgotPassword(@Valid @RequestBody SendMailInputDTO request) {
+        try {
+            DataOutput<Object> dataOutput = DataOutput.builder().build();
+            String email=request.getEmail();
+            Optional<Account> account = accountService.getAccountByEmail(email);
+            if (account.isPresent()) {
+                String passwordRandom=generateRandomString(10);
+
+                    emailService.sendEmail(ecommerceEmail, email, email, passwordRandom);
+                    dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
+                    return ResponseEntity.ok(dataOutput);
+
+            } else {
+                dataOutput.setMessage("Khong tim thay tai khoan");
+                return ResponseEntity.badRequest().body(dataOutput);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
+        }
+
+    }
+
+
+
+    //    Function random
+    public  String generateRandomString(int length) {
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        SecureRandom random = new SecureRandom();
+        return random.ints(length, 0, characters.length())
+                .mapToObj(characters::charAt)
+                .collect(StringBuilder::new, StringBuilder::append, StringBuilder::append)
+                .toString();
     }
 }

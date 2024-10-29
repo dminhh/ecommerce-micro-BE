@@ -36,8 +36,11 @@ public class AuthConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/registry",
+                                "/api/auth/forgot/request",
+                                "/api/auth/forgot-password",
                                 "/swagger-ui/**"
-                        ).permitAll()
+                        )
+                        .permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
@@ -46,7 +49,7 @@ public class AuthConfig {
     @Bean
     public CorsFilter corsFilter(){
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.addAllowedOrigin(Arrays.asList(apiEndpoints).toString());
+        corsConfiguration.addAllowedOrigin("*");
         corsConfiguration.addAllowedHeader("*");
         corsConfiguration.addAllowedMethod("*");
 
