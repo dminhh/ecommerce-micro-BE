@@ -9,7 +9,7 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AccountDTO {
-    String user_name;
+    String username;
     String email;
     RoleDTO role;
 }

@@ -55,4 +55,32 @@ public class OTPService implements IOTPService {
             redisService.delete("account_id:" + accountid);
         }
     }
+
+
+//    Nguyen code
+@Override
+public OTP getOTPByIdAccount(int accountid) throws JsonProcessingException {
+        String key = String.valueOf(accountid);
+        String value = redisService.get(key);
+        if(value != null) {
+            return  convertJson.convertFromJson(
+                    redisService.get(String.valueOf(accountid)),
+                    OTP.class
+            );
+        }
+        else{
+            OTP otp =OTP.builder()
+                    .accountid(accountid)
+                    .otp(GenerateOTPCode.getOTPCode())
+                    .build();
+            redisService.saveWithTimeLine("account_id:" + accountid,convertJson.convertToJson(otp),50000*60);
+            return otp;
+        }
+
+
+
+
+
+}
+
 }

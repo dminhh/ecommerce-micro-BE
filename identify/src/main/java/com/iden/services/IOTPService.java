@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface IOTPService {
     OTP getOTPByAccountId(int accountid) throws JsonProcessingException;
     void deleteOTPByAccountId(int accountid) throws JsonProcessingException;
+    OTP getOTPByIdAccount(int accountid) throws JsonProcessingException;
 }

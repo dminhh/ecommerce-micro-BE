@@ -50,13 +50,17 @@ public class AuthController {
         try {
             log.info("login da vao");
             DataOutput<Object> dataOutput = DataOutput.builder().build();
+            ResponseLoginDTO respDTO = ResponseLoginDTO.builder().build();
             Optional<Account> account = accountService.getAccountByUsername(inputDTO.getUsername());
             //check pass
             if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(), account.get().getPassword())) {
                 String JWT = jwtTokenService.generateToken(account.get());
                 log.info("Got JWT : {}", JWT);
+                AccountDTO accountDTO= accountMapper.accountToAccountDTO(account.get());
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
-                return ControllerUtil.ok(JWT);
+                respDTO.setToken(JWT);
+                respDTO.setAccount(accountDTO);
+                return ControllerUtil.ok(respDTO);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
                 return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
@@ -177,10 +181,10 @@ public class AuthController {
             String email=request.getEmail();
             Optional<Account> account = accountService.getAccountByEmail(email);
             if (account.isPresent()) {
-                OTP OTP = otpService.getOTPByAccountId(account.get().getId());
+                OTP OTP = otpService.getOTPByIdAccount(account.get().getId());
                 if (OTP != null) {
                     emailService.sendEmail(ecommerceEmail, email, email, OTP.getOtp());
-                    otpService.getOTPByAccountId(account.get().getId());
+//                    otpService.getOTPByAccountId(account.get().getId());
                     dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
                     return ResponseEntity.ok(dataOutput);
                 } else {
