@@ -99,6 +99,7 @@ public class UserController {
         try {
             SecurityContext context = SecurityContextHolder.getContext();
             String accountId = context.getAuthentication().getName();
+            log.info("auuu, " , accountId);
             Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             if(user.isPresent()) {
                 return ResponseEntity.ok().body(

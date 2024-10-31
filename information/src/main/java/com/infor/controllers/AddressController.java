@@ -41,7 +41,7 @@ public class AddressController {
             if (account.isPresent()) {
                 String phone = address.getPhone();
                 if(phone == null){
-                    phone = account.get().getPhone();
+//                    phone = account.get().getPhone();
                 }
                 Address address1 = addressService.createAddress(
                         addressMapper.addressInputToAddress(address, phone)
@@ -165,7 +165,7 @@ public class AddressController {
                 if (address.isPresent()) {
                     String phone = address.get().getPhone();
                     if(phone == null){
-                        phone = account.get().getPhone();
+//                        phone = account.get().getPhone();
                     }
                     Address address1 = addressService.createAddress(
                             addressMapper.addressInputToAddress(aDTO, phone)
