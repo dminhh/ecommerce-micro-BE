@@ -11,10 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
@@ -31,35 +30,35 @@ public class UserController {
     private ConvertJson convertJson;
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
-    @RequestMapping("/info")
-    public ResponseEntity<ResponseObject<User>> getUserInfo(HttpServletRequest request) {
-        try {
-            String JWT = jwtTokenService.getUsernameByRequest(request);
-            int accountId = jwtTokenService.getAccountId(JWT);
-            Optional<User> user = userService.getUserByAccountId(accountId);
-            if(user.isPresent()) {
-                return ResponseEntity.ok().body(
-                        ResponseObject.<User>builder()
-                                .data(user.get())
-                                .isSuccess(true)
-                                .message("Lay thong tin thanh cong")
-                                .build()
-                );
-            } else return ResponseEntity.badRequest().body(
-                    ResponseObject.<User>builder()
-                            .message("Khong tim thay user")
-                            .build()
-            );
-        } catch (Exception e){
-            log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    ResponseObject.<User>builder()
-                            .message("Gap loi server")
-                            .build()
-            );
-        }
-
-    }
+//    @GetMapping("/info")
+//    public ResponseEntity<ResponseObject<User>> getUserInfo(HttpServletRequest request) {
+//        try {
+//            String JWT = jwtTokenService.getUsernameByRequest(request);
+//            int accountId = jwtTokenService.getAccountId(JWT);
+//            Optional<User> user = userService.getUserByAccountId(accountId);
+//            if(user.isPresent()) {
+//                return ResponseEntity.ok().body(
+//                        ResponseObject.<User>builder()
+//                                .data(user.get())
+//                                .isSuccess(true)
+//                                .message("Lay thong tin thanh cong")
+//                                .build()
+//                );
+//            } else return ResponseEntity.badRequest().body(
+//                    ResponseObject.<User>builder()
+//                            .message("Khong tim thay user")
+//                            .build()
+//            );
+//        } catch (Exception e){
+//            log.error(e.getMessage());
+//            return ResponseEntity.badRequest().body(
+//                    ResponseObject.<User>builder()
+//                            .message("Gap loi server")
+//                            .build()
+//            );
+//        }
+//
+//    }
     @PostMapping("/change/info")
     public ResponseEntity<ResponseObject<User>> changeUserInfo(
             HttpServletRequest request,
@@ -94,5 +93,34 @@ public class UserController {
                             .build()
             );
         }
+    }
+    @GetMapping("/info")
+    public ResponseEntity<ResponseObject<User>> getUserInfo(HttpServletRequest request) {
+        try {
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
+            if(user.isPresent()) {
+                return ResponseEntity.ok().body(
+                        ResponseObject.<User>builder()
+                                .data(user.get())
+                                .isSuccess(true)
+                                .message("Lay thong tin thanh cong")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Khong tim thay user")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+
     }
 }
