@@ -38,6 +38,7 @@ public class AuthConfig {
                                 "/api/auth/registry",
                                 "/api/auth/forgot/request",
                                 "/api/auth/forgot-password",
+                                "/api/batch",
                                 "/swagger-ui/**"
                         )
                         .permitAll()
