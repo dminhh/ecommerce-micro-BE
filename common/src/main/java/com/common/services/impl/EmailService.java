@@ -1,6 +1,6 @@
-package com.iden.services.impl;
+package com.common.services.impl;
 
-import com.iden.services.IEmailService;
+import com.common.services.IEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

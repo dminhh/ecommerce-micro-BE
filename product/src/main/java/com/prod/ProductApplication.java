@@ -7,7 +7,8 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootApplication
 @ComponentScan(basePackages = {
         "com.logg.*",
-        "com.common.*"
+        "com.common.*",
+        "com.prod.*"
 })
 public class ProductApplication {
     public static void main(String[] args) {

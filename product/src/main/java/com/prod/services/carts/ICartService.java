@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface ICartService {
     //create
     Cart createCart(Cart cart);
+    //update
+    Cart updateCart(Cart cart);
     //read
     Optional<Cart> getCartById(int id);
     Optional<Cart> getCartByUserId(int userId);

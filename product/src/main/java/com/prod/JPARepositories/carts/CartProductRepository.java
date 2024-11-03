@@ -12,11 +12,14 @@ import org.springframework.stereotype.Repository;
 public interface CartProductRepository extends JpaRepository<Cart_Product, Integer>,
         JpaSpecificationExecutor<Cart_Product> {
     interface Specs {
-        static Specification<Cart_Product> byProductId(int productId) {
-            return (root, query, cb) -> cb.equal(root.get("product_id"), productId);
+        static Specification<Cart_Product> byCartId(int cartId) {
+            return (root, query, cb) -> cb.equal(root.get("cart_id"), cartId);
         }
         static Specification<Cart_Product> byColorSizeProductId(int colorSizeProductId) {
             return (root, query, cb) -> cb.equal(root.get("color_size_product_id"), colorSizeProductId);
+        }
+        static Specification<Cart_Product> byQuantity(int quantity) {
+            return (root, query, cb) -> cb.equal(root.get("quantity"), quantity);
         }
     }
 }

@@ -22,43 +22,56 @@ public interface ProductRepository extends JpaRepository<Product, Integer>,
         /**
          * Hàm truy xuất product theo score lớn hơn {}
          * */
-        static Specification<Product> byScoreGreater(int min) {
+        static Specification<Product> byScoreGreater(double min) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.greaterThanOrEqualTo(root.get("score"), min);
         }
         /**
          * Hàm truy xuất product theo score nhỏ hơn {}
          * */
-        static Specification<Product> byScoreLess(int max) {
+        static Specification<Product> byScoreLess(double max) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.lessThan(root.get("score"), max);
         }
         /**
          * Hàm truy xuất product theo score trong khoảng
          * */
-        static Specification<Product> byScoreInRange(int min, int max) {
+        static Specification<Product> byScoreInRange(double min, double max) {
             return Specification.where(byScoreGreater(min)).and(byScoreLess(max));
         }
         /**
          * Hàm truy xuất product theo price lớn hơn {}
          * */
-        static Specification<Product> byPriceGreater(int min) {
+        static Specification<Product> byPriceGreater(long min) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.greaterThan(root.get("price"), min);
         }
         /**
          * Hàm truy xuất product theo price nhỏ hơn {}
          * */
-        static Specification<Product> byPriceLess(int max) {
+        static Specification<Product> byPriceLess(long max) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.lessThan(root.get("price"), max);
         }
         /**
          * Hàm truy xuất product theo price trong khoảng
          * */
-        static Specification<Product> byPriceInRange(int min, int max) {
+        static Specification<Product> byPriceInRange(long min, long max) {
             return Specification.where(byPriceGreater(min)).and(byPriceLess(max));
         }
-
+        static Specification<Product> bySaleId(int saleId) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.equal(root.get("sale_id"), saleId);
+        }
+        static Specification<Product> byScore(double score) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.equal(root.get("score"), score);
+        }
+        static Specification<Product> byScoreAndByTitle(String title, double score) {
+            return Specification.where(byScore(score).and(byTitle(title)));
+        }
+        static Specification<Product> byPriceInRangeAndByTitle(long priceMin, long priceMax, String title) {
+            return Specification.where(byPriceInRange(priceMin, priceMax).and(byTitle(title)));
+        }
     }
 }

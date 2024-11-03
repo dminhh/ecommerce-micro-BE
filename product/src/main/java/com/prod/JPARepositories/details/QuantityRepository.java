@@ -2,12 +2,15 @@ package com.prod.JPARepositories.details;
 
 import com.prod.models.details.Quantity;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
 @Repository
 @EnableJpaRepositories
-public interface QuantityRepository {
+public interface QuantityRepository extends JpaRepository<Quantity, Integer>,
+        JpaSpecificationExecutor<Quantity> {
     interface Specs {
         /**
          * Hàm truy vấn quantity với quantity lớn hơn {}

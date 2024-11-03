@@ -1,0 +1,64 @@
+package com.prod.services.details.impl;
+
+import com.prod.JPARepositories.details.CategoryRepository;
+import com.prod.models.details.Category;
+import com.prod.services.details.ICategoryService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static com.prod.JPARepositories.details.CategoryRepository.Specs.byCode;
+
+@Service
+public class CategoryService implements ICategoryService {
+    @Autowired
+    private CategoryRepository repository;
+    @Override
+    public Category createCategory(Category category) {
+        return repository.save(category);
+    }
+
+    @Override
+    public List<Category> createCategories(List<Category> categories) {
+        List<Category> categoryList = new ArrayList<>();
+        for (Category category : categories) {
+            categoryList.add(createCategory(category));
+        }
+        return categoryList;
+    }
+
+    @Override
+    public Optional<Category> getCategoryById(int id) {
+        return repository.findById(id);
+    }
+
+    @Override
+    public List<Category> getCategoriesByName(String name) {
+        List<Category> nameList = repository.findAll();
+        List<Category> categoryList = new ArrayList<>();
+        for (Category category : nameList) {
+            if (category.getName().contains(name)) {
+                categoryList.add(category);
+            }
+        }
+        return categoryList;
+    }
+
+    @Override
+    public Optional<Category> getCategoryByCode(String code) {
+        return repository.findOne(byCode(code));
+    }
+
+    @Override
+    public void deleteCategoryById(int id) {
+        repository.deleteById(id);
+    }
+
+    @Override
+    public void deleteCategory(Category category) {
+        repository.delete(category);
+    }
+}

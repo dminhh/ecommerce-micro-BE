@@ -1,4 +1,21 @@
 package com.prod.services.products;
 
+import com.prod.models.products.Label_Product;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
 public interface ILabelProductService {
+    //create
+    Label_Product createLabelProduct(Label_Product labelProduct);
+    //read
+    Optional<Label_Product> getLabelProductById(int id);
+    List<Label_Product> getLabelProductsByLabelId(int labelId);
+    List<Label_Product> getLabelProductsByProductId(int productId);
+    List<Label_Product> getLabelProducts();
+    //update
+    Label_Product updateLabelProduct(Label_Product labelProduct);
+    void deleteLabelProduct(int id);
 }

@@ -15,7 +15,7 @@ public interface SeasonRepository extends JpaRepository<Season, Integer>,
         static Specification<Season> byName(String name) {
             return (root, query, cb) -> cb.equal(root.get("name"), name);
         }
-        static Specification<Season> byYear(String name) {
+        static Specification<Season> byYear(int name) {
             return (root, query, cb) -> cb.equal(root.get("year"), name);
         }
     }

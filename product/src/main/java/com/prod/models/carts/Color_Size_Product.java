@@ -21,7 +21,6 @@ public class Color_Size_Product {
     private int size_id;
     private int color_id;
     private int product_id;
-    private int quantity;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default

@@ -1,4 +1,4 @@
-package com.iden.configs;
+package com.common.configs;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
