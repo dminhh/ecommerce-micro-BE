@@ -18,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 
 import static java.util.Optional.ofNullable;
 import static org.aspectj.util.LangUtil.isEmpty;
@@ -44,10 +45,11 @@ public class JwtTokenFilter extends OncePerRequestFilter implements Filter {
             return;
         }
         int id = jwtTokenService.getAccountId(token);
-        UserDetails userDetails = redisInfoService.getAccount(id);
+//        UserDetails userDetails = redisInfoService.getAccount(id);
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userDetails, null,
-                ofNullable(userDetails).map(UserDetails::getAuthorities).orElse(new ArrayList<>())
+                id, null,
+//                ofNullable(userDetails).map(UserDetails::getAuthorities).orElse(new ArrayList<>())
+                Collections.emptyList()
         );
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);

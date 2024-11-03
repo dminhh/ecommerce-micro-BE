@@ -138,7 +138,7 @@ public class AuthController {
      * Chuc nang dang ky nguoi dung
      */
     @PostMapping("/registry")
-    public ResponseEntity<DataOutput<Object>> registry(@RequestBody RegistryInputDTO inputDTO) {
+    public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInputDTO inputDTO) {
         log.info("register");
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();

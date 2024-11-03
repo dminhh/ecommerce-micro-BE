@@ -20,9 +20,9 @@ public class JwtTokenService {
 
     public Integer getAccountId(String token) {
         Claims claims = getClaims(token);
-        int userId = Integer.parseInt(claims.get("accountId").toString());
+        int accountId = Integer.parseInt(claims.get("accountId").toString());
 //        ThreadContext.put("accountId", "accountId");
-        return userId;
+        return accountId;
     }
     public String getToken(HttpServletRequest request) {
         return getUsernameByToken(
