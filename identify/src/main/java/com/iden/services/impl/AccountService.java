@@ -3,6 +3,7 @@ package com.iden.services.impl;
 import com.iden.models.Account;
 import com.iden.repositories.IAccountRepository;
 import com.iden.services.IAccountService;
+import com.iden.services.IRedisAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -17,6 +18,8 @@ import static com.iden.repositories.IAccountRepository.Specs.*;
 public class AccountService implements IAccountService {
     @Autowired
     private IAccountRepository accountRepository;
+    @Autowired
+    private IRedisAccountService redisAccountService;
     @Override
     public Optional<Account> getAccountById(int id) {
         return accountRepository.findById(id);
@@ -36,6 +39,7 @@ public class AccountService implements IAccountService {
     @Transactional
     @Async("TransactionalExecutor")
     public void createAccount(Account account) {
+        redisAccountService.saveAccount();
         accountRepository.save(account);
     }
 

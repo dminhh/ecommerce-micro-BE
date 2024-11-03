@@ -7,7 +7,7 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootApplication
 @ComponentScan(basePackages = {
         "com.common.*",
-        "com.iden.*"
+        "com.infor.*"
 })
 public class InformationApplication {
     public static void main(String[] args) {

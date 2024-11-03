@@ -20,8 +20,7 @@ public class Cart {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
     private int user_id;
-    @Builder.Default
-    private String code = GeneCode.getCart(user_id);
+    private String code;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default
