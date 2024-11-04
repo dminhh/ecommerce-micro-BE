@@ -12,4 +12,5 @@ public class AccountDTO {
     String username;
     String email;
     RoleDTO role;
+    UserDTO user;
 }

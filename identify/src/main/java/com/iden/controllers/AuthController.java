@@ -3,11 +3,13 @@ package com.iden.controllers;
 import com.common.controllers.ControllerUtil;
 import com.common.services.IRedisService;
 import com.iden.DTO.*;
+import com.iden.custom.CustomClientException;
 import com.iden.mappers.AccountMapper;
 import com.iden.models.Account;
 import com.iden.models.ENUM.ERole;
 import com.iden.models.Role;
 import com.iden.services.*;
+import feign.FeignException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +43,9 @@ public class AuthController {
     private IRedisService redisService;
     @Autowired
     private IRoleService roleService;
+
+    @Autowired
+    private IUserClient userClient;
     /**
      * Chuc nang dang nhap
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
@@ -56,7 +61,31 @@ public class AuthController {
             if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(), account.get().getPassword())) {
                 String JWT = jwtTokenService.generateToken(account.get());
                 log.info("Got JWT : {}", JWT);
-                AccountDTO accountDTO= accountMapper.accountToAccountDTO(account.get());
+
+
+                // Gọi API ngoài thông qua Feign client
+                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                try {
+                    externalApiResponse = userClient.getUserInfo("Bearer " + JWT);
+                }catch (CustomClientException e){
+
+                }
+
+
+                log.info("code");
+                UserDTO userDTO=null;
+                if(externalApiResponse==null) {
+//                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
+                }
+//                if (externalApiResponse.getStatusCode().is2xxSuccessful())
+                else{
+                    log.info("success");
+                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    // Xử lý dữ liệu từ API ngoài nếu cần
+                    userDTO= (UserDTO) userInfo.getData();
+
+                }
+                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);
                 respDTO.setAccount(accountDTO);
@@ -65,6 +94,11 @@ public class AuthController {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
                 return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
             }
+        }catch (CustomClientException e) {
+            // Xử lý lỗi từ API bên ngoài
+
+            log.error("Lỗi từ API bên ngoài: {}", e.getMessage());
+            return ControllerUtil.error("Lỗi khi gọi API ngoài: " + e.getMessage());
         } catch (Exception e) {
             log.error(e.getMessage());
             return ControllerUtil.error("Lỗi server");
@@ -302,7 +336,7 @@ public class AuthController {
         }
     }
 
-//Gui mat khau cho nguoi dung khi quen mat khau
+    //Gui mat khau cho nguoi dung khi quen mat khau
     @PostMapping("/forgot-password")
     public ResponseEntity<DataOutput<Object>> forgotPassword(@Valid @RequestBody SendMailInputDTO request) {
         try {
@@ -312,9 +346,9 @@ public class AuthController {
             if (account.isPresent()) {
                 String passwordRandom=generateRandomString(10);
 
-                    emailService.sendEmail(ecommerceEmail, email, email, passwordRandom);
-                    dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
-                    return ResponseEntity.ok(dataOutput);
+                emailService.sendEmail(ecommerceEmail, email, email, passwordRandom);
+                dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
+                return ResponseEntity.ok(dataOutput);
 
             } else {
                 dataOutput.setMessage("Khong tim thay tai khoan");

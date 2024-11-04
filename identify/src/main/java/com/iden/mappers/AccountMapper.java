@@ -2,6 +2,7 @@ package com.iden.mappers;
 
 import com.iden.DTO.AccountDTO;
 import com.iden.DTO.RegistryInputDTO;
+import com.iden.DTO.UserDTO;
 import com.iden.models.Account;
 import com.iden.models.Role;
 import org.mapstruct.Mapper;
@@ -22,6 +23,7 @@ public interface AccountMapper {
 
     @Mapping(source = "account.username", target = "username")
     @Mapping(source = "account.email", target = "email")
-    @Mapping(source = "role", target = "role")
-    AccountDTO accountToAccountDTO(Account account);
+    @Mapping(source = "account.role", target = "role")
+    @Mapping(source = "user", target = "user")
+    AccountDTO accountToAccountDTO(Account account, UserDTO user);
 }
