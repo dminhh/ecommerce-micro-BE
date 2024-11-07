@@ -12,7 +12,7 @@ public interface IColorService {
     Color createColor(Color color);
     List<Color> createColors(List<Color> colors);
     //get
-    Optional<Color> getColorByIdS(int id);
+    Optional<Color> getColorById(int id);
     Optional<Color> getColorByCode(String code);
     List<Color> getColors();
     //delete

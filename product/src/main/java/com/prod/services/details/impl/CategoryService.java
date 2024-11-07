@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static com.prod.JPARepositories.details.CategoryRepository.Specs.byCode;
+import static com.prod.JPARepositories.details.CategoryRepository.Specs.byName;
 
 @Service
 public class CategoryService implements ICategoryService {
@@ -45,6 +46,11 @@ public class CategoryService implements ICategoryService {
             }
         }
         return categoryList;
+    }
+
+    @Override
+    public Optional<Category> getCategoryByName(String name) {
+        return repository.findOne(byName(name));
     }
 
     @Override

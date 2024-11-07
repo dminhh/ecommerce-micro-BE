@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.prod.JPARepositories.carts.SizeRepository.Specs.byValue;
+
 @Service
 public class SizeService implements ISizeService {
     @Autowired
@@ -31,6 +33,11 @@ public class SizeService implements ISizeService {
     @Override
     public Optional<Size> getSizeById(int id) {
         return sizeRepository.findById(id);
+    }
+
+    @Override
+    public Optional<Size> getSizeByValue(String value) {
+        return sizeRepository.findOne(byValue(value));
     }
 
     @Override

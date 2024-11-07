@@ -31,7 +31,7 @@ public class ColorService implements IColorService {
     }
 
     @Override
-    public Optional<Color> getColorByIdS(int id) {
+    public Optional<Color> getColorById(int id) {
         return colorRepository.findById(id);
     }
 

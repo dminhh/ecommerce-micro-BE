@@ -19,7 +19,8 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
     private String title;
-    private double score;
+    @Builder.Default
+    private double score = 0.0;
     private long price;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();

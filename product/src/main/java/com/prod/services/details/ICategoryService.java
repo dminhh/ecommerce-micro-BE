@@ -14,6 +14,7 @@ public interface ICategoryService {
     //get
     Optional<Category> getCategoryById(int id);
     List<Category> getCategoriesByName(String name);
+    Optional<Category> getCategoryByName(String name);
     Optional<Category> getCategoryByCode(String code);
     //delete
     void deleteCategoryById(int id);

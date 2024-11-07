@@ -12,6 +12,7 @@ public interface ILabelProductService {
     Label_Product createLabelProduct(Label_Product labelProduct);
     //read
     Optional<Label_Product> getLabelProductById(int id);
+    Optional<Label_Product> getLabelProductByLabelAndProduct(int lId, int pId);
     List<Label_Product> getLabelProductsByLabelId(int labelId);
     List<Label_Product> getLabelProductsByProductId(int productId);
     List<Label_Product> getLabelProducts();

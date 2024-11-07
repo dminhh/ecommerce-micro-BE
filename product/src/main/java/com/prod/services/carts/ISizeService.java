@@ -13,6 +13,7 @@ public interface ISizeService {
     List<Size> createSizes(List<Size> sizes);
     //get
     Optional<Size> getSizeById(int id);
+    Optional<Size> getSizeByValue(String value);
     //delete
     void deleteSizeById(int id);
     void deleteSize(Size size);

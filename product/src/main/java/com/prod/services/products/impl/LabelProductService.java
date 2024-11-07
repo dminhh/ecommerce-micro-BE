@@ -29,6 +29,11 @@ public class LabelProductService implements ILabelProductService {
     }
 
     @Override
+    public Optional<Label_Product> getLabelProductByLabelAndProduct(int lId, int pId) {
+        return repository.findOne(byLabelIdAndProductId(lId, pId));
+    }
+
+    @Override
     public List<Label_Product> getLabelProductsByLabelId(int labelId) {
         return repository.findAll(byLabelId(labelId));
     }

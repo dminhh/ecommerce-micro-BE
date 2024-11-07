@@ -11,11 +11,10 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @Component
 public class RoleDTO {
-    int id;
-    String name;
+    private int id;
+    private String name;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();
     @Builder.Default

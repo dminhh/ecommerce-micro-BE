@@ -20,5 +20,8 @@ public interface LabelProductRepository extends JpaRepository<Label_Product, Int
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.equal(root.get("label_id"), labelId);
         }
+        static Specification<Label_Product> byLabelIdAndProductId(int lId, int pId){
+            return Specification.where(byProductId(pId).and(byLabelId(lId)));
+        }
     }
 }

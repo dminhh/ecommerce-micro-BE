@@ -1,6 +1,6 @@
 package com.prod.chains;
 
-import com.prod.DTO.ChainDataDTO;
+import com.prod.chains.DTO.ChainDataDTO;
 import org.springframework.stereotype.Component;
 
 @Component

@@ -1,6 +1,6 @@
 package com.prod.chains;
 
-import com.prod.DTO.ChainDataDTO;
+import com.prod.chains.DTO.ChainDataDTO;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 

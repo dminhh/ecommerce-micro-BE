@@ -16,6 +16,7 @@ public interface ILabelService {
     //read
     Optional<Label> getLabelById(int labelId);
     Optional<Label> getLabelByName(String labelName);
+    List<Label> getLabels();
     List<Label> getLabelsByName(String name);
     //delete
     void deleteLabelById(int labelId);

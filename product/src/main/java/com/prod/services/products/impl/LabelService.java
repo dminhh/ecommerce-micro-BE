@@ -1,7 +1,6 @@
 package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.LabelRepository;
-import com.prod.JPARepositories.products.ReviewRepository;
 import com.prod.models.products.Label;
 import com.prod.services.products.ILabelService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +16,6 @@ import static com.prod.JPARepositories.products.LabelRepository.Specs.*;
 public class LabelService implements ILabelService {
     @Autowired
     private LabelRepository labelRepository;
-    @Autowired
-    private ReviewRepository reviewRepository;
 
     @Override
     public Label createLabel(Label label) {
@@ -46,6 +43,11 @@ public class LabelService implements ILabelService {
     @Override
     public Optional<Label> getLabelByName(String labelName) {
         return labelRepository.findOne(byName(labelName));
+    }
+
+    @Override
+    public List<Label> getLabels() {
+        return labelRepository.findAll();
     }
 
     @Override

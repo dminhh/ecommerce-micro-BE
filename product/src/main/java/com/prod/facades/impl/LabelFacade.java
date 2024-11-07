@@ -1,0 +1,91 @@
+package com.prod.facades.impl;
+
+import com.common.DTO.ResponseObject;
+import com.prod.facades.DTO.LabelDTO;
+import com.prod.facades.ILabelFacade;
+import com.prod.models.products.Label;
+import com.prod.services.products.ILabelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class LabelFacade implements ILabelFacade {
+    @Autowired
+    private ILabelService labelService;
+
+    @Override
+    public ResponseObject<Label> createLabel(LabelDTO label) {
+        Label newLabel = Label.builder()
+                .name(label.getName())
+                .build();
+        return ResponseObject.<Label>builder()
+                .data(labelService.createLabel(newLabel))
+                .message("Tao label thanh cong")
+                .isSuccess(true)
+                .build();
+    }
+
+    @Override
+    public ResponseObject<Label> getLabel(LabelDTO label) {
+        Optional<Label> _label = labelService.getLabelByName(label.getName());
+        if (_label.isPresent()) {
+            return ResponseObject.<Label>builder()
+                    .data(_label.get())
+                    .message("Tim thay label thanh cong")
+                    .isSuccess(true)
+                    .build();
+        } else {
+            return ResponseObject.<Label>builder()
+                    .message("Khong tim thay label")
+                    .build();
+        }
+    }
+
+    @Override
+    public ResponseObject<List<Label>> getAllLabels() {
+        return ResponseObject.<List<Label>>builder()
+                .data(labelService.getLabels())
+                .message("Lay danh sach label thanh cong")
+                .isSuccess(true)
+                .build();
+    }
+
+    @Override
+    public ResponseObject<List<Label>> getAllLabelsByName(String name) {
+        return ResponseObject.<List<Label>>builder()
+                .data(labelService.getLabelsByName(name))
+                .isSuccess(true)
+                .message("Lay danh sach label thanh cong")
+                .build();
+    }
+
+    @Override
+    public boolean deleteLabel(LabelDTO label) {
+        labelService.deleteLabel(Label.builder()
+                        .name(label.getName())
+                .build());
+        return labelService.getLabelByName(label.getName()).isPresent();
+    }
+
+    @Override
+    public ResponseObject<Label> updateLabel(LabelDTO label) {
+        Optional<Label> _label = labelService.getLabelById(label.getId());
+        if (_label.isPresent()) {
+            _label.get().setUpdate_at(LocalDateTime.now());
+            Label newLabel = labelService.createLabel(_label.get());
+            return ResponseObject.<Label>builder()
+                    .message("Cap nhat label thanh cong")
+                    .isSuccess(true)
+                    .data(newLabel)
+                    .build();
+        } else {
+            return ResponseObject.<Label>builder()
+                    .message("Khong tim thay label")
+                    .build();
+        }
+    }
+}
