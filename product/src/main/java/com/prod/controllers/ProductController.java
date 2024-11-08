@@ -2,22 +2,16 @@ package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
-import com.prod.facades.DTO.LabelDTO;
 import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IProductFacade;
 import com.prod.filters.JwtTokenService;
-import com.prod.models.products.Label;
-import com.prod.models.products.Product;
 import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -54,6 +48,68 @@ public class ProductController extends IController<ProductDTO>{
             return serverError();
         }
     }
+    @GetMapping("/all")
+    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProducts(@RequestParam(defaultValue = "1") int page,
+                                                                           @RequestParam(defaultValue = "10") int limit) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.getProducts(page, limit)
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverErrorP();
+        }
+    }
+    @GetMapping("/byLabel")
+    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
+                                                                                  @RequestParam(defaultValue = "10") int limit,
+                                                                                  @RequestBody int labelId) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.getProductsByLabelId(labelId, page, limit)
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverErrorP();
+        }
+    }
+    @GetMapping("/bySeason")
+    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
+                                                                                  @RequestParam(defaultValue = "10") int limit,
+                                                                                  @RequestBody int seasonId) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.getProductsBySeasonId(seasonId, page, limit)
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverErrorP();
+        }
+    }
+    @GetMapping("/byCategory")
+    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
+                                                                                  @RequestParam(defaultValue = "10") int limit,
+                                                                                  @RequestBody int seasonId) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.getProductsByCategoryId(seasonId, page, limit)
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverErrorP();
+        }
+    }
+    @GetMapping("/get")
+    public ResponseEntity<ResponseObject<ProductDTO>> getProduct(@RequestBody int productId) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.getProductById(productId)
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverError();
+        }
+    }
 
     @Override
     public ResponseEntity<ResponseObject<List<ProductDTO>>> notOwners() {
@@ -63,5 +119,13 @@ public class ProductController extends IController<ProductDTO>{
     @Override
     public ResponseEntity<ResponseObject<List<ProductDTO>>> serverErrors() {
         return null;
+    }
+
+    private ResponseEntity<ResponseObject<Page<ProductDTO>>> serverErrorP(){
+        return ResponseEntity.badRequest().body(
+                ResponseObject.<Page<ProductDTO>>builder()
+                        .message(SERVER_ERROR)
+                        .build()
+        );
     }
 }

@@ -40,6 +40,11 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    public List<Product> getProducts() {
+        return repository.findAll();
+    }
+
+    @Override
     public List<Product> getProductsByScore(double score) {
         return repository.findAll(byScore(score));
     }

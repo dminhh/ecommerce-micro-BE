@@ -26,8 +26,4 @@ public class DetailFacade implements IDetailFacade {
     @Autowired
     private IEmailService emailService;
 
-    @Override
-    public ResponseObject<Detail> getDetailByProductId(int id) {
-        return null;
-    }
 }

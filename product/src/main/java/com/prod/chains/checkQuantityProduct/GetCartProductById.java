@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 @Component
 @AllArgsConstructor
-public class GetProductById implements ChainHandler<CartProductDTO> {
+public class GetCartProductById implements ChainHandler<CartProductDTO> {
     private final IProductService productService;
 
     @Override

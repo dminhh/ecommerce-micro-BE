@@ -25,11 +25,11 @@ public interface TimeRepository<T> extends JpaRepository<T, Integer>,
         static <T> Specification<T> getDataUpdateAfter(LocalDateTime min) {
             return (root, query, cb) -> cb.lessThan(root.get("update_at"), min);
         }
-        static <T> Specification<T> getDataCreateInRange(LocalDateTime max, LocalDateTime min) {
-            return Specification.where((Specification<T>) getDataCreateBefore(max).and(getDataCreateAfter(min)));
-        }
-        static <T> Specification<T> getDataUpdateInRange(LocalDateTime min, LocalDateTime max) {
-            return Specification.where((Specification<T>) getDataUpdateBefore(max).and(getDataUpdateAfter(min)));
-        }
+//        static <T> Specification<T> getDataCreateInRange(LocalDateTime max, LocalDateTime min) {
+//            return Specification.where((Specification<T>) getDataCreateBefore(max).and(getDataCreateAfter(min)));
+//        }
+//        static <T> Specification<T> getDataUpdateInRange(LocalDateTime min, LocalDateTime max) {
+//            return Specification.where((Specification<T>) getDataUpdateBefore(max).and(getDataUpdateAfter(min)));
+//        }
     }
 }

@@ -109,7 +109,7 @@ public class CartFacade implements ICartFacade {
             Chain<CartProductDTO> chain = new Chain<CartProductDTO>()
                     .add(new GetSizeById(sizeService))
                     .add(new GetColorById(colorService))
-                    .add(new GetProductById(productService))
+                    .add(new GetCartProductById(productService))
                     .add(new GetSmallQuantityByCSPId(smallQuantityService, emailSender));
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()){

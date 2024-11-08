@@ -12,12 +12,19 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class ProductDTO {
+    //product
     private int productId;
     private String title;
     private long price;
+    private double score;
+    //label
     private String label;
+    //category
     private int category;
+    //season
     private int season_id;
+    //image
     private List<ImageDTO> images;
+    //color size quantity
     private List<ColorSizeQuantityDTO> csq;
 }
