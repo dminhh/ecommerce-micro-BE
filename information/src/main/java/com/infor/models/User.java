@@ -23,6 +23,8 @@ public class User {
     private String phone;
     @JsonProperty("is_active")
     private boolean is_active;
+
+    @Lob
     private String avt;
     private int account_id;
     @Builder.Default

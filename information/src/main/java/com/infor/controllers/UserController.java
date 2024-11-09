@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
 
@@ -123,5 +124,22 @@ public class UserController {
             );
         }
 
+    }
+
+    @PostMapping("/change/avt")
+    public ResponseEntity<ResponseObject<User>> changeAvatarInfo(
+            @RequestParam("file") MultipartFile file
+    ) {
+        try {
+//            = file.getOriginalFilename();
+//           String avtUrl =
+            return null;
+        } catch (Exception e){
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
     }
 }
