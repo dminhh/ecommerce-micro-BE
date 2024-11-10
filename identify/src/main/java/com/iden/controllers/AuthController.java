@@ -1,6 +1,7 @@
 package com.iden.controllers;
 
 import com.common.controllers.ControllerUtil;
+import com.common.services.IEmailService;
 import com.common.services.IRedisService;
 import com.iden.DTO.*;
 import com.iden.custom.CustomClientException;
