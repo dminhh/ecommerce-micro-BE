@@ -18,7 +18,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/label")
-public class LabelController extends IController<Label> {
+public class LabelController extends Controller<Label> implements IController<Label, LabelDTO> {
     @Autowired
     private ILabelFacade labelFacade;
     @Autowired
@@ -26,10 +26,12 @@ public class LabelController extends IController<Label> {
     @Autowired
     private IRedisProdService redisProdService;
 
+    @Override
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Label>> createLabel(@RequestBody LabelDTO label, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Label>> createObject(@RequestBody LabelDTO label, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
             if (accountDTO.getRole().getName().equals("OWNER")) {
                 return ResponseEntity.ok().body(
                         labelFacade.createLabel(label)
@@ -38,15 +40,16 @@ public class LabelController extends IController<Label> {
                 return notOwner();
             }
         } catch (Exception e) {
-            log.error(e.getMessage());
-            return serverError();
+            return serverError(e);
         }
     }
 
+    @Override
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Label>> updateLabel(@RequestBody LabelDTO label, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Label>> updateObject(@RequestBody LabelDTO label, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
             if (accountDTO.getRole().getName().equals("OWNER")) {
                 return ResponseEntity.ok().body(
                         labelFacade.updateLabel(label)
@@ -55,12 +58,13 @@ public class LabelController extends IController<Label> {
                 return notOwner();
             }
         } catch (Exception e) {
-            log.error(e.getMessage());
-            return serverError();
+            return serverError(e);
         }
     }
+
+    @Override
     @GetMapping("/find")
-    public ResponseEntity<ResponseObject<List<Label>>> getLabels(@RequestBody String name, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<List<Label>>> getAllObjectsByName(@RequestBody String name, HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
                     labelFacade.getAllLabelsByName(name)
@@ -70,10 +74,13 @@ public class LabelController extends IController<Label> {
             return serverErrors();
         }
     }
+
+    @Override
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<Label>> getLabel(@RequestBody LabelDTO labelDTO, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Label>> getObjectById(@RequestBody LabelDTO labelDTO, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
             if (accountDTO.getRole().getName().equals("OWNER")) {
                 return ResponseEntity.ok().body(
                         labelFacade.getLabel(labelDTO)
@@ -81,12 +88,13 @@ public class LabelController extends IController<Label> {
             } else
                 return notOwner();
         } catch (Exception e) {
-            log.error(e.getMessage());
-            return serverError();
+            return serverError(e);
         }
     }
+
+    @Override
     @GetMapping("/all")
-    public ResponseEntity<ResponseObject<List<Label>>> getAllLabels(HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<List<Label>>> getAllObjects() {
         try {
             return ResponseEntity.ok().body(
                     labelFacade.getAllLabels()
@@ -96,31 +104,19 @@ public class LabelController extends IController<Label> {
             return serverErrors();
         }
     }
+
+    @Override
     @GetMapping("/delete")
-    public ResponseEntity<ResponseObject<Label>> deleteLabel(@RequestBody LabelDTO label, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Boolean>> deleteObject(@RequestBody LabelDTO label, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO.getRole().getName().equals("OWNER")) {
-                if (labelFacade.deleteLabel(label))
-                    return ResponseEntity.ok().body(
-                            ResponseObject.<Label>builder()
-                                    .data(null)
-                                    .message("Xoa label thanh cong")
-                                    .isSuccess(true)
-                                    .build()
-                    );
-                else
-                    return ResponseEntity.badRequest().body(
-                            ResponseObject.<Label>builder()
-                                    .message("Xoa label khong thanh cong")
-                                    .build()
-                    );
-            } else {
-                return notOwner();
-            }
+            return null;
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverError();
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Boolean>builder()
+                            .message(SERVER_ERROR)
+                            .build()
+            );
         }
     }
 

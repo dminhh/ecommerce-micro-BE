@@ -41,6 +41,11 @@ public class SeasonService implements ISeasonService {
     }
 
     @Override
+    public List<Season> getAllSeasons() {
+        return seasonRepository.findAll();
+    }
+
+    @Override
     public List<Season> getSeasonsByYear(int year) {
         return seasonRepository.findAll(byYear(year));
     }

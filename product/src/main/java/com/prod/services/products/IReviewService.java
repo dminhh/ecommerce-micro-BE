@@ -15,9 +15,9 @@ public interface IReviewService {
     Optional<Review> getReviewById(int id);
     List<Review> getReviewsByProductId(int productId);
     List<Review> getReviewsByUserId(int userId);
-    List<Review> getReviewsByValueGreaterThan(int value);
-    List<Review> getReviewsByValueLessThan(int value);
-    List<Review> getReviewsByValueBetween(int min, int max);
+    List<Review> getReviewsByValueGreaterThan(double value);
+    List<Review> getReviewsByValueLessThan(double value);
+    List<Review> getReviewsByValueBetween(double min, double max);
     //delete
     void deleteReviewById(int id);
 }

@@ -64,11 +64,22 @@ public class LabelFacade implements ILabelFacade {
     }
 
     @Override
-    public boolean deleteLabel(LabelDTO label) {
-        labelService.deleteLabel(Label.builder()
-                        .name(label.getName())
-                .build());
-        return labelService.getLabelByName(label.getName()).isPresent();
+    public ResponseObject<Boolean> deleteLabel(LabelDTO label) {
+        try {
+            labelService.deleteLabel(Label.builder()
+                    .name(label.getName())
+                    .build());
+            boolean res = labelService.getLabelByName(label.getName()).isPresent();
+            return ResponseObject.<Boolean>builder()
+                    .data(res)
+                    .message("Da thuc hien xoa label")
+                    .isSuccess(res)
+                    .build();
+        } catch (Exception e){
+            return ResponseObject.<Boolean>builder()
+                    .message("Server gap loi")
+                    .build();
+        }
     }
 
     @Override

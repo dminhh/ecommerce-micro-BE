@@ -13,6 +13,6 @@ public interface ILabelFacade {
     ResponseObject<Label> getLabel(LabelDTO label);
     ResponseObject<List<Label>> getAllLabels();
     ResponseObject<List<Label>> getAllLabelsByName(String name);
-    boolean deleteLabel(LabelDTO label);
+    ResponseObject<Boolean> deleteLabel(LabelDTO label);
     ResponseObject<Label> updateLabel(LabelDTO label);
 }

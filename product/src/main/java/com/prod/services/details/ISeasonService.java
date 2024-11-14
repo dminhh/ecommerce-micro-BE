@@ -13,6 +13,7 @@ public interface ISeasonService {
     List<Season> createSeasons(List<Season> seasons);
     //get
     Optional<Season> getSeasonById(int id);
+    List<Season> getAllSeasons();
     List<Season> getSeasonsByYear(int year);
     //delete
     void deleteSeasonById(int id);
