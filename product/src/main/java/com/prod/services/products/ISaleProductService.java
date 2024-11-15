@@ -14,7 +14,7 @@ public interface ISaleProductService {
     //read
     Optional<Sale_Product> getSaleProductById(int id);
     List<Sale_Product> getSaleProductsByProductId(int productId);
-    List<Sale_Product> getSaleProductsBySaleId(int saleId);
+    Optional<Sale_Product> getSaleProductsBySaleId(int saleId);
     //delete
     void deleteSaleProduct(int id);
     void deleteSaleProductsBySaleId(int saleId);

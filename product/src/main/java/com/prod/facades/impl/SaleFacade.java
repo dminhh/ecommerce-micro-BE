@@ -10,9 +10,12 @@ import com.prod.services.products.ISaleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
 @Service
 public class SaleFacade implements ISaleFacade {
     @Autowired
@@ -31,6 +34,7 @@ public class SaleFacade implements ISaleFacade {
         Sale_Product saleProduct = Sale_Product.builder()
                 .saleId(newSale.getId())
                 .build();
+        if (saleDTO.getProduct_ids() != null) saleProduct.setProductId(getListProduct(saleDTO));
         saleProductService.createSaleProduct(saleProduct);
         return ResponseObject.<Sale>builder()
                 .data(newSale)
@@ -40,43 +44,127 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Sale> createSaleProduct(SaleDTO saleDTO) {
-        return null;
+    public ResponseObject<Sale> updateSaleProduct(SaleDTO saleDTO) {
+        Optional<Sale> _sale = saleService.getSaleById(saleDTO.getId());
+        if (_sale.isPresent()) {
+            _sale.get().setValue(saleDTO.getValue());
+            _sale.get().setStart(saleDTO.getStart());
+            _sale.get().setEnd(saleDTO.getEnd());
+            _sale.get().setSeason_id(saleDTO.getSeason_id());
+            _sale.get().setUpdate_at(LocalDateTime.now());
+            Sale updateSale = saleService.createSale(_sale.get());
+            Optional<Sale_Product> _saleProduct = saleProductService.getSaleProductsBySaleId(updateSale.getId());
+            if (_saleProduct.isPresent()) {
+                _saleProduct.get().setProductId(getListProduct(saleDTO));
+                _saleProduct.get().setUpdate_at(LocalDateTime.now());
+                saleProductService.createSaleProduct(_saleProduct.get());
+            }
+            return ResponseObject.<Sale>builder()
+                    .data(updateSale)
+                    .message("Da cap nhat sale")
+                    .isSuccess(true)
+                    .build();
+        } else return ResponseObject.<Sale>builder()
+                .message("Khong the cap nhat sale")
+                .build();
     }
 
     @Override
     public ResponseObject<Sale> getSaleById(SaleDTO saleDTO) {
-        return null;
+        Optional<Sale> _sale = saleService.getSaleById(saleDTO.getId());
+        if (_sale.isPresent()) {
+            return ResponseObject.<Sale>builder()
+                    .data(_sale.get())
+                    .message("Da tim thay sale")
+                    .isSuccess(true)
+                    .build();
+        } else return ResponseObject.<Sale>builder()
+                .message("Khong the tim thay sale")
+                .build();
     }
 
     @Override
     public ResponseObject<List<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO) {
-        return null;
+        List<Sale> sales = saleService.getSalesBySeasonId(saleDTO.getSeason_id());
+        if (sales.isEmpty()) {
+            return ResponseObject.<List<Sale>>builder()
+                    .message("Khong tim thay chuong trinh sale trong mua")
+                    .build();
+        } else return ResponseObject.<List<Sale>>builder()
+                .data(sales)
+                .message("Da tim thay cac chuong trinh sale")
+                .isSuccess(true)
+                .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesBeforeDate(SaleDTO saleDTO) {
-        return null;
+    public ResponseObject<List<Sale>> getAllSalesInPass() {
+        List<Sale> sales = saleService.getSalesByDateInPass();
+        if (sales.isEmpty()) {
+            return ResponseObject.<List<Sale>>builder()
+                    .message("Khong tim thay cac chuong trinh sale trong qua khu")
+                    .build();
+        } else return ResponseObject.<List<Sale>>builder()
+                .data(sales)
+                .isSuccess(true)
+                .message("Da tim thay cac chuong trinh sale trong qua khu")
+                .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesAfterDate(SaleDTO saleDTO) {
-        return null;
+    public ResponseObject<List<Sale>> getAllSalesInFuture() {
+        List<Sale> sales = saleService.getSalesByDateInFuture();
+        if (sales.isEmpty()) {
+            return ResponseObject.<List<Sale>>builder()
+                    .message("Khong tim thay cac chuong trinh sale sap toi")
+                    .build();
+        } else return ResponseObject.<List<Sale>>builder()
+                .data(sales)
+                .isSuccess(true)
+                .message("Da tim thay cac chuong trinh sale sap toi")
+                .build();
     }
 
     @Override
     public ResponseObject<List<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO) {
-        return null;
+        List<Sale> sales = saleService.getSalesByDateBetween(saleDTO.getStart(), saleDTO.getEnd());
+        if (sales.isEmpty()) {
+            return ResponseObject.<List<Sale>>builder()
+                    .message("Khong tim thay cac chuong trinh sale trong khoang thoi gian")
+                    .build();
+        } else return ResponseObject.<List<Sale>>builder()
+                .data(sales)
+                .isSuccess(true)
+                .message("Da tim thay cac chuong trinh sale trong khoang thoi gian")
+                .build();
     }
 
     @Override
     public ResponseObject<List<Sale>> getAllSalesByNow() {
-        return null;
+        List<Sale> sales = saleService.getSalesByNow();
+        if (sales.isEmpty()) {
+            return ResponseObject.<List<Sale>>builder()
+                    .message("Khong tim thay cac chuong trinh sale hien tai")
+                    .build();
+        } else return ResponseObject.<List<Sale>>builder()
+                .data(sales)
+                .isSuccess(true)
+                .message("Da tim thay cac chuong trinh sale hien tai")
+                .build();
     }
 
     @Override
     public ResponseObject<Sale> deleteSaleById(SaleDTO saleDTO) {
-        return null;
+        saleService.deleteSaleById(saleDTO.getId());
+        boolean res = saleService.getSaleById(saleDTO.getId()).isEmpty();
+        if (res){
+            return ResponseObject.<Sale>builder()
+                    .message("Xoa chuong trinh sale thanh cong")
+                    .isSuccess(true)
+                    .build();
+        } else return ResponseObject.<Sale>builder()
+                .message("Khong the xoa chuong trinh sale")
+                .build();
     }
     private String getListProduct(SaleDTO saleDTO) {
         StringBuilder stringBuilder = new StringBuilder();

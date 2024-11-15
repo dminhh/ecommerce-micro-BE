@@ -41,8 +41,8 @@ public class SaleProductService implements ISaleProductService {
     }
 
     @Override
-    public List<Sale_Product> getSaleProductsBySaleId(int saleId) {
-        return repository.findAll(bySaleId(saleId));
+    public Optional<Sale_Product> getSaleProductsBySaleId(int saleId) {
+        return repository.findOne(bySaleId(saleId));
     }
 
     @Override

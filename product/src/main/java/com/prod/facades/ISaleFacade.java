@@ -11,11 +11,11 @@ import java.util.List;
 @Service
 public interface ISaleFacade {
     ResponseObject<Sale> createSale(SaleDTO saleDTO);
-    ResponseObject<Sale> createSaleProduct(SaleDTO saleDTO);
+    ResponseObject<Sale> updateSaleProduct(SaleDTO saleDTO);
     ResponseObject<Sale> getSaleById(SaleDTO saleDTO);
     ResponseObject<List<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO);
-    ResponseObject<List<Sale>> getAllSalesBeforeDate(SaleDTO saleDTO);
-    ResponseObject<List<Sale>> getAllSalesAfterDate(SaleDTO saleDTO);
+    ResponseObject<List<Sale>> getAllSalesInPass();
+    ResponseObject<List<Sale>> getAllSalesInFuture();
     ResponseObject<List<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO);
     ResponseObject<List<Sale>> getAllSalesByNow();
     ResponseObject<Sale> deleteSaleById(SaleDTO saleDTO);
