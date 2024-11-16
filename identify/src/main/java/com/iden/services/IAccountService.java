@@ -16,4 +16,5 @@ public interface IAccountService {
     boolean checkIfUsernameExists(String username);
     boolean checkIfEmailExists(String email);
     boolean checkIfPhoneExists(String phone);
+    Account changePassword(Account account);
 }

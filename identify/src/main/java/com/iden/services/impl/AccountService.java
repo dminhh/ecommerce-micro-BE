@@ -64,5 +64,10 @@ public class AccountService implements IAccountService {
     public boolean checkIfPhoneExists(String phone) {
         return accountRepository.exists(byPhone(phone));
     }
+
+    @Override
+    public Account changePassword(Account account) {
+        return accountRepository.save(account);
+    }
 }
 

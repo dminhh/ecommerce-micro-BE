@@ -37,6 +37,11 @@ public class UserService implements IUserService {
     }
 
     @Override
+    public User changeUser(User user) {
+        return userRepository.save(user);
+    }
+
+    @Override
     @Transactional
     public void deleteUser(int id) {
         userRepository.delete(userRepository.findById(id).get());

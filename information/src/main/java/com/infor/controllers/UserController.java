@@ -2,6 +2,7 @@ package com.infor.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
+import com.infor.DTO.ChangeUserDTO;
 import com.infor.DTO.InfoInputDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
@@ -122,6 +123,45 @@ public class UserController {
                             .message("Gap loi server")
                             .build()
             );
+        }
+
+    }
+
+    @PostMapping("/change-info")
+    public ResponseEntity<ResponseObject<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangeUserDTO request) {
+        try {
+            String authHeader = httpServletRequest.getHeader("Authorization");
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            log.info("account, {}" , accountId);
+            ResponseObject<Object> dataOutput = ResponseObject.builder().build();
+            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
+            if (user.isPresent()) {
+                user.get().setPhone(request.getPhone());
+                user.get().setFull_name(request.getFull_name());
+
+                    try {
+                        userService.changeUser(user.get());
+                        dataOutput.setData(null);
+                        dataOutput.setSuccess(true);
+                        dataOutput.setMessage("Cập nhật thông tin thành công");
+                        return ResponseEntity.ok(dataOutput);
+                    }catch(Exception e){
+                        log.error(e.getMessage());
+                        dataOutput.setData(null);
+                        dataOutput.setSuccess(true);
+                        dataOutput.setMessage("Cập nhật thông tin thất bại");
+                        return ResponseEntity.badRequest().body(dataOutput);
+                    }
+
+
+
+            } else {
+                dataOutput.setMessage("Khong tim thay tai khoan");
+                return ResponseEntity.badRequest().body(dataOutput);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(ResponseObject.builder().message("Gap loi server, kiem tra log").build());
         }
 
     }

@@ -119,7 +119,6 @@ public class AuthController {
         try {
             String authHeader = request.getHeader("Authorization");
 //            SecurityContext context = SecurityContextHolder.getContext();
-            String a="2";
             String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
             log.info("account, {}" , accountId);
             DataOutput<Object> dataOutput = DataOutput.builder().build();
@@ -423,6 +422,48 @@ public class AuthController {
         }
 
     }
+
+
+    @PostMapping("/change-password")
+    public ResponseEntity<DataOutput<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangePasswordDTO request) {
+        try {
+            String authHeader = httpServletRequest.getHeader("Authorization");
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            log.info("account, {}" , accountId);
+            DataOutput<Object> dataOutput = DataOutput.builder().build();
+            Optional<Account> account = accountService.getAccountById(Integer.parseInt(accountId));
+            if (account.isPresent()) {
+                if(account.get().getPassword().equals(request.getOldPassword())){
+                    account.get().setPassword(request.getNewPassword());
+                    try {
+                        accountService.changePassword(account.get());
+                        dataOutput.setData(null).setSuccess(true).setMessage("Thay đổi mật khẩu thành công");
+                        return ResponseEntity.ok(dataOutput);
+                    }catch(Exception e){
+                        log.error(e.getMessage());
+                        dataOutput.setData(null).setSuccess(false).setMessage("Thay đổi mật khẩu thất bại");
+                        return ResponseEntity.badRequest().body(dataOutput);
+                    }
+
+                }
+                else {
+                    dataOutput.setData(null).setSuccess(false).setMessage("Mật khẩu cũ khoog chính xác");
+                    return ResponseEntity.badRequest().body(dataOutput);
+                }
+
+            } else {
+                dataOutput.setMessage("Khong tim thay tai khoan");
+                return ResponseEntity.badRequest().body(dataOutput);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(DataOutput.builder().message("Gap loi server, kiem tra log").build());
+        }
+
+    }
+
+
+
 
 
     //    Function random

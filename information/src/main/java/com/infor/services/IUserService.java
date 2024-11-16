@@ -14,6 +14,7 @@ public interface IUserService {
     Optional<User> getUserByPhone(String phone);
     Optional<User> getUserByAccountId(int account_id);
     //update
+    User changeUser(User user);
     //delete
     void deleteUser(int id);
 }
