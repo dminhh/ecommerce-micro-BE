@@ -11,10 +11,13 @@ import com.iden.models.ENUM.ERole;
 import com.iden.models.Role;
 import com.iden.services.*;
 import feign.FeignException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -105,6 +108,65 @@ public class AuthController {
             return ControllerUtil.error("Lỗi server");
         }
     }
+
+
+    /**
+     * Chuc nang dang nhap
+     * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
+     */
+    @GetMapping("/my-account")
+    public ResponseEntity<Object> myAccount(HttpServletRequest request) {
+        try {
+            String authHeader = request.getHeader("Authorization");
+//            SecurityContext context = SecurityContextHolder.getContext();
+            String a="2";
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            log.info("account, {}" , accountId);
+            DataOutput<Object> dataOutput = DataOutput.builder().build();
+            AccountDTO respDTO = AccountDTO.builder().build();
+            Optional<Account> account = accountService.getAccountById(Integer.parseInt(accountId));
+            //check pass
+            if (account.isPresent()) {
+                // Gọi API ngoài thông qua Feign client
+                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                try {
+                    externalApiResponse = userClient.getUserInfo("Bearer " + authHeader.substring(7));
+                }catch (CustomClientException e){
+
+                }
+
+
+                log.info("code");
+                UserDTO userDTO=null;
+                if(externalApiResponse==null) {
+//                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
+                }
+//                if (externalApiResponse.getStatusCode().is2xxSuccessful())
+                else{
+                    log.info("success");
+                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    // Xử lý dữ liệu từ API ngoài nếu cần
+                    userDTO= (UserDTO) userInfo.getData();
+
+                }
+                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                return ControllerUtil.ok(accountDTO);
+            } else {
+                dataOutput.setMessage("Dang nhap khong thanh cong");
+                return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
+            }
+        }catch (CustomClientException e) {
+            // Xử lý lỗi từ API bên ngoài
+
+            log.error("Lỗi từ API bên ngoài: {}", e.getMessage());
+            return ControllerUtil.error("Lỗi khi gọi API ngoài: " + e.getMessage());
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ControllerUtil.error("Lỗi server");
+        }
+    }
+
+
 
     /**
      * Chuc nang dang nhap su dung email va otp

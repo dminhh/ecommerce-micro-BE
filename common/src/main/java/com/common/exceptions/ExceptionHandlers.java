@@ -1,9 +1,11 @@
 package com.common.exceptions;
 
 
+import com.common.DTO.ResponseObject;
 import jakarta.persistence.NoResultException;
 import jakarta.servlet.ServletException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -40,6 +42,15 @@ public class ExceptionHandlers {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGlobalException (Exception e) {
         return ResponseEntity.status(500).body("GOT GLOBAL EXCEPTION :" + e.getMessage());
+    }
+
+    @ExceptionHandler(value = AccessDeniedException.class)
+    ResponseEntity<Object> handlingAccessDeniedException(AccessDeniedException exception) {
+        return ResponseEntity.status(401)
+                .body(new ResponseObject<Object>(
+                        false,
+                        null,
+                        "missing authorization"));
     }
 
 }

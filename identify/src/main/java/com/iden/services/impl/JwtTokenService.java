@@ -36,9 +36,9 @@ public class JwtTokenService implements IJwtTokenService {
     @Override
     public Integer getAccountId(String token) {
         Claims claims = getClaims(token);
-        int userId = (int) claims.get("accountId");
-        ThreadContext.put("accountId", "accountId");
-        return userId;
+        String userId = (String) claims.get("accountId");
+//        ThreadContext.put("accountId", "accountId");
+        return Integer.parseInt(userId);
     }
 
     @Override
