@@ -1,0 +1,294 @@
+package com.prod.facades.impl;
+
+import com.common.DTO.ResponseObject;
+import com.prod.JPARepositories.batchs.ProductDataRepository;
+import com.prod.batch.DTO.ProductData;
+import com.prod.facades.IBatchFacade;
+import com.prod.models.ENUM.Type_Image;
+import com.prod.models.carts.Color;
+import com.prod.models.carts.Color_Size_Product;
+import com.prod.models.carts.Size;
+import com.prod.models.carts.Small_Quantity;
+import com.prod.models.details.Category;
+import com.prod.models.details.Detail;
+import com.prod.models.details.Quantity;
+import com.prod.models.details.Season;
+import com.prod.models.products.Image;
+import com.prod.models.products.Label;
+import com.prod.models.products.Product;
+import com.prod.services.carts.IColorService;
+import com.prod.services.carts.IColorSizeProductService;
+import com.prod.services.carts.ISizeService;
+import com.prod.services.carts.ISmallQuantityService;
+import com.prod.services.details.ICategoryService;
+import com.prod.services.details.IDetailService;
+import com.prod.services.details.IQuantityService;
+import com.prod.services.details.ISeasonService;
+import com.prod.services.products.IImageService;
+import com.prod.services.products.ILabelProductService;
+import com.prod.services.products.ILabelService;
+import com.prod.services.products.IProductService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class BatchFacade implements IBatchFacade {
+    private static final List<String> seasonList = Arrays.asList("Xuan", "Ha", "Thu", "Dong");
+    private static final List<String> sizeKiHieu = Arrays.asList("S", "M", "L", "XL");
+    private static final List<String> sizeChu = Arrays.asList("Nho", "Vua", "Lon");
+    private static final List<String> colorChu = Arrays.asList(
+            "Do", "Cam", "Vang", "Xanh luc", "Xanh duong", "Tim", "Trang", "Den"
+    );
+    private static final String code = "0123456789";
+    @Autowired
+    private IDetailService detailService;
+    @Autowired
+    private IImageService imageService;
+    @Autowired
+    private IProductService productService;
+    @Autowired
+    private ICategoryService categoryService;
+    @Autowired
+    private IQuantityService quantityService;
+    @Autowired
+    private ISeasonService seasonService;
+    @Autowired
+    private IColorService colorService;
+    @Autowired
+    private ISizeService sizeService;
+    @Autowired
+    private IColorSizeProductService cspService;
+    @Autowired
+    private ILabelService labelService;
+    @Autowired
+    private ILabelProductService labelProductService;
+    @Autowired
+    private ProductDataRepository dataRepository;
+    @Autowired
+    private ISmallQuantityService smallQuantityService;
+    @Override
+    public ResponseObject<String> insertDetail() {
+        List<ProductData> datas = dataRepository.findAll();
+        List<Product> products = productService.getProducts();
+        Map<String, Integer> product = new HashMap<>();
+        for (Product prod : products) {
+            product.put(
+                    prod.getTitle(),
+                    prod.getId()
+            );
+        }
+        Map<String, Integer> dataStr = new HashMap<>();
+        for (ProductData productData : datas) {
+            dataStr.put(
+                    productData.getTitle(),
+                    productData.getId()
+            );
+        }
+        List<Category> categories = createCategories(datas);
+        createSeason();
+        createColors();
+        createSize();
+        createLabel(categories);
+        dataStr.keySet().stream()
+                .filter(product.keySet()::contains)
+                .forEach(e -> processChain(dataStr.get(e), product.get(e)));
+        return ResponseObject.<String>builder()
+                .isSuccess(true)
+                .data(null)
+                .message("Da tao them cac chi tiet")
+                .build();
+    }
+
+    private void processChain(Integer integer, Integer integer1) {
+        Random random = new Random();
+        Optional<Product> product = productService.getProductById(integer1);
+        Optional<ProductData> productData = dataRepository.findById(integer);
+        List<Season> seasons = seasonService.getAllSeasons();
+        Season season = seasons.get(random.nextInt(seasons.size()));
+        if (product.isPresent() && productData.isPresent()) {
+            int productId = product.get().getId();
+            imageService.createImages(getImages(productData.get().getImages(),
+                    product.get().getTitle(), productId));
+            Quantity quantity = createQuantity(productData.get());
+            Optional<Category> category = categoryService.getCategoryByCode(productData.get().getCategoryCode());
+            createDetail(category.get(), season, quantity);
+            List<Color_Size_Product> csp = createSizeColorProduct(productId);
+            createSmallQuantity(csp, quantity);
+        }
+    }
+    private List<Image> getImages(String str, String name, int productId) {
+        String[] strings = str.replace("\\[\\]", "").split(",");
+        List<Image> images = new ArrayList<>();
+        Image firstImage = Image.builder()
+                .name(String.valueOf(Type_Image.ANH_NEN))
+                .src(strings[0])
+                .type(Type_Image.ANH_NEN)
+                .product_id(productId)
+                .build();
+        images.add(firstImage);
+        for (int i = 1; i < strings.length; i++) {
+            Image image = Image.builder()
+                    .name(String.valueOf(Type_Image.ANH_CHI_TIET) + i)
+                    .src(strings[i])
+                    .type(Type_Image.ANH_CHI_TIET)
+                    .product_id(productId)
+                    .build();
+            images.add(image);
+        }
+        return images;
+    }
+    private List<Category> createCategories(List<ProductData> data){
+        Set<String> category = new HashSet<>();
+        for (ProductData productData : data) {
+            category.add(productData.getCategoryCode());
+        }
+        List<Category> res = new ArrayList<>();
+        category.forEach(c -> {
+            Category category1 = categoryService.createCategory(
+                   Category.builder()
+                            .code(c.toUpperCase())
+                            .name(getCategoryName(c))
+                            .is_active(true)
+                            .build()
+            );
+            res.add(category1);
+        });
+        return res;
+    }
+    private void createSeason(){
+        seasonList.forEach(s->{
+            seasonService.createSeason(
+                    Season.builder()
+                            .name(s)
+                            .year("2024")
+                            .build()
+            );
+        });
+    }
+    private String getCategoryName(String c) {
+        switch (c){
+            case "QAN" -> {return "Quan Ao Nam";}
+            case "WMC" -> {return "Quan Ao Nu";}
+            case "GNN" -> {return "Giay Nam Nu";}
+            case "TXN" -> {return "Tui Xach Nu";}
+            default -> {
+                return "";
+            }
+        }
+    }
+    private void createColors(){
+        Random random = new Random();
+        colorChu.forEach(c -> {
+            colorService.createColor(
+                    Color.builder()
+                            .code(getColorCode())
+                            .value(colorChu.get(random.nextInt(colorChu.size())))
+                            .build()
+            );
+        });
+    }
+    private String getColorCode(){
+        StringBuilder res = new StringBuilder("#");
+        Random random = new Random();
+        for (int i = 0; i < 6; i++){
+            res.append(code.charAt(random.nextInt(code.length())));
+        }
+        return res.toString();
+    }
+    private void createSize(){
+        sizeChu.forEach(s -> {
+            sizeService.createSize(
+                    Size.builder()
+                            .value(s)
+                            .build()
+            );
+        });
+        sizeKiHieu.forEach(s -> {
+            sizeService.createSize(
+                    Size.builder()
+                            .value(s)
+                            .build()
+            );
+        });
+    }
+    private void createDetail(Category category, Season season, Quantity quantity){
+        detailService.createDetail(
+                Detail.builder()
+                        .category_id(category.getId())
+                        .season_id(season.getId())
+                        .quantity_id(quantity.getId())
+                        .code(category.getCode())
+                        .build()
+        );
+    }
+    private List<Color_Size_Product> createSizeColorProduct(int productId){
+        Random random = new Random();
+        List<Color_Size_Product> csp = new ArrayList<>();
+        List<Color> colors = colorService.getColors();
+        List<Size> sizes = sizeService.getAllSizes();
+        int sizeCLSPList = random.nextInt(2) + 2;
+        for (int i = 0; i < sizeCLSPList; i++){
+            csp.add(cspService.createColorSizeProduct(
+                    Color_Size_Product.builder()
+                            .color_id(colors.get(random.nextInt(colors.size())).getId())
+                            .size_id(sizes.get(random.nextInt(sizes.size())).getId())
+                            .product_id(productId)
+                            .build()
+            ));
+        }
+        return csp;
+    }
+    private Quantity createQuantity(ProductData productData){
+        return quantityService.createQuantity(
+                Quantity.builder()
+                        .sold(productData.getQuantitySold())
+                        .quantity(productData.getQuantity())
+                        .build()
+        );
+    }
+    private void createSmallQuantity(List<Color_Size_Product> csp, Quantity quantity){
+        Random random = new Random();
+        int countSold = 0, countQtt = 0;
+        for (int i = 0; i < csp.size() - 2; i++) {
+            int sold = random.nextInt(quantity.getSold()/csp.size()) + 50;
+            int qtt = random.nextInt(quantity.getQuantity()/csp.size()) + 50;
+            smallQuantityService.create(
+                    Small_Quantity.builder()
+                            .quantity_id(quantity.getId())
+                            .color_size_product_id(csp.get(i).getId())
+                            .sold(sold)
+                            .quantity(qtt)
+                            .build()
+            );
+            countSold += sold;
+            countQtt += qtt;
+        }
+        smallQuantityService.create(
+                Small_Quantity.builder()
+                        .quantity_id(quantity.getId())
+                        .color_size_product_id(csp.get(csp.size() - 1).getId())
+                        .sold(quantity.getSold() - countSold)
+                        .quantity(quantity.getQuantity() - countQtt)
+                        .build()
+        );
+    }
+    private void createLabel(List<Category> categories){
+        Set<String> code = categories.stream().map(Category::getCode).collect(Collectors.toSet());
+        Set<String> labelStr = new HashSet<>();
+        code.forEach(c -> {
+            String[] name = getCategoryName(c).split(" ");
+            Collections.addAll(labelStr, name);
+        });
+        labelStr.forEach(c -> {
+            labelService.createLabel(
+                    Label.builder()
+                            .name(c)
+                            .code(c.toUpperCase())
+                            .build()
+            );
+        });
+    }
+}
