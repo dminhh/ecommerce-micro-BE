@@ -9,6 +9,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(name = "userClient", url = "http://localhost:6066", configuration = FeignConfig.class)
 public interface IUserClient {
-    @GetMapping("/api/user/info")
+    @GetMapping("/api/info/user/info")
     ResponseEntity<UserClientResponseDTO> getUserInfo(@RequestHeader("Authorization") String token);
 }
