@@ -15,6 +15,7 @@ import com.prod.models.details.Quantity;
 import com.prod.models.details.Season;
 import com.prod.models.products.Image;
 import com.prod.models.products.Label;
+import com.prod.models.products.Label_Product;
 import com.prod.models.products.Product;
 import com.prod.services.carts.IColorService;
 import com.prod.services.carts.IColorSizeProductService;
@@ -117,6 +118,7 @@ public class BatchFacade implements IBatchFacade {
             createDetail(category.get(), season, quantity);
             List<Color_Size_Product> csp = createSizeColorProduct(productId);
             createSmallQuantity(csp, quantity);
+            createLabelProduct(category.get(), productId);
         }
     }
     private List<Image> getImages(String str, String name, int productId) {
@@ -290,5 +292,17 @@ public class BatchFacade implements IBatchFacade {
                             .build()
             );
         });
+    }
+    private void createLabelProduct(Category category, int productId){
+        String[] cateCode = getCategoryName(category.getCode()).split(" ");
+        for (String s : cateCode){
+            Optional<Label> label = labelService.getLabelByName(s);
+            label.ifPresent(value -> labelProductService.createLabelProduct(
+                    Label_Product.builder()
+                            .label_id(value.getId())
+                            .product_id(productId)
+                            .build()
+            ));
+        }
     }
 }
