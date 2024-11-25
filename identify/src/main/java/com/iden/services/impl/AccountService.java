@@ -39,8 +39,8 @@ public class AccountService implements IAccountService {
     @Transactional
     @Async("TransactionalExecutor")
     public void createAccount(Account account) {
-        redisAccountService.saveAccount();
-        accountRepository.save(account);
+        Account newAcc = accountRepository.save(account);
+        redisAccountService.saveAccount(newAcc);
     }
 
     @Override

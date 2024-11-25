@@ -26,7 +26,7 @@ public class CategoryController extends Controller<Category> implements IControl
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         categoryFacade.createCategory(categoryDTO)
                 );
@@ -42,7 +42,7 @@ public class CategoryController extends Controller<Category> implements IControl
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")){
+            if (accountDTO.getRole().toString().equals("ADMIN")){
                 return ResponseEntity.ok().body(
                         categoryFacade.updateCategory(categoryDTO)
                 );
@@ -96,7 +96,7 @@ public class CategoryController extends Controller<Category> implements IControl
     public ResponseEntity<ResponseObject<Boolean>> deleteObject(@RequestBody CategoryDTO data, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(categoryFacade.deleteCategory(data));
             } else return ResponseEntity.badRequest().body(
                     ResponseObject.<Boolean>builder()
@@ -119,7 +119,7 @@ public class CategoryController extends Controller<Category> implements IControl
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")){
+            if (accountDTO.getRole().toString().equals("ADMIN")){
                 return ResponseEntity.ok().body(categoryFacade.getCategoryById(categoryDTO));
             } else return notOwner();
         } catch (Exception e){

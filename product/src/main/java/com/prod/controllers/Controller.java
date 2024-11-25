@@ -8,6 +8,7 @@ import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +36,7 @@ public abstract class Controller<T> {
     }
 
     public AccountDTO getAccount(HttpServletRequest request) {
-        String JWT = jwtTokenService.getToken(request);
+        String JWT = jwtTokenService.getTokenFromRequest(request);
         int account_id = jwtTokenService.getAccountId(JWT);
         return redisProdService.getAccount(account_id);
     }

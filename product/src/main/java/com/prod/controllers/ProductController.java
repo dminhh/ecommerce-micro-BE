@@ -26,7 +26,7 @@ public class ProductController extends Controller<ProductDTO> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if(accountDTO == null) return accountNotFound();
-            if(accountDTO.getRole().getName().equals("OWNER")) {
+            if(accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(productFacade.createProduct(productDTO));
             } else {
                 return notOwner();
@@ -41,7 +41,7 @@ public class ProductController extends Controller<ProductDTO> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if(accountDTO.getRole().getName().equals("OWNER")) {
+            if(accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(productFacade.updateProduct(productDTO));
             } else {
                 return notOwner();

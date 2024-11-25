@@ -43,7 +43,7 @@ public class SaleController extends Controller<Sale> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.createSale(data)
                 );
@@ -59,7 +59,7 @@ public class SaleController extends Controller<Sale> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.updateSaleProduct(data)
                 );
@@ -75,7 +75,7 @@ public class SaleController extends Controller<Sale> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.deleteSaleById(data)
                 );
@@ -90,7 +90,7 @@ public class SaleController extends Controller<Sale> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.getSaleById(data)
                 );

@@ -32,7 +32,7 @@ public class LabelController extends Controller<Label> implements IController<La
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("OWNER")) {
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.createLabel(label)
                 );
@@ -50,7 +50,7 @@ public class LabelController extends Controller<Label> implements IController<La
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("OWNER")) {
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.updateLabel(label)
                 );
@@ -81,7 +81,7 @@ public class LabelController extends Controller<Label> implements IController<La
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("OWNER")) {
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.getLabel(labelDTO)
                 );

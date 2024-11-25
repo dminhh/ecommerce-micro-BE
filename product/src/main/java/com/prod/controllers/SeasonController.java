@@ -44,7 +44,7 @@ public class SeasonController extends Controller<Season> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         seasonFacade.createSeason(seasonDTO)
                 );
@@ -96,7 +96,7 @@ public class SeasonController extends Controller<Season> {
                             .message(NOT_FOUND_ACCOUNT)
                             .build()
             );
-            if (accountDTO.getRole().toString().equals("OWNER")) {
+            if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         seasonFacade.deleteSeason(seasonDTO)
                 );

@@ -21,7 +21,7 @@ public class RedisInfoService implements IRedisProdService {
     @Override
     public AccountDTO getAccount(int account_id) {
         try {
-            String key = "account_" + account_id;
+            String key = "account_id:" + account_id;
             String value = redisService.get(key);
             if(value == null) {
                 log.info("Account {} not found", account_id);
@@ -39,7 +39,7 @@ public class RedisInfoService implements IRedisProdService {
     @Override
     public UserDTO getUserByAccount(int accountId) {
         try {
-            String key = "account_" + accountId + ":user";
+            String key = "account_id:" + accountId + ":user";
             String value = redisService.get(key);
             if(value == null) {
                 log.info("User with account {} not found", accountId);
