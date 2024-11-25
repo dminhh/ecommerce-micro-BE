@@ -12,16 +12,20 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table
+@Table(name="products_data")
 public class ProductData {
     @Id
     private int id;
     private String title;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String description;
     private Double star;
     private int price;
     private String categoryCode;
     private String priceCode;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String images;
     private int quantity;
     private Double sale;
