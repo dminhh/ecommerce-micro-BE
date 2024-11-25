@@ -18,7 +18,8 @@ public class Sale_Product {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
-    private int productId;
+    @Builder.Default
+    private String productId = "";
     private int saleId;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();

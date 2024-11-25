@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+
 @Repository
 @EnableJpaRepositories
 public interface SaleRepository extends JpaRepository<Sale, Integer>, JpaSpecificationExecutor<Sale> {
@@ -25,6 +27,17 @@ public interface SaleRepository extends JpaRepository<Sale, Integer>, JpaSpecifi
         }
         static Specification<Sale> byValueInRange(int min, int max){
             return Specification.where(byValueGreaterThan(min).and(byValueLessThan(max)));
+        }
+        static Specification<Sale> byDateBefore(LocalDateTime date){
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.lessThan(root.get("end"), date);
+        }
+        static Specification<Sale> byDateAfter(LocalDateTime date){
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.greaterThan(root.get("start"), date);
+        }
+        static Specification<Sale> byDateBetween(LocalDateTime start, LocalDateTime end){
+            return Specification.where(byDateAfter(start).and(byDateBefore(end)));
         }
     }
 }

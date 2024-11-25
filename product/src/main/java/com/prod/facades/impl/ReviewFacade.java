@@ -1,0 +1,114 @@
+package com.prod.facades.impl;
+
+import com.common.DTO.ResponseObject;
+import com.prod.facades.DTO.ReviewDTO;
+import com.prod.facades.IReviewFacade;
+import com.prod.models.products.Review;
+import com.prod.services.products.IReviewService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ReviewFacade implements IReviewFacade {
+    @Autowired
+    private IReviewService reviewService;
+    @Override
+    public ResponseObject<Review> createReview(ReviewDTO review) {
+        Review newReview = Review.builder()
+                .product_id(review.getProduct_id())
+                .user_id(review.getUser_id())
+                .value(review.getValue())
+                .build();
+        if (review.getContent() != null) {
+            newReview.setContent(review.getContent());
+        }
+        return ResponseObject.<Review>builder()
+                .message("Tao review thanh cong")
+                .isSuccess(true)
+                .data(reviewService.createReview(newReview))
+                .build();
+    }
+
+    @Override
+    public ResponseObject<Review> getReviewById(ReviewDTO reviewDTO) {
+        Optional<Review> review = reviewService.getReviewById(reviewDTO.getId());
+        if (review.isPresent()) {
+            return ResponseObject.<Review>builder()
+                    .isSuccess(true)
+                    .message("Lay review thanh cong")
+                    .data(review.get())
+                    .build();
+        } else return ResponseObject.<Review>builder()
+                .message("Khong the tim review")
+                .build();
+    }
+
+    @Override
+    public ResponseObject<List<Review>> getAllReviewsByProductId(ReviewDTO reviewDTO) {
+        List<Review> review = reviewService.getReviewsByProductId(reviewDTO.getProduct_id());
+        if (!review.isEmpty()) {
+            return ResponseObject.<List<Review>>builder()
+                    .isSuccess(true)
+                    .message("Lay danh sach review thanh cong")
+                    .data(review)
+                    .build();
+        } else return ResponseObject.<List<Review>>builder()
+                .message("Khong the tim danh sach review")
+                .build();
+    }
+
+    @Override
+    public ResponseObject<List<Review>> getAllReviewsByUserId(ReviewDTO reviewDTO) {
+        List<Review> review = reviewService.getReviewsByUserId(reviewDTO.getUser_id());
+        if (!review.isEmpty()) {
+            return ResponseObject.<List<Review>>builder()
+                    .isSuccess(true)
+                    .message("Lay danh sach review thanh cong")
+                    .data(review)
+                    .build();
+        } else return ResponseObject.<List<Review>>builder()
+                .message("Khong the tim danh sach review")
+                .build();    }
+
+    @Override
+    public ResponseObject<List<Review>> getAllReviewsByValueGreaterThan(double value) {
+        List<Review> review = reviewService.getReviewsByValueGreaterThan(value);
+        if (!review.isEmpty()) {
+            return ResponseObject.<List<Review>>builder()
+                    .isSuccess(true)
+                    .message("Lay danh sach review thanh cong")
+                    .data(review)
+                    .build();
+        } else return ResponseObject.<List<Review>>builder()
+                .message("Khong the tim danh sach review")
+                .build();    }
+
+    @Override
+    public ResponseObject<List<Review>> getAllReviewsByValueLessThan(double value) {
+        List<Review> review = reviewService.getReviewsByValueLessThan(value);
+        if (!review.isEmpty()) {
+            return ResponseObject.<List<Review>>builder()
+                    .isSuccess(true)
+                    .message("Lay danh sach review thanh cong")
+                    .data(review)
+                    .build();
+        } else return ResponseObject.<List<Review>>builder()
+                .message("Khong the tim danh sach review")
+                .build();    }
+
+    @Override
+    public ResponseObject<List<Review>> getAllReviewsByValueBetween(double min, double max) {
+        List<Review> review = reviewService.getReviewsByValueBetween(min, max);
+        if (!review.isEmpty()) {
+            return ResponseObject.<List<Review>>builder()
+                    .isSuccess(true)
+                    .message("Lay danh sach review thanh cong")
+                    .data(review)
+                    .build();
+        } else return ResponseObject.<List<Review>>builder()
+                .message("Khong the tim danh sach review")
+                .build();    }
+}

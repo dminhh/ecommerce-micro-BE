@@ -6,8 +6,6 @@ import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
 import com.prod.filters.JwtTokenService;
-import com.prod.models.carts.Cart_Product;
-import com.prod.models.carts.Color_Size_Product;
 import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +18,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/cart")
-public class CartController extends IController<CartProductDTO> {
+public class CartController extends Controller<CartProductDTO> {
     @Autowired
     private ICartFacade cartFacade;
     @Autowired

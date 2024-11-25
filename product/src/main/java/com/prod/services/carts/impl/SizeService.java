@@ -41,6 +41,11 @@ public class SizeService implements ISizeService {
     }
 
     @Override
+    public List<Size> getAllSizes() {
+        return sizeRepository.findAll();
+    }
+
+    @Override
     public void deleteSizeById(int id) {
         sizeRepository.deleteById(id);
     }

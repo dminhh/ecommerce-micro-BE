@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,6 +39,34 @@ public class SaleService implements ISaleService {
     @Override
     public List<Sale> getSalesByValueGreaterThan(int value) {
         return saleRepository.findAll(byValueGreaterThan(value));
+    }
+
+    @Override
+    public List<Sale> getSalesByDateInPass() {
+        return saleRepository.findAll(byDateBefore(LocalDateTime.now()));
+    }
+
+    @Override
+    public List<Sale> getSalesByDateInFuture() {
+        return saleRepository.findAll(byDateAfter(LocalDateTime.now()));
+    }
+
+    @Override
+    public List<Sale> getSalesByDateBetween(LocalDateTime start, LocalDateTime end) {
+        return saleRepository.findAll(byDateBetween(start, end));
+    }
+
+    @Override
+    public List<Sale> getSalesByNow() {
+        List<Sale> sales = saleRepository.findAll();
+        List<Sale> res = new ArrayList<>();
+        for (Sale sale : sales) {
+            if (sale.getStart().isBefore(LocalDateTime.now()) &&
+                    sale.getEnd().isAfter(LocalDateTime.now())) {
+                res.add(sale);
+            }
+        }
+        return res;
     }
 
     @Override

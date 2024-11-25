@@ -42,17 +42,17 @@ public class ReviewService implements IReviewService {
     }
 
     @Override
-    public List<Review> getReviewsByValueGreaterThan(int value) {
+    public List<Review> getReviewsByValueGreaterThan(double value) {
         return repository.findAll(byValueGreaterThan(value));
     }
 
     @Override
-    public List<Review> getReviewsByValueLessThan(int value) {
+    public List<Review> getReviewsByValueLessThan(double value) {
         return repository.findAll(byValueLessThan(value));
     }
 
     @Override
-    public List<Review> getReviewsByValueBetween(int min, int max) {
+    public List<Review> getReviewsByValueBetween(double min, double max) {
         return repository.findAll(byValueInRange(min, max));
     }
 

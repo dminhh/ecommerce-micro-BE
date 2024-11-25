@@ -18,34 +18,36 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/product")
-public class ProductController extends IController<ProductDTO>{
+public class ProductController extends Controller<ProductDTO> {
     @Autowired
     private IProductFacade productFacade;
-    @Autowired
-    private JwtTokenService jwtTokenService;
-    @Autowired
-    private IRedisProdService redisProdService;
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<ProductDTO>> createProduct(@RequestBody ProductDTO productDTO, HttpServletRequest request) {
         try {
-            String JWT = jwtTokenService.getToken(request);
-            int account_id = jwtTokenService.getAccountId(JWT);
-            AccountDTO accountDTO = redisProdService.getAccount(account_id);
-            if(accountDTO == null) {
-                return ResponseEntity.badRequest().body(
-                        ResponseObject.<ProductDTO>builder()
-                                .message(NOT_FOUND_ACCOUNT)
-                                .build()
-                );
-            }
+            AccountDTO accountDTO = getAccount(request);
+            if(accountDTO == null) return accountNotFound();
             if(accountDTO.getRole().getName().equals("OWNER")) {
                 return ResponseEntity.ok().body(productFacade.createProduct(productDTO));
             } else {
                 return notOwner();
             }
         } catch (Exception e) {
-            log.error(e.getMessage());
-            return serverError();
+            return serverError(e);
+        }
+    }
+    @PostMapping("/update")
+    public ResponseEntity<ResponseObject<ProductDTO>> updateProduct(@RequestBody ProductDTO productDTO,
+                                                                    HttpServletRequest request) {
+        try {
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
+            if(accountDTO.getRole().getName().equals("OWNER")) {
+                return ResponseEntity.ok().body(productFacade.updateProduct(productDTO));
+            } else {
+                return notOwner();
+            }
+        } catch (Exception e) {
+            return serverError(e);
         }
     }
     @GetMapping("/all")
@@ -106,8 +108,7 @@ public class ProductController extends IController<ProductDTO>{
                     productFacade.getProductById(productId)
             );
         } catch (Exception e) {
-            log.error(e.getMessage());
-            return serverError();
+            return serverError(e);
         }
     }
 

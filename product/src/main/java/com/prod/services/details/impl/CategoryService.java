@@ -6,6 +6,7 @@ import com.prod.services.details.ICategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,9 @@ public class CategoryService implements ICategoryService {
     private CategoryRepository repository;
     @Override
     public Category createCategory(Category category) {
+        if (category.getCreate_at() != category.getUpdate_at()) {
+            category.setUpdate_at(LocalDateTime.now());
+        }
         return repository.save(category);
     }
 
@@ -46,6 +50,11 @@ public class CategoryService implements ICategoryService {
             }
         }
         return categoryList;
+    }
+
+    @Override
+    public List<Category> getAllCategories() {
+        return repository.findAll();
     }
 
     @Override

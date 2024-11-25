@@ -20,6 +20,8 @@ public class Sale {
     private int id;
     private int season_id;
     private float value;
+    private LocalDateTime start;
+    private LocalDateTime end;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default

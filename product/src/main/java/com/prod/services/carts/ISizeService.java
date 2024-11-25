@@ -14,6 +14,7 @@ public interface ISizeService {
     //get
     Optional<Size> getSizeById(int id);
     Optional<Size> getSizeByValue(String value);
+    List<Size> getAllSizes();
     //delete
     void deleteSizeById(int id);
     void deleteSize(Size size);
