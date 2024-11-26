@@ -1,5 +1,6 @@
 package com.infor.services.impl;
 
+import com.infor.models.City;
 import com.infor.models.District;
 import com.infor.repositories.DistrictRepository;
 import com.infor.services.IDistrictService;
@@ -28,5 +29,10 @@ public class DistrictService implements IDistrictService {
     @Override
     public List<District> getDistrictByCityId(int city_id) {
         return districtRepository.findAll(byCityId(city_id));
+    }
+
+    @Override
+    public List<District> getAllCities() {
+        return districtRepository.findAll();
     }
 }

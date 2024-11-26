@@ -5,16 +5,19 @@ import com.infor.DTO.AccountDTO;
 import com.infor.DTO.AddressDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.mappers.AddressMapper;
-import com.infor.models.Address;
-import com.infor.models.User;
+import com.infor.models.*;
 import com.infor.services.IAddressService;
+import com.infor.services.impl.CityService;
+import com.infor.services.impl.DistrictService;
 import com.infor.services.impl.UserService;
+import com.infor.services.impl.WardService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -29,6 +32,12 @@ public class AddressController {
     private AddressMapper addressMapper;
     @Autowired
     private UserService userService;
+    @Autowired
+    private CityService cityService;
+    @Autowired
+    private DistrictService districtService;
+    @Autowired
+    private WardService wardService;
 
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<Address>> create(
@@ -79,6 +88,154 @@ public class AddressController {
                             .message("Gap loi server")
                             .build()
             );
+        }
+    }
+    @GetMapping("/get-city")
+    public ResponseEntity<ResponseObject<City>> getCity(String id){
+        try {
+            Optional<City> city= cityService.getCityById(Integer.parseInt(id));
+            if(city.isPresent()){
+                return ResponseEntity.ok().body( ResponseObject.<City>builder()
+                        .data(city.get())
+                        .isSuccess(true)
+                        .message("oke")
+                        .build());
+            }
+            else {
+                return ResponseEntity.badRequest().body( ResponseObject.<City>builder()
+                        .data(null)
+                        .isSuccess(false)
+                        .message("City not found!")
+                        .build());
+            }
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<City>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+    @GetMapping("/get-all-city")
+    public ResponseEntity<ResponseObject<List<City>>> getAllCity(){
+        try {
+            List<City> cities= cityService.getAllCities();
+                return ResponseEntity.ok().body( ResponseObject.<List<City>>builder()
+                        .data(cities)
+                        .isSuccess(true)
+                        .message("oke")
+                        .build());
+
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<List<City>>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+
+
+    @GetMapping("/get-district")
+    public ResponseEntity<ResponseObject<District>> getDistrict(String id){
+        try {
+            Optional<District> district= districtService.getDistrictById(Integer.parseInt(id));
+            if(district.isPresent()){
+                return ResponseEntity.ok().body( ResponseObject.<District>builder()
+                        .data(district.get())
+                        .isSuccess(true)
+                        .message("oke")
+                        .build());
+            }
+            else {
+                return ResponseEntity.badRequest().body( ResponseObject.<District>builder()
+                        .data(null)
+                        .isSuccess(false)
+                        .message("district not found!")
+                        .build());
+            }
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<District>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+    @GetMapping("/get-all-district")
+    public ResponseEntity<ResponseObject<List<District>>> getAllDistrict(){
+        try {
+            List<District> districts= districtService.getAllCities();
+            return ResponseEntity.ok().body( ResponseObject.<List<District>>builder()
+                    .data(districts)
+                    .isSuccess(true)
+                    .message("oke")
+                    .build());
+
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<List<District>>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+
+
+    @GetMapping("/get-ward")
+    public ResponseEntity<ResponseObject<Ward>> getWard(String id){
+        try {
+            Optional<Ward> ward= wardService.getWardById(Integer.parseInt(id));
+            if(ward.isPresent()){
+                return ResponseEntity.ok().body( ResponseObject.<Ward>builder()
+                        .data(ward.get())
+                        .isSuccess(true)
+                        .message("oke")
+                        .build());
+            }
+            else {
+                return ResponseEntity.badRequest().body( ResponseObject.<Ward>builder()
+                        .data(null)
+                        .isSuccess(false)
+                        .message("Ward not found!")
+                        .build());
+            }
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<Ward>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+    @GetMapping("/get-all-ward")
+    public ResponseEntity<ResponseObject<List<Ward>>> getAllWard(){
+        try {
+            List<Ward> wards= wardService.getAllCities();
+            return ResponseEntity.ok().body( ResponseObject.<List<Ward>>builder()
+                    .data(wards)
+                    .isSuccess(true)
+                    .message("oke")
+                    .build());
+
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<List<Ward>>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
         }
     }
 //    @GetMapping("/get")
