@@ -90,6 +90,89 @@ public class AddressController {
             );
         }
     }
+
+//     Ve sua tiep
+
+    @PostMapping("/update/{addressId}")
+    public ResponseEntity<ResponseObject<Address>> update(
+            @PathVariable("addressId") String addressId,
+            @RequestBody AddressDTO address,
+            HttpServletRequest request
+    ) {
+        try {
+            String JWT = request.getHeader("Authorization").split(" ")[1].trim();
+            int accountId = jwtTokenService.getAccountId(JWT);
+            Optional<User> user = userService.getUserByAccountId(accountId);
+            Optional<Address> addressRes = addressService.getAddressById(Integer.parseInt(addressId));
+
+            if (user.isPresent() && addressRes.isPresent()) {
+                Address existingAddress = addressRes.get();
+
+                // Cập nhật các trường chỉ khi chúng không null
+                if (address.getPhone() != null) {
+                    existingAddress.setPhone(address.getPhone());
+                }
+                if (address.getCity_id() != null) {
+                    existingAddress.setCity_id(Integer.parseInt(address.getCity_id()));
+                }
+                if (address.getDistrict_id() != null) {
+                    existingAddress.setDistrict_id(Integer.parseInt(address.getDistrict_id()));
+                }
+                if (address.getWard_id() != null) {
+                    existingAddress.setWard_id(Integer.parseInt(address.getWard_id()));
+                }
+                // Cập nhật thêm các trường khác nếu cần
+
+                // Lưu đối tượng đã cập nhật
+                Address updatedAddress = addressService.createAddress(existingAddress);
+
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Address>builder()
+                                .data(updatedAddress)
+                                .isSuccess(true)
+                                .message("Cập nhật địa chỉ thành công")
+                                .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Address>builder()
+                                .message("Không tìm thấy tài khoản hoặc địa chỉ")
+                                .build()
+                );
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<Address>builder()
+                            .message("Gặp lỗi server")
+                            .build()
+            );
+        }
+    }
+
+
+    @GetMapping("/get-address/{userId}")
+    public ResponseEntity<ResponseObject<List<Address>>> getAddress(
+            @PathVariable("userId") String userId
+    ) {
+        try {
+            List<Address> addresses= addressService.getAddressByUser(Integer.parseInt(userId));
+            return ResponseEntity.ok().body( ResponseObject.<List<Address>>builder()
+                    .data(addresses)
+                    .isSuccess(true)
+                    .message("oke")
+                    .build());
+
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<List<Address>>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
     @GetMapping("/get-city")
     public ResponseEntity<ResponseObject<City>> getCity(@RequestBody String id){
         try {

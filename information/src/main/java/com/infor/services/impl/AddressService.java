@@ -46,6 +46,11 @@ public class AddressService implements IAddressService {
     }
 
     @Override
+    public List<Address> getAddressByUser(int user_id) {
+        return addressRepository.findAll(byUserId(user_id));
+    }
+
+    @Override
     public void deleteAddress(Address address) {
         addressRepository.delete(address);
     }
