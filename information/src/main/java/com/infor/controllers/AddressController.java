@@ -3,6 +3,7 @@ package com.infor.controllers;
 import com.common.DTO.ResponseObject;
 import com.infor.DTO.AccountDTO;
 import com.infor.DTO.AddressDTO;
+import com.infor.DTO.AddressResponseDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.mappers.AddressMapper;
 import com.infor.models.*;
@@ -58,6 +59,8 @@ public class AddressController {
                                     .build()
                     );
                 }
+                City city = cityService.getCityById(Integer.parseInt(address.getCity_id())).orElse(null);
+
                 Address address1 = addressService.createAddress(
                         addressMapper.addressInputToAddress(address, phone)
                 );
@@ -113,13 +116,17 @@ public class AddressController {
                     existingAddress.setPhone(address.getPhone());
                 }
                 if (address.getCity_id() != null) {
-                    existingAddress.setCity_id(Integer.parseInt(address.getCity_id()));
+                    City city = cityService.getCityById(Integer.parseInt(address.getCity_id())).orElse(null);
+
+                    existingAddress.setCity(city);
                 }
                 if (address.getDistrict_id() != null) {
-                    existingAddress.setDistrict_id(Integer.parseInt(address.getDistrict_id()));
+                    District district = districtService.getDistrictById(Integer.parseInt(address.getDistrict_id())).orElse(null);
+                    existingAddress.setDistrict(district);
                 }
                 if (address.getWard_id() != null) {
-                    existingAddress.setWard_id(Integer.parseInt(address.getWard_id()));
+                    Ward ward = wardService.getWardById(Integer.parseInt(address.getWard_id())).orElse(null);
+                    existingAddress.setWard(ward);
                 }
                 // Cập nhật thêm các trường khác nếu cần
 
@@ -152,13 +159,14 @@ public class AddressController {
 
 
     @GetMapping("/get-address/{userId}")
-    public ResponseEntity<ResponseObject<List<Address>>> getAddress(
+    public ResponseEntity<ResponseObject<List<AddressResponseDTO>>> getAddress(
             @PathVariable("userId") String userId
     ) {
         try {
             List<Address> addresses= addressService.getAddressByUser(Integer.parseInt(userId));
-            return ResponseEntity.ok().body( ResponseObject.<List<Address>>builder()
-                    .data(addresses)
+            List<AddressResponseDTO> response= addressMapper.addressListToAddressDTOList(addresses);
+            return ResponseEntity.ok().body( ResponseObject.<List<AddressResponseDTO>>builder()
+                    .data(response)
                     .isSuccess(true)
                     .message("oke")
                     .build());
@@ -166,7 +174,7 @@ public class AddressController {
         }
         catch (Exception e){
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body( ResponseObject.<List<Address>>builder()
+            return ResponseEntity.badRequest().body( ResponseObject.<List<AddressResponseDTO>>builder()
                     .data(null)
                     .isSuccess(false)
                     .message("Server error!")
