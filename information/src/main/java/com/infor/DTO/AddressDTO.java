@@ -17,6 +17,7 @@ public class AddressDTO {
     private String district_id;
     private String ward_id;
     private String street;
+    private String consignee;
     private String user_id;
     @Nullable
     private String phone = "";

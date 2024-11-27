@@ -49,8 +49,8 @@ public class AddressController {
             int accountId = jwtTokenService.getAccountId(JWT);
             Optional<User> user = userService.getUserByAccountId(accountId);
             if (user.isPresent()) {
-
-                String phone = address.getPhone()!=null && !address.getPhone().isEmpty() ? user.get().getPhone() : null;
+                address.setUser_id(user.get().getId()+"");
+                String phone = address.getPhone()!=null && !address.getPhone().isEmpty() ?address.getPhone(): user.get().getPhone() ;
                 if(phone == null || address.getCity_id()==null||address.getDistrict_id()==null||address.getWard_id()==null){
                     return ResponseEntity.badRequest().body(
                             ResponseObject.<Address>builder()
@@ -91,7 +91,7 @@ public class AddressController {
         }
     }
     @GetMapping("/get-city")
-    public ResponseEntity<ResponseObject<City>> getCity(String id){
+    public ResponseEntity<ResponseObject<City>> getCity(@RequestBody String id){
         try {
             Optional<City> city= cityService.getCityById(Integer.parseInt(id));
             if(city.isPresent()){
@@ -141,7 +141,7 @@ public class AddressController {
 
 
     @GetMapping("/get-district")
-    public ResponseEntity<ResponseObject<District>> getDistrict(String id){
+    public ResponseEntity<ResponseObject<District>> getDistrict(@RequestBody String id){
         try {
             Optional<District> district= districtService.getDistrictById(Integer.parseInt(id));
             if(district.isPresent()){
@@ -191,7 +191,7 @@ public class AddressController {
 
 
     @GetMapping("/get-ward")
-    public ResponseEntity<ResponseObject<Ward>> getWard(String id){
+    public ResponseEntity<ResponseObject<Ward>> getWard(@RequestBody String id){
         try {
             Optional<Ward> ward= wardService.getWardById(Integer.parseInt(id));
             if(ward.isPresent()){

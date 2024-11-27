@@ -22,8 +22,14 @@ public class Address {
     private int city_id;
     private int district_id;
     private int ward_id;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String street;
     private int user_id;
+    @Lob
+    @Column(columnDefinition = "TEXT")
+//    Nguoi nhan hang
+    private String  consignee;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();
     @Builder.Default
