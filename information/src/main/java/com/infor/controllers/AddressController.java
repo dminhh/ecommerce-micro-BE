@@ -105,6 +105,15 @@ public class AddressController {
         try {
             String JWT = request.getHeader("Authorization").split(" ")[1].trim();
             int accountId = jwtTokenService.getAccountId(JWT);
+            if(accountId==0){
+                return ResponseEntity.status(401).body(
+                        ResponseObject.<Address>builder()
+                                .isSuccess(false)
+                                .message("Không có quyền")
+                                .data(null)
+                                .build()
+                );
+            }
             Optional<User> user = userService.getUserByAccountId(accountId);
             Optional<Address> addressRes = addressService.getAddressById(Integer.parseInt(addressId));
 

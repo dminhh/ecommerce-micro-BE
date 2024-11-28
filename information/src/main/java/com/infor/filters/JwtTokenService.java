@@ -19,10 +19,16 @@ public class JwtTokenService {
     private final String ISSUER = "20240719";
 
     public Integer getAccountId(String token) {
-        Claims claims = getClaims(token);
-        int accountId = Integer.parseInt(claims.get("accountId").toString());
+        try{
+            Claims claims = getClaims(token);
+            int accountId = Integer.parseInt(claims.get("accountId").toString());
 //        ThreadContext.put("accountId", "accountId");
-        return accountId;
+            return accountId;
+        }
+        catch(Exception e) {
+            return 0;
+        }
+
     }
     public String getToken(HttpServletRequest request) {
         return getUsernameByToken(
