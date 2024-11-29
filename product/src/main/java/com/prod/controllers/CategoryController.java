@@ -8,6 +8,7 @@ import com.prod.models.details.Category;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,28 +53,39 @@ public class CategoryController extends Controller<Category> implements IControl
         }
     }
     @Override
-    @GetMapping("/all")
     public ResponseEntity<ResponseObject<List<Category>>> getAllObjects(){
+        return null;
+    }
+
+    @Override
+    public ResponseEntity<ResponseObject<List<Category>>> getAllObjectsByName(String name, HttpServletRequest request) {
+        return null;
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<ResponseObject<Page<Category>>> getAllCates(@RequestParam(defaultValue = "1") int page,
+                                                                      @RequestParam(defaultValue = "10") int limit){
         try {
             return ResponseEntity.ok().body(
-                    categoryFacade.getAllCategories()
+                    categoryFacade.getAllCategories(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
-    @Override
     @GetMapping("/find")
-    public ResponseEntity<ResponseObject<List<Category>>> getAllObjectsByName(@RequestBody String name,
+    public ResponseEntity<ResponseObject<Page<Category>>> getAllCatesByName(@RequestParam(defaultValue = "1") int page,
+                                                                              @RequestParam(defaultValue = "10") int limit,
+                                                                              @RequestBody String name,
                                                                               HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    categoryFacade.getCategoriesByName(name)
+                    categoryFacade.getCategoriesByName(name, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 
@@ -84,8 +96,12 @@ public class CategoryController extends Controller<Category> implements IControl
 
     @Override
     public ResponseEntity<ResponseObject<List<Category>>> serverErrors() {
+        return null;
+    }
+
+    public ResponseEntity<ResponseObject<Page<Category>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<Category>>builder()
+                ResponseObject.<Page<Category>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );

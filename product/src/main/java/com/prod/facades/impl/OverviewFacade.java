@@ -5,7 +5,9 @@ import com.prod.facades.DTO.OverviewDTO;
 import com.prod.facades.IOverviewFacade;
 import com.prod.models.products.Overview;
 import com.prod.services.products.IOverviewService;
+import com.prod.utils.ConvertListPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,7 +17,8 @@ import java.util.Optional;
 public class OverviewFacade implements IOverviewFacade {
     @Autowired
     private IOverviewService overviewService;
-
+    @Autowired
+    private ConvertListPage<Overview> convertListPage;
     @Override
     public ResponseObject<Overview> createOverview(OverviewDTO overview) {
         Overview _overview = overviewService.createOverview(
@@ -46,32 +49,32 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<List<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO) {
+    public ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size) {
         List<Overview> overviews = overviewService.getOverviewsByProductId(
                 overviewDTO.getProduct_id()
         );
         if (overviews.isEmpty()){
-            return ResponseObject.<List<Overview>>builder()
+            return ResponseObject.<Page<Overview>>builder()
                     .message("Khong tim thay danh sach overview cua san pham")
                     .build();
-        } else return ResponseObject.<List<Overview>>builder()
-                .data(overviews)
+        } else return ResponseObject.<Page<Overview>>builder()
+                .data(convertListPage.listToPage(overviews, page, size))
                 .message("Da tim thay danh sach overview cua san pham")
                 .isSuccess(true)
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO) {
+    public ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size) {
         List<Overview> overviews = overviewService.getOverviewsByUserId(
                 overviewDTO.getUser_id()
         );
         if (overviews.isEmpty()){
-            return ResponseObject.<List<Overview>>builder()
+            return ResponseObject.<Page<Overview>>builder()
                     .message("Khong tim thay danh sach overview cua nguoi dung")
                     .build();
-        } else return ResponseObject.<List<Overview>>builder()
-                .data(overviews)
+        } else return ResponseObject.<Page<Overview>>builder()
+                .data(convertListPage.listToPage(overviews, page, size))
                 .message("Da tim thay danh sach overview cua nguoi dung")
                 .isSuccess(true)
                 .build();

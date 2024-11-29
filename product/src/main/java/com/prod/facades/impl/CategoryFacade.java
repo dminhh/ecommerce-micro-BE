@@ -5,8 +5,10 @@ import com.prod.facades.DTO.CategoryDTO;
 import com.prod.facades.ICategoryFacade;
 import com.prod.models.details.Category;
 import com.prod.services.details.ICategoryService;
+import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,6 +20,8 @@ import java.util.Optional;
 public class CategoryFacade extends Facade<Category> implements ICategoryFacade {
     @Autowired
     private ICategoryService categoryService;
+    @Autowired
+    private ConvertListPage<Category> convertListPage;
     @Override
     public ResponseObject<Category> createCategory(CategoryDTO categoryDTO) {
         try {
@@ -108,46 +112,46 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     }
 
     @Override
-    public ResponseObject<List<Category>> getAllCategories() {
+    public ResponseObject<Page<Category>> getAllCategories(int page, int limit) {
         try {
             List<Category> categories = categoryService.getAllCategories();
             if (categories.isEmpty()) {
-                return ResponseObject.<List<Category>>builder()
+                return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")
                         .build();
             } else {
-                return ResponseObject.<List<Category>>builder()
-                        .data(categories)
+                return ResponseObject.<Page<Category>>builder()
+                        .data(convertListPage.listToPage(categories, page, limit))
                         .message("Lay danh sach category thanh cong")
                         .isSuccess(true)
                         .build();
             }
         } catch (Exception e){
             log.error(e.getMessage());
-            return ResponseObject.<List<Category>>builder()
+            return ResponseObject.<Page<Category>>builder()
                     .message(SERVER_ERROR)
                     .build();
         }
     }
 
     @Override
-    public ResponseObject<List<Category>> getCategoriesByName(String name) {
+    public ResponseObject<Page<Category>> getCategoriesByName(String name, int page, int limit) {
         try {
             List<Category> categories = categoryService.getCategoriesByName(name);
             if (categories.isEmpty()) {
-                return ResponseObject.<List<Category>>builder()
+                return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")
                         .build();
             } else {
-                return ResponseObject.<List<Category>>builder()
-                        .data(categories)
+                return ResponseObject.<Page<Category>>builder()
+                        .data(convertListPage.listToPage(categories, page, limit))
                         .message("Lay danh sach category thanh cong")
                         .isSuccess(true)
                         .build();
             }
         } catch (Exception e){
             log.error(e.getMessage());
-            return ResponseObject.<List<Category>>builder()
+            return ResponseObject.<Page<Category>>builder()
                     .message(SERVER_ERROR)
                     .build();
         }

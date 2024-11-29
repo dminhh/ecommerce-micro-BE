@@ -8,6 +8,7 @@ import com.prod.models.products.Sale;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,8 +31,11 @@ public class SaleController extends Controller<Sale> {
 
     @Override
     public ResponseEntity<ResponseObject<List<Sale>>> serverErrors() {
+        return null;
+    }
+    public ResponseEntity<ResponseObject<Page<Sale>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<Sale>>builder()
+                ResponseObject.<Page<Sale>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
@@ -101,59 +105,66 @@ public class SaleController extends Controller<Sale> {
     }
 
     @GetMapping("/bySeasonId")
-    public ResponseEntity<ResponseObject<List<Sale>>> getAllSalesBySeasonId(@RequestBody SaleDTO saleDTO) {
+    public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesBySeasonId(@RequestParam(defaultValue = "1") int page,
+                                                                            @RequestParam(defaultValue = "10") int limit,
+                                                                            @RequestBody SaleDTO saleDTO) {
         try {
                 return ResponseEntity.ok().body(
-                        saleFacade.getAllSalesBySeasonId(saleDTO)
+                        saleFacade.getAllSalesBySeasonId(saleDTO, page, limit)
                 );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 
     @GetMapping("/inPass")
-    public ResponseEntity<ResponseObject<List<Sale>>> getAllSalesInPass() {
+    public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInPass(@RequestParam(defaultValue = "1") int page,
+                                                                        @RequestParam(defaultValue = "10") int limit) {
         try {
             return ResponseEntity.ok().body(
-                    saleFacade.getAllSalesInPass()
+                    saleFacade.getAllSalesInPass(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/inFuture")
-    public ResponseEntity<ResponseObject<List<Sale>>> getAllSalesInFuture(){
+    public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInFuture(@RequestParam(defaultValue = "1") int page,
+                                                                          @RequestParam(defaultValue = "10") int limit){
         try {
             return ResponseEntity.ok().body(
-                    saleFacade.getAllSalesInFuture()
+                    saleFacade.getAllSalesInFuture(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/between")
-    public ResponseEntity<ResponseObject<List<Sale>>> getAllSalesBetweenDate(SaleDTO saleDTO){
+    public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesBetweenDate(@RequestParam(defaultValue = "1") int page,
+                                                                             @RequestParam(defaultValue = "10") int limit,
+                                                                             @RequestBody SaleDTO saleDTO){
         try {
             return ResponseEntity.ok().body(
-                    saleFacade.getAllSalesBetweenDate(saleDTO)
+                    saleFacade.getAllSalesBetweenDate(saleDTO, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/now")
-    public ResponseEntity<ResponseObject<List<Sale>>> getAllSalesByNow(){
+    public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesByNow(@RequestParam(defaultValue = "1") int page,
+                                                                       @RequestParam(defaultValue = "10") int limit){
         try {
             return ResponseEntity.ok().body(
-                    saleFacade.getAllSalesByNow()
+                    saleFacade.getAllSalesByNow(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 }

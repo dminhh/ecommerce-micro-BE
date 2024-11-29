@@ -8,6 +8,7 @@ import com.prod.models.products.Review;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,8 +32,11 @@ public class ReviewController extends Controller<Review> {
 
     @Override
     public ResponseEntity<ResponseObject<List<Review>>> serverErrors() {
+        return null;
+    }
+    public ResponseEntity<ResponseObject<Page<Review>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<Review>>builder()
+                ResponseObject.<Page<Review>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
@@ -63,68 +67,78 @@ public class ReviewController extends Controller<Review> {
         }
     }
     @PostMapping("/byProductId")
-    public ResponseEntity<ResponseObject<List<Review>>> getAllReviewsByProductId(@RequestBody ReviewDTO data,
+    public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByProductId(@RequestParam(defaultValue = "1") int page,
+                                                                                 @RequestParam(defaultValue = "10") int limit,
+                                                                                 @RequestBody ReviewDTO data,
                                                                                  HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByProductId(data)
+                    reviewFacade.getAllReviewsByProductId(data, limit, page)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @PostMapping("/byUserId")
-    public ResponseEntity<ResponseObject<List<Review>>> getAllReviewsByUserId(@RequestBody ReviewDTO data,
+    public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByUserId(@RequestParam(defaultValue = "1") int page,
+                                                                              @RequestParam(defaultValue = "10") int limit,
+                                                                              @RequestBody ReviewDTO data,
                                                                               HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) return ResponseEntity.badRequest().body(
-                    ResponseObject.<List<Review>>builder()
+                    ResponseObject.<Page<Review>>builder()
                             .message(NOT_FOUND_USER)
                             .build()
             );
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByUserId(data)
+                    reviewFacade.getAllReviewsByUserId(data, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/greater")
-    public ResponseEntity<ResponseObject<List<Review>>> getAllReviewsByValueGreaterThan(@RequestBody double value) {
+    public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueGreaterThan(@RequestParam(defaultValue = "1") int page,
+                                                                                        @RequestParam(defaultValue = "10") int limit,
+                                                                                        @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueGreaterThan(value)
+                    reviewFacade.getAllReviewsByValueGreaterThan(value, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/lesser")
-    public ResponseEntity<ResponseObject<List<Review>>> getAllReviewsByValueLesserThan(@RequestBody double value) {
+    public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueLesserThan(@RequestParam(defaultValue = "1") int page,
+                                                                                       @RequestParam(defaultValue = "10") int limit,
+                                                                                       @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueLessThan(value)
+                    reviewFacade.getAllReviewsByValueLessThan(value, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
     @GetMapping("/between")
-    public ResponseEntity<ResponseObject<List<Review>>> getAllReviewsByValueBetween(@RequestBody double min,
-                                                                                       @RequestBody double max,
-                                                                                       HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueBetween(@RequestParam(defaultValue = "1") int page,
+                                                                                    @RequestParam(defaultValue = "10") int limit,
+                                                                                    @RequestBody double min,
+                                                                                   @RequestBody double max,
+                                                                                   HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueBetween(min, max)
+                    reviewFacade.getAllReviewsByValueBetween(min, max, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 }

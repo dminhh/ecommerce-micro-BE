@@ -3,20 +3,19 @@ package com.prod.facades;
 import com.common.DTO.ResponseObject;
 import com.prod.facades.DTO.SaleDTO;
 import com.prod.models.products.Sale;
-import com.prod.models.products.Sale_Product;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 
 @Service
 public interface ISaleFacade {
     ResponseObject<Sale> createSale(SaleDTO saleDTO);
     ResponseObject<Sale> updateSaleProduct(SaleDTO saleDTO);
     ResponseObject<Sale> getSaleById(SaleDTO saleDTO);
-    ResponseObject<List<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO);
-    ResponseObject<List<Sale>> getAllSalesInPass();
-    ResponseObject<List<Sale>> getAllSalesInFuture();
-    ResponseObject<List<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO);
-    ResponseObject<List<Sale>> getAllSalesByNow();
+    ResponseObject<Page<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO, int page, int size);
+    ResponseObject<Page<Sale>> getAllSalesInPass(int page, int size);
+    ResponseObject<Page<Sale>> getAllSalesInFuture(int page, int size);
+    ResponseObject<Page<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO, int page, int size);
+    ResponseObject<Page<Sale>> getAllSalesByNow(int page, int size);
     ResponseObject<Sale> deleteSaleById(SaleDTO saleDTO);
 }

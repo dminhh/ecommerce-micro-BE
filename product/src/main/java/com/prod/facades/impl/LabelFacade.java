@@ -5,18 +5,20 @@ import com.prod.facades.DTO.LabelDTO;
 import com.prod.facades.ILabelFacade;
 import com.prod.models.products.Label;
 import com.prod.services.products.ILabelService;
+import com.prod.utils.ConvertListPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 @Service
 public class LabelFacade implements ILabelFacade {
     @Autowired
     private ILabelService labelService;
-
+    @Autowired
+    private ConvertListPage<Label> convertListPage;
     @Override
     public ResponseObject<Label> createLabel(LabelDTO label) {
         Label newLabel = Label.builder()
@@ -46,41 +48,41 @@ public class LabelFacade implements ILabelFacade {
     }
 
     @Override
-    public ResponseObject<List<Label>> getAllLabels() {
-        return ResponseObject.<List<Label>>builder()
-                .data(labelService.getLabels())
+    public ResponseObject<Page<Label>> getAllLabels(int page, int limit) {
+        return ResponseObject.<Page<Label>>builder()
+                .data(convertListPage.listToPage(labelService.getLabels(), page, limit))
                 .message("Lay danh sach label thanh cong")
                 .isSuccess(true)
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Label>> getAllLabelsByName(String name) {
-        return ResponseObject.<List<Label>>builder()
-                .data(labelService.getLabelsByName(name))
+    public ResponseObject<Page<Label>> getAllLabelsByName(String name, int page, int limit) {
+        return ResponseObject.<Page<Label>>builder()
+                .data(convertListPage.listToPage(labelService.getLabelsByName(name), page, limit))
                 .isSuccess(true)
                 .message("Lay danh sach label thanh cong")
                 .build();
     }
 
-    @Override
-    public ResponseObject<Boolean> deleteLabel(LabelDTO label) {
-        try {
-            labelService.deleteLabel(Label.builder()
-                    .name(label.getName())
-                    .build());
-            boolean res = labelService.getLabelByName(label.getName()).isPresent();
-            return ResponseObject.<Boolean>builder()
-                    .data(res)
-                    .message("Da thuc hien xoa label")
-                    .isSuccess(res)
-                    .build();
-        } catch (Exception e){
-            return ResponseObject.<Boolean>builder()
-                    .message("Server gap loi")
-                    .build();
-        }
-    }
+//    @Override
+//    public ResponseObject<Boolean> deleteLabel(LabelDTO label) {
+//        try {
+//            labelService.deleteLabel(Label.builder()
+//                    .name(label.getName())
+//                    .build());
+//            boolean res = labelService.getLabelByName(label.getName()).isPresent();
+//            return ResponseObject.<Boolean>builder()
+//                    .data(res)
+//                    .message("Da thuc hien xoa label")
+//                    .isSuccess(res)
+//                    .build();
+//        } catch (Exception e){
+//            return ResponseObject.<Boolean>builder()
+//                    .message("Server gap loi")
+//                    .build();
+//        }
+//    }
 
     @Override
     public ResponseObject<Label> updateLabel(LabelDTO label) {

@@ -4,12 +4,11 @@ import com.common.DTO.ResponseObject;
 import com.prod.DTO.AccountDTO;
 import com.prod.facades.DTO.LabelDTO;
 import com.prod.facades.ILabelFacade;
-import com.prod.filters.JwtTokenService;
 import com.prod.models.products.Label;
-import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,10 +20,6 @@ import java.util.List;
 public class LabelController extends Controller<Label> implements IController<Label, LabelDTO> {
     @Autowired
     private ILabelFacade labelFacade;
-    @Autowired
-    private JwtTokenService jwtTokenService;
-    @Autowired
-    private IRedisProdService redisProdService;
 
     @Override
     @PostMapping("/create")
@@ -62,16 +57,19 @@ public class LabelController extends Controller<Label> implements IController<La
         }
     }
 
-    @Override
+
     @GetMapping("/find")
-    public ResponseEntity<ResponseObject<List<Label>>> getAllObjectsByName(@RequestBody String name, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<Label>>> getAllLabelsByName(@RequestParam(defaultValue = "1") int page,
+                                                                          @RequestParam(defaultValue = "10") int limit,
+                                                                          @RequestBody String name,
+                                                                          HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    labelFacade.getAllLabelsByName(name)
+                    labelFacade.getAllLabelsByName(name, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 
@@ -93,15 +91,25 @@ public class LabelController extends Controller<Label> implements IController<La
     }
 
     @Override
-    @GetMapping("/all")
     public ResponseEntity<ResponseObject<List<Label>>> getAllObjects() {
+        return null;
+    }
+
+    @Override
+    public ResponseEntity<ResponseObject<List<Label>>> getAllObjectsByName(String name, HttpServletRequest request) {
+        return null;
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<ResponseObject<Page<Label>>> getAllLabels(@RequestParam(defaultValue = "1") int page,
+                                                                    @RequestParam(defaultValue = "10") int limit) {
         try {
             return ResponseEntity.ok().body(
-                    labelFacade.getAllLabels()
+                    labelFacade.getAllLabels(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
 
@@ -127,8 +135,12 @@ public class LabelController extends Controller<Label> implements IController<La
 
     @Override
     public ResponseEntity<ResponseObject<List<Label>>> serverErrors() {
+        return null;
+    }
+
+    private ResponseEntity<ResponseObject<Page<Label>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<Label>>builder()
+                ResponseObject.<Page<Label>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );

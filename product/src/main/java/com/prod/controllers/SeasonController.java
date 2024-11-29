@@ -8,6 +8,7 @@ import com.prod.models.details.Season;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,8 +32,12 @@ public class SeasonController extends Controller<Season> {
 
     @Override
     public ResponseEntity<ResponseObject<List<Season>>> serverErrors() {
+        return null;
+    }
+
+    private ResponseEntity<ResponseObject<Page<Season>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<Season>>builder()
+                ResponseObject.<Page<Season>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
@@ -40,7 +45,7 @@ public class SeasonController extends Controller<Season> {
 
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<Season>> createSeason(@RequestBody SeasonDTO seasonDTO,
-                                                                  HttpServletRequest request) {
+                                                               HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
@@ -64,28 +69,34 @@ public class SeasonController extends Controller<Season> {
             return serverError(e);
         }
     }
+
     @GetMapping("/all")
-    public ResponseEntity<ResponseObject<List<Season>>> getAllSeasons() {
+    public ResponseEntity<ResponseObject<Page<Season>>> getAllSeasons(@RequestParam(defaultValue = "1") int page,
+                                                                      @RequestParam(defaultValue = "10") int limit) {
         try {
             return ResponseEntity.ok().body(
-                    seasonFacade.getAllSeasons()
+                    seasonFacade.getAllSeasons(page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
+
     @GetMapping("/byYear")
-    public ResponseEntity<ResponseObject<List<Season>>> getSeasonsByYear(@RequestBody SeasonDTO seasonDTO) {
+    public ResponseEntity<ResponseObject<Page<Season>>> getSeasonsByYear(@RequestParam(defaultValue = "1") int page,
+                                                                         @RequestParam(defaultValue = "10") int limit,
+                                                                         @RequestBody SeasonDTO seasonDTO) {
         try {
             return ResponseEntity.ok().body(
-                    seasonFacade.getAllSeasonsByYear(seasonDTO)
+                    seasonFacade.getAllSeasonsByYear(seasonDTO, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorP();
         }
     }
+
     @GetMapping("/delete")
     public ResponseEntity<ResponseObject<Boolean>> deleteSeasonById(@RequestBody SeasonDTO seasonDTO,
                                                                     HttpServletRequest request) {

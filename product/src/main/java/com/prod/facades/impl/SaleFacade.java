@@ -7,7 +7,9 @@ import com.prod.models.products.Sale;
 import com.prod.models.products.Sale_Product;
 import com.prod.services.products.ISaleProductService;
 import com.prod.services.products.ISaleService;
+import com.prod.utils.ConvertListPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -22,6 +24,8 @@ public class SaleFacade implements ISaleFacade {
     private ISaleService saleService;
     @Autowired
     private ISaleProductService saleProductService;
+    @Autowired
+    private ConvertListPage<Sale> convertListPage;
     @Override
     public ResponseObject<Sale> createSale(SaleDTO saleDTO) {
         Sale sale = Sale.builder()
@@ -84,70 +88,70 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO) {
+    public ResponseObject<Page<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO, int page, int size) {
         List<Sale> sales = saleService.getSalesBySeasonId(saleDTO.getSeason_id());
         if (sales.isEmpty()) {
-            return ResponseObject.<List<Sale>>builder()
+            return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay chuong trinh sale trong mua")
                     .build();
-        } else return ResponseObject.<List<Sale>>builder()
-                .data(sales)
+        } else return ResponseObject.<Page<Sale>>builder()
+                .data(convertListPage.listToPage(sales, page, size))
                 .message("Da tim thay cac chuong trinh sale")
                 .isSuccess(true)
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesInPass() {
+    public ResponseObject<Page<Sale>> getAllSalesInPass(int page, int size) {
         List<Sale> sales = saleService.getSalesByDateInPass();
         if (sales.isEmpty()) {
-            return ResponseObject.<List<Sale>>builder()
+            return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay cac chuong trinh sale trong qua khu")
                     .build();
-        } else return ResponseObject.<List<Sale>>builder()
-                .data(sales)
+        } else return ResponseObject.<Page<Sale>>builder()
+                .data(convertListPage.listToPage(sales, page, size))
                 .isSuccess(true)
                 .message("Da tim thay cac chuong trinh sale trong qua khu")
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesInFuture() {
+    public ResponseObject<Page<Sale>> getAllSalesInFuture(int page, int size) {
         List<Sale> sales = saleService.getSalesByDateInFuture();
         if (sales.isEmpty()) {
-            return ResponseObject.<List<Sale>>builder()
+            return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay cac chuong trinh sale sap toi")
                     .build();
-        } else return ResponseObject.<List<Sale>>builder()
-                .data(sales)
+        } else return ResponseObject.<Page<Sale>>builder()
+                .data(convertListPage.listToPage(sales, page, size))
                 .isSuccess(true)
                 .message("Da tim thay cac chuong trinh sale sap toi")
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO) {
+    public ResponseObject<Page<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO, int page, int size) {
         List<Sale> sales = saleService.getSalesByDateBetween(saleDTO.getStart(), saleDTO.getEnd());
         if (sales.isEmpty()) {
-            return ResponseObject.<List<Sale>>builder()
+            return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay cac chuong trinh sale trong khoang thoi gian")
                     .build();
-        } else return ResponseObject.<List<Sale>>builder()
-                .data(sales)
+        } else return ResponseObject.<Page<Sale>>builder()
+                .data(convertListPage.listToPage(sales, page, size))
                 .isSuccess(true)
                 .message("Da tim thay cac chuong trinh sale trong khoang thoi gian")
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Sale>> getAllSalesByNow() {
+    public ResponseObject<Page<Sale>> getAllSalesByNow(int page, int size) {
         List<Sale> sales = saleService.getSalesByNow();
         if (sales.isEmpty()) {
-            return ResponseObject.<List<Sale>>builder()
+            return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay cac chuong trinh sale hien tai")
                     .build();
-        } else return ResponseObject.<List<Sale>>builder()
-                .data(sales)
+        } else return ResponseObject.<Page<Sale>>builder()
+                .data(convertListPage.listToPage(sales, page, size))
                 .isSuccess(true)
                 .message("Da tim thay cac chuong trinh sale hien tai")
                 .build();
