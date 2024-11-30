@@ -29,12 +29,14 @@ import com.prod.services.products.IImageService;
 import com.prod.services.products.ILabelProductService;
 import com.prod.services.products.ILabelService;
 import com.prod.services.products.IProductService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class BatchFacade implements IBatchFacade {
     private static final List<String> seasonList = Arrays.asList("Xuan", "Ha", "Thu", "Dong");
@@ -70,6 +72,7 @@ public class BatchFacade implements IBatchFacade {
     private ProductDataRepository dataRepository;
     @Autowired
     private ISmallQuantityService smallQuantityService;
+
     @Override
     public ResponseObject<String> insertDetail() {
         List<ProductData> datas = dataRepository.findAll();
@@ -121,6 +124,7 @@ public class BatchFacade implements IBatchFacade {
             createLabelProduct(category.get(), productId);
         }
     }
+
     private List<Image> getImages(String str, String name, int productId) {
         String[] strings = str.replace("\\[\\]", "").split(",");
         List<Image> images = new ArrayList<>();
@@ -142,7 +146,8 @@ public class BatchFacade implements IBatchFacade {
         }
         return images;
     }
-    private List<Category> createCategories(List<ProductData> data){
+
+    private List<Category> createCategories(List<ProductData> data) {
         Set<String> category = new HashSet<>();
         for (ProductData productData : data) {
             category.add(productData.getCategoryCode());
@@ -150,7 +155,7 @@ public class BatchFacade implements IBatchFacade {
         List<Category> res = new ArrayList<>();
         category.forEach(c -> {
             Category category1 = categoryService.createCategory(
-                   Category.builder()
+                    Category.builder()
                             .code(c.toUpperCase())
                             .name(getCategoryName(c))
                             .is_active(true)
@@ -160,8 +165,9 @@ public class BatchFacade implements IBatchFacade {
         });
         return res;
     }
-    private void createSeason(){
-        seasonList.forEach(s->{
+
+    private void createSeason() {
+        seasonList.forEach(s -> {
             seasonService.createSeason(
                     Season.builder()
                             .name(s)
@@ -170,18 +176,28 @@ public class BatchFacade implements IBatchFacade {
             );
         });
     }
+
     private String getCategoryName(String c) {
-        switch (c){
-            case "QAN" -> {return "Quan Ao Nam";}
-            case "WMC" -> {return "Quan Ao Nu";}
-            case "GNN" -> {return "Giay Nam Nu";}
-            case "TXN" -> {return "Tui Xach Nu";}
+        switch (c) {
+            case "QAN" -> {
+                return "Quan Ao Nam";
+            }
+            case "WMC" -> {
+                return "Quan Ao Nu";
+            }
+            case "GNN" -> {
+                return "Giay Nam Nu";
+            }
+            case "TXN" -> {
+                return "Tui Xach Nu";
+            }
             default -> {
                 return "";
             }
         }
     }
-    private void createColors(){
+
+    private void createColors() {
         Random random = new Random();
         colorChu.forEach(c -> {
             colorService.createColor(
@@ -192,15 +208,17 @@ public class BatchFacade implements IBatchFacade {
             );
         });
     }
-    private String getColorCode(){
+
+    private String getColorCode() {
         StringBuilder res = new StringBuilder("#");
         Random random = new Random();
-        for (int i = 0; i < 6; i++){
+        for (int i = 0; i < 6; i++) {
             res.append(code.charAt(random.nextInt(code.length())));
         }
         return res.toString();
     }
-    private void createSize(){
+
+    private void createSize() {
         sizeChu.forEach(s -> {
             sizeService.createSize(
                     Size.builder()
@@ -216,7 +234,8 @@ public class BatchFacade implements IBatchFacade {
             );
         });
     }
-    private void createDetail(Category category, Season season, Quantity quantity){
+
+    private void createDetail(Category category, Season season, Quantity quantity) {
         detailService.createDetail(
                 Detail.builder()
                         .category_id(category.getId())
@@ -226,13 +245,14 @@ public class BatchFacade implements IBatchFacade {
                         .build()
         );
     }
-    private List<Color_Size_Product> createSizeColorProduct(int productId){
+
+    private List<Color_Size_Product> createSizeColorProduct(int productId) {
         Random random = new Random();
         List<Color_Size_Product> csp = new ArrayList<>();
         List<Color> colors = colorService.getColors();
         List<Size> sizes = sizeService.getAllSizes();
-        int sizeCLSPList = random.nextInt(2) + 2;
-        for (int i = 0; i < sizeCLSPList; i++){
+        int sizeCLSPList = random.nextInt(2) + 2; // tu 2 den 5
+        for (int i = 0; i < sizeCLSPList; i++) {
             csp.add(cspService.createColorSizeProduct(
                     Color_Size_Product.builder()
                             .color_id(colors.get(random.nextInt(colors.size())).getId())
@@ -243,7 +263,8 @@ public class BatchFacade implements IBatchFacade {
         }
         return csp;
     }
-    private Quantity createQuantity(ProductData productData){
+
+    private Quantity createQuantity(ProductData productData) {
         return quantityService.createQuantity(
                 Quantity.builder()
                         .sold(productData.getQuantitySold())
@@ -251,12 +272,33 @@ public class BatchFacade implements IBatchFacade {
                         .build()
         );
     }
-    private void createSmallQuantity(List<Color_Size_Product> csp, Quantity quantity){
+
+    private void createSmallQuantity(List<Color_Size_Product> csp, Quantity quantity) {
         Random random = new Random();
         int countSold = 0, countQtt = 0;
-        for (int i = 0; i < csp.size() - 2; i++) {
-            int sold = random.nextInt(quantity.getSold()/csp.size()) + 50;
-            int qtt = random.nextInt(quantity.getQuantity()/csp.size()) + 50;
+        if (csp.size() - 1 <= 0) {
+            log.error("San pham co size " + csp.size() + " bi loi");
+        }
+        if (csp == null || csp.isEmpty()) {
+            log.error("Danh sách csp trống hoặc không hợp lệ");
+        }
+
+        // Kiểm tra giá trị quantity có hợp lệ hay không
+        if (quantity.getSold() < 0 || quantity.getQuantity() < 0) {
+            log.error("Giá trị Sold hoặc Quantity không hợp lệ");
+        }
+        for (int i = 0; i < csp.size() - 1; i++) {
+            int sold = 0;
+            int qtt = 0;
+            if (quantity.getQuantity() > 0) {
+                int qttBound = Math.max(1, quantity.getQuantity() / csp.size());
+                qtt = random.nextInt(qttBound);
+            }
+            if (quantity.getSold() > 0) {
+                int soldBound = Math.max(1, quantity.getSold() / csp.size());
+                sold = random.nextInt(soldBound);
+            }
+            // Sinh giá trị ngẫu nhiên
             smallQuantityService.create(
                     Small_Quantity.builder()
                             .quantity_id(quantity.getId())
@@ -277,7 +319,8 @@ public class BatchFacade implements IBatchFacade {
                         .build()
         );
     }
-    private void createLabel(List<Category> categories){
+
+    private void createLabel(List<Category> categories) {
         Set<String> code = categories.stream().map(Category::getCode).collect(Collectors.toSet());
         Set<String> labelStr = new HashSet<>();
         code.forEach(c -> {
@@ -293,9 +336,10 @@ public class BatchFacade implements IBatchFacade {
             );
         });
     }
-    private void createLabelProduct(Category category, int productId){
+
+    private void createLabelProduct(Category category, int productId) {
         String[] cateCode = getCategoryName(category.getCode()).split(" ");
-        for (String s : cateCode){
+        for (String s : cateCode) {
             Optional<Label> label = labelService.getLabelByName(s);
             label.ifPresent(value -> labelProductService.createLabelProduct(
                     Label_Product.builder()

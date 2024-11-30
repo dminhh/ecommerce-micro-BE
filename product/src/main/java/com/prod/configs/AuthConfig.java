@@ -27,6 +27,7 @@ public class AuthConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/api/product/all",
                                 "/swagger-ui/**"
                         )
                         .permitAll()

@@ -295,6 +295,7 @@ public class ProductFacade implements IProductFacade {
                         .build())
                 .add(new GetImageByProdId(imageService));
         chain.execute(chainDataDTO);
+        if (!chainDataDTO.isSuccess()) log.error(chainDataDTO.getMessage() + "/n" + chainDataDTO.getValue());
         return chainDataDTO;
     }
     private Chain<ProductDTO> getProductDTOByDetail(){

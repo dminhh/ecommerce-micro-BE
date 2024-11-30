@@ -7,6 +7,8 @@ import org.springframework.batch.item.ItemProcessor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Random;
+
 @Component
 public class ProductProcessor implements ItemProcessor<ProductData, Product> {
     @Autowired
@@ -16,9 +18,10 @@ public class ProductProcessor implements ItemProcessor<ProductData, Product> {
         return getProduct(item);
     }
     private Product getProduct(ProductData data) {
+        Random random = new Random();
         return Product.builder()
                 .price(data.getPrice())
-                .score(data.getStar())
+                .score(random.nextDouble(0, 4) + 1)
                 .title(data.getTitle())
                 .build();
     }
