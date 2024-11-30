@@ -25,6 +25,21 @@ public class SmallQuantityService implements ISmallQuantityService {
     }
 
     @Override
+    public Small_Quantity update(Small_Quantity smallQuantity, int quantity) {
+        return repository.save(
+                Small_Quantity.builder()
+                        .id(smallQuantity.getId())
+                        .color_size_product_id(smallQuantity.getColor_size_product_id())
+                        .quantity_id(smallQuantity.getQuantity_id())
+                        .quantity(smallQuantity.getQuantity() - quantity)
+                        .sold(smallQuantity.getSold() + quantity)
+                        .create_at(smallQuantity.getCreate_at())
+                        .update_at(LocalDateTime.now())
+                        .build()
+        );
+    }
+
+    @Override
     public Optional<Small_Quantity> getById(int id) {
         return repository.findById(id);
     }

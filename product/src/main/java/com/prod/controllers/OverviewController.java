@@ -7,6 +7,7 @@ import com.prod.facades.IOverviewFacade;
 import com.prod.models.products.Overview;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,12 +62,14 @@ public class OverviewController extends Controller<Overview> {
     }
 
     @GetMapping("/byUserId")
-    public ResponseEntity<ResponseObject<List<Overview>>> getAllOverviewsByUserId(HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<Overview>>> getAllOverviewsByUserId(@RequestParam(defaultValue = "1") int page,
+                                                                                  @RequestParam(defaultValue = "10") int limit,
+                                                                                  HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             if (userDTO == null)
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<List<Overview>>builder()
+                        ResponseObject.<Page<Overview>>builder()
                                 .message(NOT_FOUND_USER)
                                 .build()
                 );
@@ -74,11 +77,11 @@ public class OverviewController extends Controller<Overview> {
                     .user_id(userDTO.getId())
                     .build();
             return ResponseEntity.ok().body(
-                    overviewFacade.getAllOverviewsByUserId(dto)
+                    overviewFacade.getAllOverviewsByUserId(dto, page, limit)
             );
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<List<Overview>>builder()
+                    ResponseObject.<Page<Overview>>builder()
                             .message(SERVER_ERROR)
                             .build()
             );
@@ -86,14 +89,17 @@ public class OverviewController extends Controller<Overview> {
     }
 
     @GetMapping("/byProductId")
-    public ResponseEntity<ResponseObject<List<Overview>>> getAllOverviewsByProductId(@RequestBody OverviewDTO overviewDTO, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<Overview>>> getAllOverviewsByProductId(@RequestParam(defaultValue = "1") int page,
+                                                                                     @RequestParam(defaultValue = "10") int limit,
+                                                                                     @RequestBody OverviewDTO overviewDTO,
+                                                                                     HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    overviewFacade.getAllOverviewsByProductId(overviewDTO)
+                    overviewFacade.getAllOverviewsByProductId(overviewDTO, page, limit)
             );
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<List<Overview>>builder()
+                    ResponseObject.<Page<Overview>>builder()
                             .message(SERVER_ERROR)
                             .build()
             );

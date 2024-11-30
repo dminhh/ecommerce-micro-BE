@@ -9,6 +9,8 @@ public class ChainDataDTO<T> {
     private T value;
     private String message;
     private String userEmail;
+    private int userId;
+    private int addressId;
     @Builder.Default
     private boolean success = true;
 

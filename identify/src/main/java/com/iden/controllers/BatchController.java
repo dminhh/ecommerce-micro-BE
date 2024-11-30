@@ -19,7 +19,6 @@ public class BatchController {
     public ResponseEntity<ResponseObject<String>> saveAllAccounts() {
         ResponseObject<String> responseObject = new ResponseObject<>();
         try {
-            redisAccountService.saveAccount();
             return ResponseEntity.ok(ResponseObject.<String>builder()
                             .data(null)
                             .message("Luu thong tin nguoi dung thanh cong")

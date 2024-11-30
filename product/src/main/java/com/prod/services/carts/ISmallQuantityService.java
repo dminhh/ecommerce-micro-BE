@@ -11,6 +11,7 @@ public interface ISmallQuantityService {
     //create
     Small_Quantity create(Small_Quantity smallQuantity);
     //read
+    Small_Quantity update(Small_Quantity smallQuantity, int quantity);
     Optional<Small_Quantity> getById(int id);
     List<Small_Quantity> getSmallQuantitiesByQuantityId(int id);
     Optional<Small_Quantity> getByCSProductId(int cspId);

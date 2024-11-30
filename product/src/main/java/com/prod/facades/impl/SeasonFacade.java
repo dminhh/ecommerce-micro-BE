@@ -5,7 +5,9 @@ import com.prod.facades.DTO.SeasonDTO;
 import com.prod.facades.ISeasonFacade;
 import com.prod.models.details.Season;
 import com.prod.services.details.ISeasonService;
+import com.prod.utils.ConvertListPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +17,8 @@ import java.util.Optional;
 public class SeasonFacade implements ISeasonFacade {
     @Autowired
     private ISeasonService seasonService;
+    @Autowired
+    private ConvertListPage<Season> convertListPage;
     @Override
     public ResponseObject<Season> createSeason(SeasonDTO seasonDTO) {
         Season newSeason = Season.builder()
@@ -43,29 +47,29 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<List<Season>> getAllSeasons() {
+    public ResponseObject<Page<Season>> getAllSeasons(int page, int size) {
         List<Season> seasons = seasonService.getAllSeasons();
         if (!seasons.isEmpty()) {
-            return ResponseObject.<List<Season>>builder()
-                    .data(seasons)
+            return ResponseObject.<Page<Season>>builder()
+                    .data(convertListPage.listToPage(seasons, page, size))
                     .isSuccess(true)
                     .message("Lay danh sach season thanh cong")
                     .build();
-        } else return ResponseObject.<List<Season>>builder()
+        } else return ResponseObject.<Page<Season>>builder()
                 .message("Khong tim thay danh sach season")
                 .build();
     }
 
     @Override
-    public ResponseObject<List<Season>> getAllSeasonsByYear(SeasonDTO seasonDTO) {
+    public ResponseObject<Page<Season>> getAllSeasonsByYear(SeasonDTO seasonDTO, int page, int size) {
         List<Season> seasons = seasonService.getSeasonsByYear(Integer.parseInt(seasonDTO.getYear()));
         if (!seasons.isEmpty()) {
-            return ResponseObject.<List<Season>>builder()
-                    .data(seasons)
+            return ResponseObject.<Page<Season>>builder()
+                    .data(convertListPage.listToPage(seasons, page, size))
                     .isSuccess(true)
                     .message("Lay danh sach season thanh cong")
                     .build();
-        } else return ResponseObject.<List<Season>>builder()
+        } else return ResponseObject.<Page<Season>>builder()
                 .message("Khong tim thay danh sach season")
                 .build();
     }
