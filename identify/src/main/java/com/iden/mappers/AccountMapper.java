@@ -16,6 +16,7 @@ public interface AccountMapper {
 //    @Mapping(source = "regis.phone", target = "phone")
     @Mapping(source = "regis.email", target = "email")
     @Mapping(source = "role", target = "role")
+    @Mapping(target = "id", ignore = true) // Bỏ qua ánh xạ cho id
     Account registryInputToAccount(RegistryInputDTO regis, Role role);
 
 

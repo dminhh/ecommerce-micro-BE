@@ -46,7 +46,17 @@ public class AddressService implements IAddressService {
     }
 
     @Override
-    public void deleteAddress(Address address) {
-        addressRepository.delete(address);
+    public List<Address> getAddressByUser(int user_id) {
+        return addressRepository.findAll(byUserId(user_id));
+    }
+
+    @Override
+    public void deleteAddress(String id) {
+        addressRepository.deleteById(Integer.parseInt(id));
+    }
+
+    @Override
+    public List<Address>  saveAll(List<Address> addresses) {
+        return addressRepository.saveAll(addresses);
     }
 }

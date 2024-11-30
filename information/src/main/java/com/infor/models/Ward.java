@@ -18,6 +18,8 @@ public class Ward {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String name;
     private String district_id;
     @Builder.Default

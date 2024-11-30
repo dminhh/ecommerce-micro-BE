@@ -18,8 +18,10 @@ public class City {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String name;
-    private String address_id;
+//    private String address_id;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();
     @Builder.Default

@@ -9,4 +9,5 @@ public interface IWardService {
     Ward createWard(Ward ward);
     List<Ward> getWardsByDistrictId(int districtId);
     Optional<Ward> getWardById(int wardId);
+    public List<Ward> getAllCities();
 }

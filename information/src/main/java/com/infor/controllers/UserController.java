@@ -4,6 +4,7 @@ import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
 import com.infor.DTO.ChangeUserDTO;
 import com.infor.DTO.InfoInputDTO;
+import com.infor.DTO.ReqUserDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
 import com.infor.services.IUserService;
@@ -17,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Date;
 import java.util.Optional;
 
 
@@ -61,6 +63,36 @@ public class UserController {
 //        }
 //
 //    }
+    @PostMapping("/create")
+    public ResponseEntity<ResponseObject<Object>> createInfo(HttpServletRequest httpServletRequest,@RequestBody ReqUserDTO request) {
+        try {
+            String authHeader = httpServletRequest.getHeader("Authorization");
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            log.info("account, {}" , accountId);
+            ResponseObject<Object> dataOutput = ResponseObject.builder().build();
+//            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
+            User user= User.builder()
+                    .account_id(Integer.parseInt(accountId))
+                    .is_active(true)
+                    .build();
+            if(request.getFull_name()!=null){
+                user.setFull_name(request.getFull_name());
+            }
+            if(request.getPhone()!=null){
+                user.setFull_name(request.getPhone());
+            }
+            userService.createUser(user);
+            dataOutput.setData(null);
+            dataOutput.setSuccess(true);
+            dataOutput.setMessage("Tao user thanh cong");
+            return ResponseEntity.ok(dataOutput);
+
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(ResponseObject.builder().message("Gap loi server, kiem tra log").build());
+        }
+
+    }
     @PostMapping("/change/info")
     public ResponseEntity<ResponseObject<User>> changeUserInfo(
             HttpServletRequest request,

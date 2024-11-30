@@ -1,5 +1,6 @@
 package com.infor.services;
 
+import com.infor.models.City;
 import com.infor.models.District;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ public interface IDistrictService {
     //read
     Optional<District> getDistrictById(int id);
     List<District> getDistrictByCityId(int city_id);
+    public List<District> getAllCities() ;
     //update
     //delete
 }

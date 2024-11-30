@@ -1,5 +1,6 @@
 package com.infor.services.impl;
 
+import com.infor.models.District;
 import com.infor.models.Ward;
 import com.infor.repositories.WardRepository;
 import com.infor.services.IWardService;
@@ -28,5 +29,9 @@ public class WardService implements IWardService {
     @Override
     public Optional<Ward> getWardById(int wardId) {
         return wardRepository.findById(wardId);
+    }
+    @Override
+    public List<Ward> getAllCities() {
+        return wardRepository.findAll();
     }
 }
