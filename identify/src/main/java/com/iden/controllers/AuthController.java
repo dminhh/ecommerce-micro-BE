@@ -47,6 +47,8 @@ public class AuthController {
     private IRedisService redisService;
     @Autowired
     private IRoleService roleService;
+    @Autowired
+    private IRedisAccountService redisAccountService;
 
     @Autowired
     private IUserClient userClient;
@@ -64,6 +66,7 @@ public class AuthController {
             //check pass
             if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(), account.get().getPassword())) {
                 String JWT = jwtTokenService.generateToken(account.get());
+                redisAccountService.pushAccountToRedis(account.get());
                 log.info("Got JWT : {}", JWT);
 
 
@@ -93,6 +96,7 @@ public class AuthController {
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);
                 respDTO.setAccount(accountDTO);
+
                 return ControllerUtil.ok(respDTO);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
