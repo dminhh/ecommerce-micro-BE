@@ -16,9 +16,10 @@ public class ProductProcessor implements ItemProcessor<ProductData, Product> {
         return getProduct(item);
     }
     private Product getProduct(ProductData data) {
+
         return Product.builder()
                 .price(data.getPrice())
-                .score(data.getStar())
+                .score(Math.floor(Math.random()*4+1))
                 .title(data.getTitle())
                 .build();
     }
