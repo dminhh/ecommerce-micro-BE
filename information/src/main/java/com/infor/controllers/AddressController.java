@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,6 +65,9 @@ public class AddressController {
                 Address address1 = addressService.createAddress(
                         addressMapper.addressInputToAddress(address, phone)
                 );
+//                if(address.getId()!=0){
+//
+//                }
                 if(address1 != null){
                     return ResponseEntity.ok().body(
                             ResponseObject.<Address>builder()
@@ -238,7 +242,101 @@ public class AddressController {
                     .build());
         }
     }
+    @DeleteMapping("/delete/{addressId}")
+    public ResponseEntity<ResponseObject<String>> deleteAddress(
+            @PathVariable("addressId") String addressId
+    ) {
+        try {
+            Address address= addressService.getAddressById(Integer.parseInt(addressId)).orElse(null);
+            if(address!=null){
+                addressService.deleteAddress(addressId);
+                return ResponseEntity.ok().body( ResponseObject.<String>builder()
+                        .data(addressId)
+                        .isSuccess(true)
+                        .message("Xóa thành công địa chỉ có id: "+addressId)
+                        .build());
+            }
+            else {
+                return ResponseEntity.badRequest().body( ResponseObject.<String>builder()
+                        .data(null)
+                        .isSuccess(false)
+                        .message("Không tồn tại địa chỉ có id: "+addressId)
+                        .build());
+            }
 
+        }
+        catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body( ResponseObject.<String>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
+    @GetMapping("/set-default/{addressId}")
+    public ResponseEntity<ResponseObject<String>> setDefaultAddress(
+            @PathVariable("addressId") String addressId,
+            HttpServletRequest request
+        ) {
+        try {
+            String JWT = request.getHeader("Authorization").split(" ")[1].trim();
+            int accountId = jwtTokenService.getAccountId(JWT);
+            if (accountId == 0) {
+                return ResponseEntity.status(401).body(
+                        ResponseObject.<String>builder()
+                                .isSuccess(false)
+                                .message("Không có quyền")
+                                .data(null)
+                                .build()
+                );
+            }
+            Optional<User> user = userService.getUserByAccountId(accountId);
+            if (user.isPresent()) {
+                int userId = user.get().getId();
+                List<Address> addresses = addressService.getAddressByUser(userId);
+                List<Address> addressesUpdate = new ArrayList<>();
+                for (Address address : addresses) {
+                    if (address.getId() != Integer.parseInt(addressId)) {
+                        address.set_default(false);
+                    } else {
+                        address.set_default(true);
+                    }
+                    addressesUpdate.add(address);
+                }
+                try {
+                    addressService.saveAll(addressesUpdate);
+                    return ResponseEntity.ok().body(ResponseObject.<String>builder()
+                            .data(null)
+                            .isSuccess(true)
+                            .message("Cập nhật thành công")
+                            .build());
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    return ResponseEntity.ok().body(ResponseObject.<String>builder()
+                            .data(null)
+                            .isSuccess(false)
+                            .message("Cập nhật tất bại")
+                            .build());
+                }
+
+            }
+            else {
+                return ResponseEntity.ok().body(ResponseObject.<String>builder()
+                        .data(null)
+                        .isSuccess(false)
+                        .message("Cập nhật tất bại")
+                        .build());
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(ResponseObject.<String>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("Server error!")
+                    .build());
+        }
+    }
 
     @GetMapping("/get-district")
     public ResponseEntity<ResponseObject<District>> getDistrict(@RequestBody String id){

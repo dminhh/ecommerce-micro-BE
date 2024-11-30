@@ -19,5 +19,6 @@ public interface IAddressService {
     //update
     //delete
     List<Address> getAddressByUser(int user_id);
-    void deleteAddress(Address address);
+    void deleteAddress(String id);
+    List<Address>  saveAll(List<Address> addresses);
 }

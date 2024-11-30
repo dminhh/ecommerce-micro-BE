@@ -21,6 +21,7 @@ public interface AddressMapper {
     @Mapping(source = "aDTO.ward_id", target = "ward.id")       // Chỉ ánh xạ ID của Ward
     @Mapping(source = "aDTO.street", target = "street")
     @Mapping(source = "aDTO.user_id", target = "user_id")
+    @Mapping(source = "aDTO.id", target = "id")
     @Mapping(source = "phone", target = "phone")
     Address addressInputToAddress(AddressDTO aDTO, String phone);
 
@@ -32,9 +33,10 @@ public interface AddressMapper {
 
     // Ánh xạ trường 'direction' từ các đối tượng City, District, Ward
     @Mapping(target = "direction", expression = "java(mapDirection(address.getCity(), address.getDistrict(), address.getWard()))")
-    @Mapping(source = "city.id", target = "city_id") // Ánh xạ ID của City
-    @Mapping(source = "district.id", target = "district_id") // Ánh xạ ID của District
-    @Mapping(source = "ward.id", target = "ward_id") // Ánh xạ ID của Ward
+    @Mapping(source = "city.id", target = "city_code") // Ánh xạ ID của City
+    @Mapping(source = "district.id", target = "district_code") // Ánh xạ ID của District
+    @Mapping(source = "ward.id", target = "ward_code") // Ánh xạ ID của Ward
+    @Mapping(source = "id", target = "id") // Ánh xạ ID của Ward
     AddressResponseDTO addressToAddressDTO(Address address);
 
 

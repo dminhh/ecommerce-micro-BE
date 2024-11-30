@@ -13,9 +13,10 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 @Component
 public class AddressResponseDTO {
-    private String city_id;
-    private String district_id;
-    private String ward_id;
+    private int id;
+    private String city_code;
+    private String district_code;
+    private String ward_code;
     private String direction;
     private String street;
     private String consignee;
