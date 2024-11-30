@@ -15,11 +15,14 @@ import com.prod.services.carts.ISizeService;
 import com.prod.services.carts.ISmallQuantityService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Component
 @AllArgsConstructor
 @Builder
@@ -60,6 +63,9 @@ public class GetColorSizeQuantityByProdId implements ChainHandler<ProductDTO> {
         Optional<Size> size = sizeService.getSizeById(csp.getSize_id());
         size.ifPresent(s -> csqDTO.setSize(s.getValue()));
         List<ColorSizeQuantityDTO> csqList = productDTO.getCsq();
+        if (csqList == null) {
+            csqList = new ArrayList<>();
+        }
         csqList.add(csqDTO);
         productDTO.setCsq(csqList);
     }

@@ -35,7 +35,7 @@ public class BatchController extends Controller<String> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().toString().equals("ADMIN")){
+            if (accountDTO.getRole().getName().equals("ADMIN")){
                 Map<String, JobParameter<?>> map = new HashMap<>();
                 map.put("time", new JobParameter(System.currentTimeMillis(), JobParameter.class));
                 JobParameters parameters = new JobParameters(map);
@@ -59,7 +59,7 @@ public class BatchController extends Controller<String> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().toString().equals("ADMIN")){
+            if (accountDTO.getRole().getName().equals("ADMIN")){
                 return ResponseEntity.ok().body(
                         batchFacade.insertDetail()
                 );

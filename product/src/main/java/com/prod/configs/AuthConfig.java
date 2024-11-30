@@ -29,8 +29,8 @@ public class AuthConfig {
                 .cors(Customizer.withDefaults()) // Kích hoạt CORS từ bean corsConfigurationSource
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/swagger-ui/**",
-                                "/api/product/all"
+                                "/api/product/all",
+                                "/swagger-ui/**"
                         )
                         .permitAll()
                         .anyRequest().authenticated()
