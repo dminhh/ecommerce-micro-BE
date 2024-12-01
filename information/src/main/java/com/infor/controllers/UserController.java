@@ -7,6 +7,7 @@ import com.infor.DTO.InfoInputDTO;
 import com.infor.DTO.ReqUserDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
+import com.infor.services.IRedisInfoService;
 import com.infor.services.IUserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,8 @@ public class UserController {
     private JwtTokenService jwtTokenService;
     @Autowired
     private ConvertJson convertJson;
+    @Autowired
+    private IRedisInfoService redisInfoService;
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 //    @GetMapping("/info")
@@ -79,9 +82,9 @@ public class UserController {
                 user.setFull_name(request.getFull_name());
             }
             if(request.getPhone()!=null){
-                user.setFull_name(request.getPhone());
+                user.setPhone(request.getPhone());
             }
-            userService.createUser(user);
+            User newUser = userService.createUser(user);
             dataOutput.setData(null);
             dataOutput.setSuccess(true);
             dataOutput.setMessage("Tao user thanh cong");
@@ -136,6 +139,7 @@ public class UserController {
             log.info("account, {}" , accountId);
             Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             if(user.isPresent()) {
+                redisInfoService.pushUserToRedis(user.get());
                 return ResponseEntity.ok().body(
                         ResponseObject.<User>builder()
                                 .data(user.get())

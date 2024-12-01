@@ -33,4 +33,49 @@ public class RedisAccountService implements IRedisAccountService {
         }
 
     }
+
+    @Override
+    public Account getAccountFromRedis(int accountId) {
+        try {
+
+            String key = "account_id:" + accountId;
+            String value = redisService.get(key);
+            Account account = new Account();
+            if (value != null) {
+                account = convertJson.convertFromJson(value, Account.class);
+            } else {
+                account = accountRepository.findById(accountId).get();
+                redisService.save(key, convertJson.convertToJson(account));
+            }
+            return account;
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return null;
+        }
+    }
+    @Override
+    public Account updateAccountToRedis(Account account ) {
+        try {
+            String key = "account_id:" + account.getId();
+            redisService.delete(key);
+            redisService.save(key, convertJson.convertToJson(account));
+            return account;
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public void pushAccountToRedis(Account account) {
+        try {
+            String key = "account_id:" + account.getId();
+            String value = convertJson.convertToJson(account);
+            redisService.save(key, value);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
+
 }

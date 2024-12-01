@@ -3,6 +3,7 @@ package com.infor.services.impl;
 import com.common.utils.ConvertJson;
 
 import com.infor.DTO.AccountDTO;
+import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,4 +33,28 @@ public class RedisInfoService implements IRedisInfoService {
             return null;
         }
     }
+
+    @Override
+    public void pushUserToRedis(User user) {
+        try {
+            String key = "account_id:" + user.getAccount_id()+":user";
+            String value = convertJson.convertToJson(user);
+            redisService.save(key, value);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
+    @Override
+    public void updateUserToRedis(User user) {
+        try {
+            String key = "account_id:" + user.getAccount_id()+":user";
+            redisService.delete(key);
+            String value = convertJson.convertToJson(user);
+            redisService.save(key, value);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
 }

@@ -26,5 +26,6 @@ public interface AccountMapper {
     @Mapping(source = "account.email", target = "email")
     @Mapping(source = "account.role", target = "role")
     @Mapping(source = "user", target = "user")
+    @Mapping(source = "account.id", target = "id")
     AccountDTO accountToAccountDTO(Account account, UserDTO user);
 }
