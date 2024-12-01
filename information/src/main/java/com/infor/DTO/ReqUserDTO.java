@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 @Data
 @Component
 public class ReqUserDTO {
+    private String user_name;
+    private String email;
     private String full_name;
     private String phone;
     private String avt;

@@ -85,6 +85,13 @@ public class UserController {
             if(request.getPhone()!=null){
                 user.setPhone(request.getPhone());
             }
+            if(request.getUser_name()!=null){
+                user.setUser_name(request.getUser_name());
+            }
+            if(request.getEmail()!=null){
+                user.setEmail(request.getEmail());
+            }
+            user.setAccount_id(Integer.parseInt(accountId));
             User newUser = userService.createUser(user);
             dataOutput.setData(null);
             dataOutput.setSuccess(true);
@@ -96,6 +103,40 @@ public class UserController {
             return ResponseEntity.badRequest().body(ResponseObject.builder().message("Gap loi server, kiem tra log").build());
         }
 
+    }
+    @PostMapping("/change/email")
+    public ResponseEntity<ResponseObject<User>> changeUserEmail(
+            HttpServletRequest request,
+            @RequestBody String newEmail
+    ) {
+        try {
+            String JWT = jwtTokenService.getToken(request);
+            int accountId = jwtTokenService.getAccountId(JWT);
+            Optional<User> user = userService.getUserByAccountId(accountId);
+            if (user.isPresent()) {
+                user.get().setEmail(newEmail);
+                User user1 = userService.createUser(user.get());
+                return ResponseEntity.ok().body(
+                        ResponseObject.<User>builder()
+                                .message("Thay doi thong tin thanh cong")
+                                .isSuccess(true)
+                                .data(user1)
+                                .build()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<User>builder()
+                                .message("Khong tim thay user")
+                                .build()
+                );
+            }
+        } catch (Exception e){
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
     }
     @PostMapping("/change/info")
     public ResponseEntity<ResponseObject<User>> changeUserInfo(
