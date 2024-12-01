@@ -28,6 +28,7 @@ public class AuthConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/product/all",
+                                "/api/product/get",
                                 "/swagger-ui/**"
                         )
                         .permitAll()
