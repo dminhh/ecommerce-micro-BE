@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -156,6 +157,37 @@ public class UserController {
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(
                     ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+
+    }
+
+    @GetMapping("/getAll")
+    public ResponseEntity<ResponseObject<List<User>>> getAllUser(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(required = false) String key,
+            @RequestParam boolean isActive) {
+        try {
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            log.info("account, {}" , accountId);
+            List<User> users = userService.getAllUser(page,limit,key,isActive);
+
+                return ResponseEntity.ok().body(
+                        ResponseObject.<List<User>>builder()
+                                .data(users)
+                                .isSuccess(true)
+                                .message("Lay thong tin thanh cong")
+                                .build()
+                );
+
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<List<User>>builder()
                             .message("Gap loi server")
                             .build()
             );

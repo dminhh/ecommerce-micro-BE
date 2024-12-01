@@ -12,5 +12,5 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ChangeMailDTO {
-    private String mail;
+    private String newEmail;
 }

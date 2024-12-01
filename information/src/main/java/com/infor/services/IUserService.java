@@ -3,6 +3,7 @@ package com.infor.services;
 import com.infor.models.User;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -17,4 +18,9 @@ public interface IUserService {
     User changeUser(User user);
     //delete
     void deleteUser(int id);
+    List<User> getAllUser(int page, int limit,
+//                          String full_name, String user_name, String email, String phone,
+                          String key,
+                          boolean isActive);
+
 }

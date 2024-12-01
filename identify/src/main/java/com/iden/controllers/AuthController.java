@@ -469,7 +469,7 @@ public class AuthController {
     }
 
 
-    @PostMapping("/change-mail")
+    @PostMapping("/change-email")
     public ResponseEntity<DataOutput<Object>> changeMail(HttpServletRequest httpServletRequest,@RequestBody ChangeMailDTO request) {
         try {
 
@@ -477,13 +477,13 @@ public class AuthController {
             String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
             log.info("account, {}" , accountId);
             DataOutput<Object> dataOutput = DataOutput.builder().build();
-            if(request.getMail()==null){
+            if(request.getNewEmail()==null){
                 dataOutput.setMessage("Mail không được để trống!");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
             Optional<Account> account = accountService.getAccountById(Integer.parseInt(accountId));
             if (account.isPresent()) {
-                    account.get().setEmail(request.getMail());
+                    account.get().setEmail(request.getNewEmail());
                     try {
                         accountService.changePassword(account.get());
                         dataOutput.setData(null).setSuccess(true).setMessage("Cập nhật mail thành công");
