@@ -102,7 +102,7 @@ public class ProductController extends Controller<ProductDTO> {
         }
     }
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<ProductDTO>> getProduct(@RequestBody int productId) {
+    public ResponseEntity<ResponseObject<ProductDTO>> getProduct(@RequestParam int productId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductById(productId)

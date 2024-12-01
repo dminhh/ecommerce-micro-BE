@@ -26,10 +26,11 @@ public class GetDetailByProdId implements ChainHandler<ProductDTO> {
                 changeData(dto, _detail.get());
                 chainDataDTO.setValue(dto)
                         .setSuccess(true);
-            } else {
-                chainDataDTO.setMessage("Khong tim thay detail")
-                        .setSuccess(false);
             }
+//            else {
+//                chainDataDTO.setMessage("Khong tim thay detail")
+//                        .setSuccess(false);
+//            }
         }
         return new Chain<>(this);
     }

@@ -118,7 +118,7 @@ public class BatchFacade implements IBatchFacade {
                     product.get().getTitle(), productId));
             Quantity quantity = createQuantity(productData.get());
             Optional<Category> category = categoryService.getCategoryByCode(productData.get().getCategoryCode());
-            createDetail(category.get(), season, quantity);
+            createDetail(category.get(), season, quantity, product.get());
             List<Color_Size_Product> csp = createSizeColorProduct(productId);
             createSmallQuantity(csp, quantity);
             createLabelProduct(category.get(), productId);
@@ -235,10 +235,11 @@ public class BatchFacade implements IBatchFacade {
         });
     }
 
-    private void createDetail(Category category, Season season, Quantity quantity) {
+    private void createDetail(Category category, Season season, Quantity quantity, Product product) {
         detailService.createDetail(
                 Detail.builder()
                         .category_id(category.getId())
+                        .product_id(product.getId())
                         .season_id(season.getId())
                         .quantity_id(quantity.getId())
                         .code(category.getCode())
