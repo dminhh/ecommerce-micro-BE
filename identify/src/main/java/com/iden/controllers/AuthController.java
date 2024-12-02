@@ -1,5 +1,6 @@
 package com.iden.controllers;
 
+import com.common.DTO.ResponseObject;
 import com.common.controllers.ControllerUtil;
 import com.common.services.IEmailService;
 import com.common.services.IRedisService;
@@ -65,6 +66,73 @@ public class AuthController {
             Optional<Account> account = accountService.getAccountByUsername(inputDTO.getUsername());
             //check pass
             if (account.isPresent() && passwordEncoder.matches(inputDTO.getPassword(), account.get().getPassword())) {
+                String JWT = jwtTokenService.generateToken(account.get());
+                redisAccountService.pushAccountToRedis(account.get());
+                log.info("Got JWT : {}", JWT);
+
+
+                // Gọi API ngoài thông qua Feign client
+                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                try {
+                    externalApiResponse = userClient.getUserInfo("Bearer " + JWT);
+                }catch (CustomClientException e){
+
+                }
+
+
+                log.info("code");
+                UserDTO userDTO=null;
+                if(externalApiResponse==null) {
+//                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
+                }
+//                if (externalApiResponse.getStatusCode().is2xxSuccessful())
+                else{
+                    log.info("success");
+                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    // Xử lý dữ liệu từ API ngoài nếu cần
+                    userDTO= (UserDTO) userInfo.getData();
+
+                }
+                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
+                respDTO.setToken(JWT);
+                respDTO.setAccount(accountDTO);
+
+                return ControllerUtil.ok(respDTO);
+            } else {
+                dataOutput.setMessage("Dang nhap khong thanh cong");
+                return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
+            }
+        }catch (CustomClientException e) {
+            // Xử lý lỗi từ API bên ngoài
+
+            log.error("Lỗi từ API bên ngoài: {}", e.getMessage());
+            return ControllerUtil.error("Lỗi khi gọi API ngoài: " + e.getMessage());
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ControllerUtil.error("Lỗi server");
+        }
+    }
+
+//    Ve sua tiep
+    @DeleteMapping("/delete/{accountId}")
+    public ResponseEntity<Object> Delete(HttpServletRequest request,@RequestParam("accountId") Integer accountId) {
+        try {
+            String authHeader = request.getHeader("Authorization");
+//            SecurityContext context = SecurityContextHolder.getContext();
+            String adminId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            if(!"1".equals(adminId)) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<String>builder()
+                                .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
+                                .build()
+                );
+            }
+            DataOutput<Object> dataOutput = DataOutput.builder().build();
+            ResponseLoginDTO respDTO = ResponseLoginDTO.builder().build();
+            Optional<Account> account = accountService.getAccountById(accountId);
+            //check pass
+            if (account.isPresent()) {
                 String JWT = jwtTokenService.generateToken(account.get());
                 redisAccountService.pushAccountToRedis(account.get());
                 log.info("Got JWT : {}", JWT);

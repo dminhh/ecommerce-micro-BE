@@ -56,8 +56,8 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
                 }
                 return criteriaBuilder.or(
                         criteriaBuilder.like(root.get("full_name"), "%" + key + "%"),
-//                        criteriaBuilder.like(root.get("user_name"), "%" + key + "%"),
-//                        criteriaBuilder.like(root.get("email"), "%" + key + "%"),
+                        criteriaBuilder.like(root.get("user_name"), "%" + key + "%"),
+                        criteriaBuilder.like(root.get("email"), "%" + key + "%"),
                         criteriaBuilder.like(root.get("phone"), "%" + key + "%")
                 );
             };

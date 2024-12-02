@@ -215,6 +215,13 @@ public class UserController {
             SecurityContext context = SecurityContextHolder.getContext();
             String accountId = context.getAuthentication().getName();
             log.info("account, {}" , accountId);
+            if(!"1".equals(accountId)) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<List<User>>builder()
+                                .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
+                                .build()
+                );
+            }
             List<User> users = userService.getAllUser(page,limit,key,isActive);
 
                 return ResponseEntity.ok().body(
@@ -236,7 +243,7 @@ public class UserController {
 
     }
 
-    @PostMapping("/change-info")
+    @PostMapping("/change-password")
     public ResponseEntity<ResponseObject<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangeUserDTO request) {
         try {
             String authHeader = httpServletRequest.getHeader("Authorization");
