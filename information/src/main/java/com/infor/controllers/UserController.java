@@ -5,6 +5,7 @@ import com.common.utils.ConvertJson;
 import com.infor.DTO.ChangeUserDTO;
 import com.infor.DTO.InfoInputDTO;
 import com.infor.DTO.ReqUserDTO;
+import com.infor.DTO.UserListDTO;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
@@ -110,9 +111,9 @@ public class UserController {
             @RequestBody String newEmail
     ) {
         try {
-            String JWT = jwtTokenService.getToken(request);
-            int accountId = jwtTokenService.getAccountId(JWT);
-            Optional<User> user = userService.getUserByAccountId(accountId);
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             if (user.isPresent()) {
                 user.get().setEmail(newEmail);
                 User user1 = userService.createUser(user.get());
@@ -206,7 +207,7 @@ public class UserController {
     }
 
     @GetMapping("/getAll")
-    public ResponseEntity<ResponseObject<List<User>>> getAllUser(
+    public ResponseEntity<ResponseObject<UserListDTO>> getAllUser(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(required = false) String key,
@@ -217,15 +218,15 @@ public class UserController {
             log.info("account, {}" , accountId);
             if(!"1".equals(accountId)) {
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<List<User>>builder()
+                        ResponseObject.<UserListDTO>builder()
+                                .data(null)
                                 .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
                                 .build()
                 );
             }
-            List<User> users = userService.getAllUser(page,limit,key,isActive);
-
+            UserListDTO users = userService.getAllUser(page,limit,key,isActive);
                 return ResponseEntity.ok().body(
-                        ResponseObject.<List<User>>builder()
+                        ResponseObject.<UserListDTO>builder()
                                 .data(users)
                                 .isSuccess(true)
                                 .message("Lay thong tin thanh cong")
@@ -235,7 +236,7 @@ public class UserController {
         } catch (Exception e){
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<List<User>>builder()
+                    ResponseObject.<UserListDTO>builder()
                             .message("Gap loi server")
                             .build()
             );

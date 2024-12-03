@@ -553,6 +553,7 @@ public class AuthController {
             if (account.isPresent()) {
                     account.get().setEmail(request.getNewEmail());
                     try {
+                        userClient.changeEmail("Bearer " + authHeader.substring(7),request.getNewEmail());
                         accountService.changePassword(account.get());
                         dataOutput.setData(null).setSuccess(true).setMessage("Cập nhật mail thành công");
                         return ResponseEntity.ok(dataOutput);

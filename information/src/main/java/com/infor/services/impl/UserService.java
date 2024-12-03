@@ -1,5 +1,6 @@
 package com.infor.services.impl;
 
+import com.infor.DTO.UserListDTO;
 import com.infor.models.User;
 import com.infor.repositories.UserRepository;
 import com.infor.services.IUserService;
@@ -53,7 +54,7 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public List<User> getAllUser(int page, int limit,
+    public UserListDTO getAllUser(int page, int limit,
 //                                 String fullName, String userName, String email, String phone,
                                  String key,
                                  boolean isActive) {
@@ -78,6 +79,15 @@ public class UserService implements IUserService {
 //                .and(byPhone(phone));
 
         Page<User> userPage = userRepository.findAll(spec, pageable);
-        return userPage.getContent();
+//        UserListDTO userListDTO=UserListDTO.builder()
+//                .total(userPage.getTotalElements())
+//                .curentPage(userPage.getTotalPages())
+//                .users(userPage.getContent())
+//                .build();
+        return UserListDTO.builder()
+                .totalPage(userPage.getTotalPages())
+                .total(userPage.getTotalElements())
+                .users(userPage.getContent())
+                .build();
     }
 }
