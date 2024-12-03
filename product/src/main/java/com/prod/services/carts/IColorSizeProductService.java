@@ -15,6 +15,7 @@ public interface IColorSizeProductService {
     Optional<Color_Size_Product> getColorSizeProductById(int id);
     List<Color_Size_Product> getColorSizeProductsByProductId(int productId);
     List<Color_Size_Product> getColorSizeProductsByColorId(int colorId);
+    List<Color_Size_Product> getColorSizeProductsByColorIdAndSizeId(int colorId, int sizeId);
     //delete
     void deleteColorSizeProductById(int id);
     void deleteColorSizeProductsByProductId(int productId);

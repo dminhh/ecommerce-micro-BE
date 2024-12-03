@@ -12,6 +12,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -20,16 +22,21 @@ import java.util.Optional;
 public class GetLabelByProdId implements ChainHandler<ProductDTO> {
     private final ILabelService labelService;
     private final ILabelProductService labelProductService;
+
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if(chainDataDTO.isSuccess()){
-            Optional<Label_Product> _label = labelProductService.getLabelProductById(
+        if (chainDataDTO.isSuccess()) {
+            List<Label_Product> _label = labelProductService.getLabelProductsByProductId(
                     chainDataDTO.getValue().getProductId()
             );
-            if (_label.isPresent()){
-                Optional<Label> label = labelService.getLabelById(_label.get().getLabel_id());
+            if (!_label.isEmpty()) {
+                List<String> label = new ArrayList<>();
+                for (Label_Product label_product : _label) {
+                    Optional<Label> labelOptional = labelService.getLabelById(label_product.getLabel_id());
+                    labelOptional.ifPresent(value -> label.add(value.getName()));
+                }
                 ProductDTO dto = chainDataDTO.getValue();
-                changeData(dto, label.get());
+                changeData(dto, label);
                 chainDataDTO
                         .setValue(dto)
                         .setSuccess(true);
@@ -39,7 +46,8 @@ public class GetLabelByProdId implements ChainHandler<ProductDTO> {
         }
         return new Chain<>(this);
     }
-    public void changeData(ProductDTO dto, Label labelProduct){
-        dto.setLabel(labelProduct.getName());
+
+    public void changeData(ProductDTO dto, List<String> labels) {
+        dto.setLabel(labels);
     }
 }

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "cart_size_product")
+@Table(name = "color_size_product")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

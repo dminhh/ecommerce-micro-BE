@@ -1,6 +1,8 @@
 package com.prod.services.details;
 
 import com.prod.models.details.Detail;
+import com.prod.models.products.Product;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +17,9 @@ public interface IDetailService {
     Optional<Detail> getDetailByProductId(int productId);
     List<Detail> getDetailsByCategoryId(int categoryId);
     List<Detail> getDetailsBySeasonId(int seasonId);
+    Page<Detail> getPageDetailsByCategoryId(int categoryId, int page, int size);
+    Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size);
+    Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortDirection);
     //delete
     void deleteDetailById(int id);
     void deleteDetail(Detail detail);

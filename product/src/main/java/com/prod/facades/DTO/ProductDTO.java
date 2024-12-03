@@ -18,7 +18,7 @@ public class ProductDTO {
     private long price;
     private double score;
     //label
-    private String label;
+    private List<String> label;
     //category
     private int category;
     //season

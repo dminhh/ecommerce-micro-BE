@@ -3,6 +3,7 @@ package com.prod.controllers;
 import com.common.DTO.ResponseObject;
 import com.prod.DTO.AccountDTO;
 import com.prod.DTO.UserDTO;
+import com.prod.facades.DTO.CartDTO;
 import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
 import com.prod.filters.JwtTokenService;
@@ -18,23 +19,19 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/cart")
-public class CartController extends Controller<CartProductDTO> {
+public class CartController extends Controller<CartDTO> {
     @Autowired
     private ICartFacade cartFacade;
-    @Autowired
-    private JwtTokenService jwtTokenService;
-    @Autowired
-    private IRedisProdService redisProdService;
 
     @GetMapping("/getCart")
-    public ResponseEntity<ResponseObject<List<CartProductDTO>>> getCart(HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<List<CartDTO>>> getCart(HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             AccountDTO accountDTO = getAccount(request);
             if (userDTO == null) {
                 return notFoundUser();
             } else {
-                ResponseObject<List<CartProductDTO>> res = cartFacade.getCartByUserId(userDTO.getId(), accountDTO);
+                ResponseObject<List<CartDTO>> res = cartFacade.getCartByUserId(userDTO.getId(), accountDTO);
                 return ResponseEntity.ok().body(res);
             }
         } catch (Exception e) {
@@ -44,14 +41,14 @@ public class CartController extends Controller<CartProductDTO> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<List<CartProductDTO>>> updateCart(@RequestBody List<CartProductDTO> cartProductDTO,
+    public ResponseEntity<ResponseObject<List<CartDTO>>> updateCart(@RequestBody List<CartProductDTO> cartProductDTO,
                                                                            HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) {
                 return notFoundUser();
             } else {
-                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO));
+                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId()));
             }
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -60,22 +57,22 @@ public class CartController extends Controller<CartProductDTO> {
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<CartProductDTO>>> notOwners() {
+    public ResponseEntity<ResponseObject<List<CartDTO>>> notOwners() {
         return null;
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<CartProductDTO>>> serverErrors() {
+    public ResponseEntity<ResponseObject<List<CartDTO>>> serverErrors() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<CartProductDTO>>builder()
+                ResponseObject.<List<CartDTO>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
     }
 
-    private ResponseEntity<ResponseObject<List<CartProductDTO>>> notFoundUser() {
+    private ResponseEntity<ResponseObject<List<CartDTO>>> notFoundUser() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<CartProductDTO>>builder()
+                ResponseObject.<List<CartDTO>>builder()
                         .message(NOT_FOUND_USER)
                         .build()
         );

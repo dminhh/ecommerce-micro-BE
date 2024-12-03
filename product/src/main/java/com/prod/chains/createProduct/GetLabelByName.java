@@ -26,7 +26,7 @@ public class GetLabelByName implements ChainHandler<ProductDTO> {
             return new Chain<>(this);
         }
         Optional<Label> _label = labelService.getLabelByName(
-                chainDataDTO.getValue().getLabel()
+                chainDataDTO.getValue().getLabel().get(0)
         );
         if (_label.isPresent()){
             labelProductService.createLabelProduct(

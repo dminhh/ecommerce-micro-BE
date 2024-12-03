@@ -19,8 +19,17 @@ public class LabelFacade implements ILabelFacade {
     private ILabelService labelService;
     @Autowired
     private ConvertListPage<Label> convertListPage;
+
     @Override
     public ResponseObject<Label> createLabel(LabelDTO label) {
+        Optional<Label> _label = labelService.getLabelByName(label.getName());
+        if (_label.isPresent()) {
+            return ResponseObject.<Label>builder()
+                    .data(_label.get())
+                    .message("Label da ton tai")
+                    .isSuccess(false)
+                    .build();
+        }
         Label newLabel = Label.builder()
                 .name(label.getName())
                 .build();
@@ -32,8 +41,8 @@ public class LabelFacade implements ILabelFacade {
     }
 
     @Override
-    public ResponseObject<Label> getLabel(LabelDTO label) {
-        Optional<Label> _label = labelService.getLabelByName(label.getName());
+    public ResponseObject<Label> getLabel(int id) {
+        Optional<Label> _label = labelService.getLabelById(id);
         if (_label.isPresent()) {
             return ResponseObject.<Label>builder()
                     .data(_label.get())
@@ -49,20 +58,32 @@ public class LabelFacade implements ILabelFacade {
 
     @Override
     public ResponseObject<Page<Label>> getAllLabels(int page, int limit) {
-        return ResponseObject.<Page<Label>>builder()
-                .data(convertListPage.listToPage(labelService.getLabels(), page, limit))
-                .message("Lay danh sach label thanh cong")
-                .isSuccess(true)
-                .build();
+        Page<Label> labels = labelService.getPageLabels(page, limit);
+        if (labels.getContent().isEmpty()) {
+            return ResponseObject.<Page<Label>>builder()
+                    .message("Danh sach label trong")
+                    .build();
+        } else
+            return ResponseObject.<Page<Label>>builder()
+                    .data(labels)
+                    .message("Lay danh sach label thanh cong")
+                    .isSuccess(true)
+                    .build();
     }
 
     @Override
     public ResponseObject<Page<Label>> getAllLabelsByName(String name, int page, int limit) {
-        return ResponseObject.<Page<Label>>builder()
-                .data(convertListPage.listToPage(labelService.getLabelsByName(name), page, limit))
-                .isSuccess(true)
-                .message("Lay danh sach label thanh cong")
-                .build();
+        Page<Label> labels = labelService.getPageLabelsByName(name, page, limit);
+        if (labels.getContent().isEmpty()) {
+            return ResponseObject.<Page<Label>>builder()
+                    .message("Khong tim thay danh sach label phu hop")
+                    .build();
+        } else
+            return ResponseObject.<Page<Label>>builder()
+                    .data(labels)
+                    .isSuccess(true)
+                    .message("Lay danh sach label thanh cong")
+                    .build();
     }
 
 //    @Override
@@ -88,6 +109,7 @@ public class LabelFacade implements ILabelFacade {
     public ResponseObject<Label> updateLabel(LabelDTO label) {
         Optional<Label> _label = labelService.getLabelById(label.getId());
         if (_label.isPresent()) {
+            _label.get().setName(label.getName());
             _label.get().setUpdate_at(LocalDateTime.now());
             Label newLabel = labelService.createLabel(_label.get());
             return ResponseObject.<Label>builder()

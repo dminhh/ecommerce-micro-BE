@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -143,31 +144,54 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
-    public ResponseObject<Page<ProductDTO>> getProducts(int page, int size) {
-        List<Product> idProducts = productService.getProducts();
+    public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection){
+        List<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
+                (page, size, category, season, label, sortDirection)
+                .getContent();
+        List<Product> products = new ArrayList<>();
+        for (Detail detail : details) {
+            productService.getProductById(detail.getProduct_id()).ifPresent(products::add);
+        }
         List<ProductDTO> productDTOS = new ArrayList<>();
-        for (Product product : idProducts) {
+        for (Product product : products) {
             ChainDataDTO<ProductDTO> chainDataDTO = getProductDTO(product);
             productDTOS.add(chainDataDTO.getValue());
         }
         if (productDTOS.isEmpty())
             return emptyProduct();
         else {
+            sort(sortField, sortDirection, productDTOS);
             Page<ProductDTO> res = convertListPage.listToPage(productDTOS, page, size);
             return successP(res);
         }
     }
+    private void sort(String sortField, String sortDirection, List<ProductDTO> productDTOS) {
+        Comparator<ProductDTO> comparator;
 
+        switch (sortField) {
+            case "price" -> comparator = Comparator.comparing(ProductDTO::getPrice);
+            case "title" -> comparator = Comparator.comparing(ProductDTO::getTitle);
+            case "score" -> comparator = Comparator.comparing(ProductDTO::getScore);
+            case "product_id" -> comparator = Comparator.comparing(ProductDTO::getProductId);
+            default -> throw new IllegalArgumentException("Invalid sort field: " + sortField);
+        }
+
+        if ("desc".equalsIgnoreCase(sortDirection)) {
+            comparator = comparator.reversed();
+        }
+
+        productDTOS.sort(comparator);
+    }
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size) {
-        List<Label_Product> list = labelProductService.getLabelProductsByLabelId(id);
+        List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size).getContent();
         Optional<Label> _label = labelService.getLabelById(id);
         if (!list.isEmpty() && _label.isPresent()) {
             List<ProductDTO> products = new ArrayList<>();
             list.forEach(product -> {
                 products.add(ProductDTO.builder()
                                 .productId(product.getProduct_id())
-                                .label(_label.get().getName())
+                                .label(List.of(_label.get().getName()))
                         .build());
             });
             List<ProductDTO> res = new ArrayList<>();
@@ -190,7 +214,7 @@ public class ProductFacade implements IProductFacade {
 
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size) {
-        List<Detail> details = detailService.getDetailsBySeasonId(id);
+        List<Detail> details = detailService.getPageDetailsBySeasonId(id, page, size).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {
@@ -247,7 +271,8 @@ public class ProductFacade implements IProductFacade {
 
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size) {
-        List<Detail> details = detailService.getDetailsByCategoryId(id);
+//        List<Detail> details = detailService.getDetailsByCategoryId(id);
+        List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {

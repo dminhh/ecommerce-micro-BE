@@ -52,10 +52,15 @@ public class ProductController extends Controller<ProductDTO> {
     }
     @GetMapping("/all")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProducts(@RequestParam(defaultValue = "1") int page,
-                                                                           @RequestParam(defaultValue = "10") int limit) {
+                                                                           @RequestParam(defaultValue = "10") int limit,
+                                                                           @RequestParam(defaultValue = "0") int category,
+                                                                           @RequestParam(defaultValue = "0") int season,
+                                                                           @RequestParam(defaultValue = "") List<Integer> label,
+                                                                           @RequestParam(defaultValue = "product_id") String sortField,
+                                                                           @RequestParam(defaultValue = "incr") String sortDirection) {
         try {
             return ResponseEntity.ok().body(
-                    productFacade.getProducts(page, limit)
+                    productFacade.getProducts(page, limit, category, season, label, sortField, sortDirection)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -65,7 +70,7 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/byLabel")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestBody int labelId) {
+                                                                                  @RequestParam int labelId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductsByLabelId(labelId, page, limit)
@@ -78,7 +83,7 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/bySeason")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestBody int seasonId) {
+                                                                                  @RequestParam int seasonId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductsBySeasonId(seasonId, page, limit)
@@ -91,10 +96,10 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/byCategory")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestBody int seasonId) {
+                                                                                  @RequestParam(defaultValue = "0") int categoryId){
         try {
             return ResponseEntity.ok().body(
-                    productFacade.getProductsByCategoryId(seasonId, page, limit)
+                    productFacade.getProductsByCategoryId(categoryId, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());

@@ -1,6 +1,7 @@
 package com.prod.services.products;
 
 import com.prod.models.products.Label;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +19,8 @@ public interface ILabelService {
     Optional<Label> getLabelByName(String labelName);
     List<Label> getLabels();
     List<Label> getLabelsByName(String name);
+    Page<Label> getPageLabels(int page, int size);
+    Page<Label> getPageLabelsByName(String name, int page, int size);
     //delete
     void deleteLabelById(int labelId);
     void deleteLabel(Label label);

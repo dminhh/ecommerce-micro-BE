@@ -48,6 +48,11 @@ public class ColorSizeProductService implements IColorSizeProductService {
     }
 
     @Override
+    public List<Color_Size_Product> getColorSizeProductsByColorIdAndSizeId(int colorId, int sizeId) {
+        return repository.findAll(byColorIdAndSizeId(colorId, sizeId));
+    }
+
+    @Override
     public void deleteColorSizeProductById(int id) {
         repository.deleteById(id);
     }

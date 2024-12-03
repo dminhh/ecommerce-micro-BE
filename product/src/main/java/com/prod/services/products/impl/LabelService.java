@@ -2,8 +2,10 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.LabelRepository;
 import com.prod.models.products.Label;
+import com.prod.services.ServicePage;
 import com.prod.services.products.ILabelService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,7 +15,7 @@ import java.util.Optional;
 
 import static com.prod.JPARepositories.products.LabelRepository.Specs.*;
 @Service
-public class LabelService implements ILabelService {
+public class LabelService extends ServicePage<Label> implements ILabelService {
     @Autowired
     private LabelRepository labelRepository;
 
@@ -57,6 +59,16 @@ public class LabelService implements ILabelService {
         allLabels.stream().filter(label -> label.getName().contains(name))
                 .forEach(labels::add);
         return labels;
+    }
+
+    @Override
+    public Page<Label> getPageLabels(int page, int size) {
+        return getPageWithoutCondition(page, size, Label.class);
+    }
+
+    @Override
+    public Page<Label> getPageLabelsByName(String name, int page, int size) {
+        return getPageWithConditionLike("name", name, page, size, Label.class);
     }
 
     @Override

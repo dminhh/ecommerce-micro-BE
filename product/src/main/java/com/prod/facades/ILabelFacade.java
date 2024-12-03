@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 public interface ILabelFacade {
     ResponseObject<Label> createLabel(LabelDTO label);
-    ResponseObject<Label> getLabel(LabelDTO label);
+    ResponseObject<Label> getLabel(int id);
     ResponseObject<Page<Label>> getAllLabels(int page, int limit);
     ResponseObject<Page<Label>> getAllLabelsByName(String name, int page, int limit);
 //    ResponseObject<Boolean> deleteLabel(LabelDTO label);

@@ -36,15 +36,17 @@ public abstract class Controller<T> {
     }
 
     public AccountDTO getAccount(HttpServletRequest request) {
-        String JWT = jwtTokenService.getTokenFromRequest(request);
-        int account_id = jwtTokenService.getAccountId(JWT);
+        int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getAccount(account_id);
     }
 
     public UserDTO getUser(HttpServletRequest request) {
-        String JWT = jwtTokenService.getToken(request);
-        int account_id = jwtTokenService.getAccountId(JWT);
+        int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getUserByAccount(account_id);
+    }
+    public int getAccountIdFromTokenRequest(HttpServletRequest request) {
+        String JWT = jwtTokenService.getTokenFromRequest(request);
+        return jwtTokenService.getAccountId(JWT);
     }
 
     public ResponseEntity<ResponseObject<T>> notOwner() {
