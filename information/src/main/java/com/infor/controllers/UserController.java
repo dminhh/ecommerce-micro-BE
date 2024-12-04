@@ -145,9 +145,9 @@ public class UserController {
             @RequestBody InfoInputDTO input
     ) {
         try {
-            String JWT = jwtTokenService.getToken(request);
-            int accountId = jwtTokenService.getAccountId(JWT);
-            Optional<User> user = userService.getUserByAccountId(accountId);
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             if (user.isPresent()) {
                 user.get().setFull_name(input.getFull_name());
                 user.get().setPhone(input.getPhone());
