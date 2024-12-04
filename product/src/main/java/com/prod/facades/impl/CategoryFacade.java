@@ -22,6 +22,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     private ICategoryService categoryService;
     @Autowired
     private ConvertListPage<Category> convertListPage;
+
     @Override
     public ResponseObject<Category> createCategory(CategoryDTO categoryDTO) {
         try {
@@ -52,7 +53,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     public ResponseObject<Category> updateCategory(CategoryDTO categoryDTO) {
         try {
             Optional<Category> _category = categoryService.getCategoryById(categoryDTO.getId());
-            if(_category.isPresent()) {
+            if (_category.isPresent()) {
                 Category category = _category.get();
                 category.setUpdate_at(LocalDateTime.now());
                 category.setName(categoryDTO.getName());
@@ -77,7 +78,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
             Optional<Category> _category = categoryService.getCategoryById(
                     categoryDTO.getId()
             );
-            if(_category.isPresent()) {
+            if (_category.isPresent()) {
                 categoryService.deleteCategory(_category.get());
                 boolean res = categoryService.getCategoryById(categoryDTO.getId()).isPresent();
                 return ResponseObject.<Boolean>builder()
@@ -85,7 +86,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .isSuccess(res)
                         .message("Da thuc hien xoa category")
                         .build();
-            } else{
+            } else {
                 return ResponseObject.<Boolean>builder()
                         .message("Khong tim thay category")
                         .build();
@@ -102,7 +103,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     public ResponseObject<Category> getCategoryById(int id) {
         try {
             Optional<Category> _category = categoryService.getCategoryById(id);
-            if (_category.isEmpty()){
+            if (_category.isEmpty()) {
                 return ResponseObject.<Category>builder()
                         .message("Khong the tim thay category")
                         .build();
@@ -113,16 +114,16 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .isSuccess(true)
                         .build();
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return serverError();
         }
     }
 
     @Override
-    public ResponseObject<Page<Category>> getAllCategories(int page, int limit) {
+    public ResponseObject<Page<Category>> getAllCategories(int page, int limit, String sortField, String sortDirect) {
         try {
-            List<Category> categories = categoryService.getPageCategories(page, limit).getContent();
+            List<Category> categories = categoryService.getPageCategories(page, limit, sortField, sortDirect).getContent();
             if (categories.isEmpty()) {
                 return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")
@@ -134,7 +135,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .isSuccess(true)
                         .build();
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return ResponseObject.<Page<Category>>builder()
                     .message(SERVER_ERROR)
@@ -143,9 +144,9 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     }
 
     @Override
-    public ResponseObject<Page<Category>> getCategoriesByName(String name, int page, int limit) {
+    public ResponseObject<Page<Category>> getCategoriesByName(String name, int page, int limit, String sortField, String sortDirect) {
         try {
-            List<Category> categories = categoryService.getPageCategoriesByName(name, page, limit).getContent();
+            List<Category> categories = categoryService.getPageCategoriesByName(name, page, limit, sortField, sortDirect).getContent();
             if (categories.isEmpty()) {
                 return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")
@@ -157,7 +158,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .isSuccess(true)
                         .build();
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return ResponseObject.<Page<Category>>builder()
                     .message(SERVER_ERROR)

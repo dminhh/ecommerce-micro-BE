@@ -19,8 +19,8 @@ public interface ILabelService {
     Optional<Label> getLabelByName(String labelName);
     List<Label> getLabels();
     List<Label> getLabelsByName(String name);
-    Page<Label> getPageLabels(int page, int size);
-    Page<Label> getPageLabelsByName(String name, int page, int size);
+    Page<Label> getPageLabels(int page, int size, String field, String direct);
+    Page<Label> getPageLabelsByName(String name, int page, int size, String field, String direct);
     //delete
     void deleteLabelById(int labelId);
     void deleteLabel(Label label);

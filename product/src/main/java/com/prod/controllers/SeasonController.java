@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -20,7 +21,6 @@ import java.util.List;
 public class SeasonController extends Controller<Season> {
     @Autowired
     private ISeasonFacade seasonFacade;
-
     @Override
     public ResponseEntity<ResponseObject<List<Season>>> notOwners() {
         return ResponseEntity.badRequest().body(
@@ -49,7 +49,7 @@ public class SeasonController extends Controller<Season> {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         seasonFacade.createSeason(seasonDTO)
                 );
@@ -60,10 +60,10 @@ public class SeasonController extends Controller<Season> {
     }
 
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<Season>> getSeasonById(@RequestBody SeasonDTO seasonDTO) {
+    public ResponseEntity<ResponseObject<Season>> getSeasonById(@RequestParam int id) {
         try {
             return ResponseEntity.ok().body(
-                    seasonFacade.getSeasonById(seasonDTO)
+                    seasonFacade.getSeasonById(id)
             );
         } catch (Exception e) {
             return serverError(e);
@@ -72,10 +72,12 @@ public class SeasonController extends Controller<Season> {
 
     @GetMapping("/all")
     public ResponseEntity<ResponseObject<Page<Season>>> getAllSeasons(@RequestParam(defaultValue = "1") int page,
-                                                                      @RequestParam(defaultValue = "10") int limit) {
+                                                                      @RequestParam(defaultValue = "10") int limit,
+                                                                      @RequestParam(defaultValue = "id") String sortField,
+                                                                      @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
-                    seasonFacade.getAllSeasons(page, limit)
+                    seasonFacade.getAllSeasons(page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -86,10 +88,12 @@ public class SeasonController extends Controller<Season> {
     @GetMapping("/byYear")
     public ResponseEntity<ResponseObject<Page<Season>>> getSeasonsByYear(@RequestParam(defaultValue = "1") int page,
                                                                          @RequestParam(defaultValue = "10") int limit,
-                                                                         @RequestBody SeasonDTO seasonDTO) {
+                                                                         @RequestParam(defaultValue = "id") String sortField,
+                                                                         @RequestParam(defaultValue = "incr") String sortDirect,
+                                                                         @RequestParam(defaultValue = "2024") int year) {
         try {
             return ResponseEntity.ok().body(
-                    seasonFacade.getAllSeasonsByYear(seasonDTO, page, limit)
+                    seasonFacade.getAllSeasonsByYear(year, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -97,34 +101,34 @@ public class SeasonController extends Controller<Season> {
         }
     }
 
-    @GetMapping("/delete")
-    public ResponseEntity<ResponseObject<Boolean>> deleteSeasonById(@RequestBody SeasonDTO seasonDTO,
-                                                                    HttpServletRequest request) {
-        try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return ResponseEntity.badRequest().body(
-                    ResponseObject.<Boolean>builder()
-                            .message(NOT_FOUND_ACCOUNT)
-                            .build()
-            );
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
-                return ResponseEntity.ok().body(
-                        seasonFacade.deleteSeason(seasonDTO)
-                );
-            } else return ResponseEntity.badRequest().body(
-                    ResponseObject.<Boolean>builder()
-                            .message(NOT_OWNER)
-                            .build()
-            );
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            return ResponseEntity.badRequest().body(
-                    ResponseObject.<Boolean>builder()
-                            .message(SERVER_ERROR)
-                            .build()
-            );
-        }
-    }
+//    @GetMapping("/delete")
+//    public ResponseEntity<ResponseObject<Boolean>> deleteSeasonById(@RequestBody SeasonDTO seasonDTO,
+//                                                                    HttpServletRequest request) {
+//        try {
+//            AccountDTO accountDTO = getAccount(request);
+//            if (accountDTO == null) return ResponseEntity.badRequest().body(
+//                    ResponseObject.<Boolean>builder()
+//                            .message(NOT_FOUND_ACCOUNT)
+//                            .build()
+//            );
+//            if (accountDTO.getRole().toString().equals("ADMIN")) {
+//                return ResponseEntity.ok().body(
+//                        seasonFacade.deleteSeason(seasonDTO)
+//                );
+//            } else return ResponseEntity.badRequest().body(
+//                    ResponseObject.<Boolean>builder()
+//                            .message(NOT_OWNER)
+//                            .build()
+//            );
+//        } catch (Exception e) {
+//            log.error(e.getMessage());
+//            return ResponseEntity.badRequest().body(
+//                    ResponseObject.<Boolean>builder()
+//                            .message(SERVER_ERROR)
+//                            .build()
+//            );
+//        }
+//    }
 
 
 }

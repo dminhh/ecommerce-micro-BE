@@ -57,8 +57,8 @@ public class LabelFacade implements ILabelFacade {
     }
 
     @Override
-    public ResponseObject<Page<Label>> getAllLabels(int page, int limit) {
-        Page<Label> labels = labelService.getPageLabels(page, limit);
+    public ResponseObject<Page<Label>> getAllLabels(int page, int limit, String field, String direct) {
+        Page<Label> labels = labelService.getPageLabels(page, limit, field, direct);
         if (labels.getContent().isEmpty()) {
             return ResponseObject.<Page<Label>>builder()
                     .message("Danh sach label trong")
@@ -72,8 +72,8 @@ public class LabelFacade implements ILabelFacade {
     }
 
     @Override
-    public ResponseObject<Page<Label>> getAllLabelsByName(String name, int page, int limit) {
-        Page<Label> labels = labelService.getPageLabelsByName(name, page, limit);
+    public ResponseObject<Page<Label>> getAllLabelsByName(String name, int page, int limit, String field, String direct) {
+        Page<Label> labels = labelService.getPageLabelsByName(name, page, limit, field, direct);
         if (labels.getContent().isEmpty()) {
             return ResponseObject.<Page<Label>>builder()
                     .message("Khong tim thay danh sach label phu hop")

@@ -64,6 +64,8 @@ public class OverviewController extends Controller<Overview> {
     @GetMapping("/byUserId")
     public ResponseEntity<ResponseObject<Page<Overview>>> getAllOverviewsByUserId(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
+                                                                                  @RequestParam(defaultValue = "id") String sortField,
+                                                                                  @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                   HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
@@ -77,7 +79,7 @@ public class OverviewController extends Controller<Overview> {
                     .user_id(userDTO.getId())
                     .build();
             return ResponseEntity.ok().body(
-                    overviewFacade.getAllOverviewsByUserId(dto, page, limit)
+                    overviewFacade.getAllOverviewsByUserId(dto, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(
@@ -91,11 +93,15 @@ public class OverviewController extends Controller<Overview> {
     @GetMapping("/byProductId")
     public ResponseEntity<ResponseObject<Page<Overview>>> getAllOverviewsByProductId(@RequestParam(defaultValue = "1") int page,
                                                                                      @RequestParam(defaultValue = "10") int limit,
-                                                                                     @RequestBody OverviewDTO overviewDTO,
+                                                                                     @RequestParam int id,
+                                                                                     @RequestParam(defaultValue = "id") String sortField,
+                                                                                     @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                      HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    overviewFacade.getAllOverviewsByProductId(overviewDTO, page, limit)
+                    overviewFacade.getAllOverviewsByProductId(
+                            OverviewDTO.builder().product_id(id).build(),
+                            page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(

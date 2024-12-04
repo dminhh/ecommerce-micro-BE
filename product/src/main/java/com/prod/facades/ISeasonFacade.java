@@ -11,8 +11,8 @@ import java.util.List;
 @Service
 public interface ISeasonFacade {
     ResponseObject<Season> createSeason(SeasonDTO seasonDTO);
-    ResponseObject<Season> getSeasonById(SeasonDTO seasonDTO);
-    ResponseObject<Page<Season>> getAllSeasons(int page, int size);
-    ResponseObject<Page<Season>> getAllSeasonsByYear(SeasonDTO seasonDTO, int page, int size);
+    ResponseObject<Season> getSeasonById(int id);
+    ResponseObject<Page<Season>> getAllSeasons(int page, int size, String field, String direct);
+    ResponseObject<Page<Season>> getAllSeasonsByYear(int year, int page, int size, String field, String direct);
     ResponseObject<Boolean> deleteSeason(SeasonDTO seasonDTO);
 }

@@ -60,13 +60,13 @@ public class CategoryService extends ServicePage<Category> implements ICategoryS
     }
 
     @Override
-    public Page<Category> getPageCategories(int page, int size) {
-        return getPageWithoutCondition(page, size, Category.class);
+    public Page<Category> getPageCategories(int page, int size, String sortField, String sortDirection) {
+        return getPageWithoutCondition(page, size, sortField, sortDirection, Category.class);
     }
 
     @Override
-    public Page<Category> getPageCategoriesByName(String name, int page, int size) {
-        return getPageWithConditionLike("name", name, page, size, Category.class);
+    public Page<Category> getPageCategoriesByName(String name, int page, int size, String sortField, String sortDirection) {
+        return getPageWithConditionLike("name", name, page, size, sortField, sortDirection, Category.class);
     }
 
     @Override

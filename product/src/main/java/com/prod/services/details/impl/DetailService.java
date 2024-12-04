@@ -51,15 +51,15 @@ public class DetailService extends ServicePage<Detail> implements IDetailService
     }
 
     @Override
-    public Page<Detail> getPageDetailsByCategoryId(int category_id, int page, int size) {
-        if (category_id == 0) return getPageWithoutCondition(page, size, Detail.class);
-        return getPageWithConditionHasType("category_id", category_id, page, size, Detail.class);
+    public Page<Detail> getPageDetailsByCategoryId(int category_id, int page, int size, String sortField, String sortDirect) {
+        if (category_id == 0) return getPageWithoutCondition(page, size, sortField, sortDirect, Detail.class);
+        return getPageWithConditionHasType("category_id", category_id, page, size, sortField, sortDirect, Detail.class);
     }
 
     @Override
-    public Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size) {
-        if (seasonId == 0) return getPageWithoutCondition(page, size, Detail.class);
-        return getPageWithConditionHasType("season_id", seasonId, page, size, Detail.class);
+    public Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size, String sortField, String sortDirect) {
+        if (seasonId == 0) return getPageWithoutCondition(page, size, sortField, sortDirect, Detail.class);
+        return getPageWithConditionHasType("season_id", seasonId, page, size, sortField, sortDirect, Detail.class);
     }
 
     @Override

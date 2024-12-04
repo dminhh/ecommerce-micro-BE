@@ -11,6 +11,6 @@ import org.springframework.stereotype.Service;
 public interface IOverviewFacade {
     ResponseObject<Overview> createOverview(OverviewDTO overview);
     ResponseObject<Overview> getOverview(OverviewDTO overview);
-    ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size);
-    ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size);
+    ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size, String field, String direct);
+    ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size, String field, String direct);
 }

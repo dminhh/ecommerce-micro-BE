@@ -60,10 +60,12 @@ public class LabelController extends Controller<Label> {
     public ResponseEntity<ResponseObject<Page<Label>>> getAllLabelsByName(@RequestParam(defaultValue = "1") int page,
                                                                           @RequestParam(defaultValue = "10") int limit,
                                                                           @RequestParam String name,
+                                                                          @RequestParam(defaultValue = "id") String sortField,
+                                                                          @RequestParam(defaultValue = "incr") String sortDirect,
                                                                           HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    labelFacade.getAllLabelsByName(name, page, limit)
+                    labelFacade.getAllLabelsByName(name, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -88,10 +90,12 @@ public class LabelController extends Controller<Label> {
     }
     @GetMapping("/all")
     public ResponseEntity<ResponseObject<Page<Label>>> getAllLabels(@RequestParam(defaultValue = "1") int page,
-                                                                    @RequestParam(defaultValue = "10") int limit) {
+                                                                    @RequestParam(defaultValue = "10") int limit,
+                                                                    @RequestParam(defaultValue = "id") String sortField,
+                                                                    @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
-                    labelFacade.getAllLabels(page, limit)
+                    labelFacade.getAllLabels(page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
