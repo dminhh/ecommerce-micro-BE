@@ -18,9 +18,10 @@ import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 public class ProductService extends ServicePage<Product> implements IProductService {
     @Autowired
     private ProductRepository repository;
+
     @Override
     public Product createProduct(Product product) {
-        if(product.getCreate_at() != product.getUpdate_at()) {
+        if (product.getCreate_at() != product.getUpdate_at()) {
             product.setUpdate_at(LocalDateTime.now());
         }
         return repository.save(product);
@@ -47,10 +48,9 @@ public class ProductService extends ServicePage<Product> implements IProductServ
     }
 
     @Override
-    public Page<Product> getProductsByPage(int page, int size) {
-        return getPageWithoutCondition(page, size, Product.class);
+    public Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirect) {
+        return getPageWithoutCondition(page, size, sortField, sortDirect, Product.class);
     }
-
 
 
     @Override

@@ -21,12 +21,13 @@ import java.util.List;
 public class ProductController extends Controller<ProductDTO> {
     @Autowired
     private IProductFacade productFacade;
+
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<ProductDTO>> createProduct(@RequestBody ProductDTO productDTO, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
-            if(accountDTO == null) return accountNotFound();
-            if(accountDTO.getRole().getName().equals("ADMIN")) {
+            if (accountDTO == null) return accountNotFound();
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(productFacade.createProduct(productDTO));
             } else {
                 return notOwner();
@@ -35,13 +36,14 @@ public class ProductController extends Controller<ProductDTO> {
             return serverError(e);
         }
     }
+
     @PostMapping("/update")
     public ResponseEntity<ResponseObject<ProductDTO>> updateProduct(@RequestBody ProductDTO productDTO,
                                                                     HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
-            if(accountDTO.getRole().getName().equals("ADMIN")) {
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(productFacade.updateProduct(productDTO));
             } else {
                 return notOwner();
@@ -50,6 +52,7 @@ public class ProductController extends Controller<ProductDTO> {
             return serverError(e);
         }
     }
+
     @GetMapping("/all")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProducts(@RequestParam(defaultValue = "1") int page,
                                                                            @RequestParam(defaultValue = "10") int limit,
@@ -67,45 +70,55 @@ public class ProductController extends Controller<ProductDTO> {
             return serverErrorP();
         }
     }
+
     @GetMapping("/byLabel")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
+                                                                                  @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                  @RequestParam(defaultValue = "incr") String sortDirection,
                                                                                   @RequestParam int labelId) {
         try {
             return ResponseEntity.ok().body(
-                    productFacade.getProductsByLabelId(labelId, page, limit)
+                    productFacade.getProductsByLabelId(labelId, page, limit, sortField, sortDirection)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverErrorP();
         }
     }
+
     @GetMapping("/bySeason")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
-                                                                                  @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestParam int seasonId) {
+                                                                                     @RequestParam(defaultValue = "10") int limit,
+                                                                                     @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                     @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                                     @RequestParam int seasonId) {
         try {
             return ResponseEntity.ok().body(
-                    productFacade.getProductsBySeasonId(seasonId, page, limit)
+                    productFacade.getProductsBySeasonId(seasonId, page, limit, sortField, sortDirection)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverErrorP();
         }
     }
+
     @GetMapping("/byCategory")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
-                                                                                  @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestParam(defaultValue = "0") int categoryId){
+                                                                                       @RequestParam(defaultValue = "10") int limit,
+                                                                                       @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                       @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                                       @RequestParam(defaultValue = "0") int categoryId) {
         try {
             return ResponseEntity.ok().body(
-                    productFacade.getProductsByCategoryId(categoryId, page, limit)
+                    productFacade.getProductsByCategoryId(categoryId, page, limit, sortField, sortDirection)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverErrorP();
         }
     }
+
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<ProductDTO>> getProduct(@RequestParam int productId) {
         try {
@@ -127,7 +140,7 @@ public class ProductController extends Controller<ProductDTO> {
         return null;
     }
 
-    private ResponseEntity<ResponseObject<Page<ProductDTO>>> serverErrorP(){
+    private ResponseEntity<ResponseObject<Page<ProductDTO>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
                 ResponseObject.<Page<ProductDTO>>builder()
                         .message(SERVER_ERROR)

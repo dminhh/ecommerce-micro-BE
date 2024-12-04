@@ -71,13 +71,13 @@ public class ReviewController extends Controller<Review> {
     @PostMapping("/byProductId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByProductId(@RequestParam(defaultValue = "1") int page,
                                                                                  @RequestParam(defaultValue = "10") int limit,
-                                                                                 @RequestBody ReviewDTO data,
+                                                                                 @RequestParam int data,
                                                                                  @RequestParam(defaultValue = "id") String sortField,
                                                                                  @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                  HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByProductId(data, limit, page)
+                    reviewFacade.getAllReviewsByProductId(data, limit, page, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -88,7 +88,7 @@ public class ReviewController extends Controller<Review> {
     @PostMapping("/byUserId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByUserId(@RequestParam(defaultValue = "1") int page,
                                                                               @RequestParam(defaultValue = "10") int limit,
-                                                                              @RequestBody ReviewDTO data,
+                                                                              @RequestParam int data,
                                                                               @RequestParam(defaultValue = "id") String sortField,
                                                                               @RequestParam(defaultValue = "incr") String sortDirect,
                                                                               HttpServletRequest request) {
@@ -100,7 +100,7 @@ public class ReviewController extends Controller<Review> {
                             .build()
             );
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByUserId(data, page, limit)
+                    reviewFacade.getAllReviewsByUserId(data, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -116,7 +116,7 @@ public class ReviewController extends Controller<Review> {
                                                                                         @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueGreaterThan(value, page, limit)
+                    reviewFacade.getAllReviewsByValueGreaterThan(value, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -132,7 +132,7 @@ public class ReviewController extends Controller<Review> {
                                                                                        @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueLessThan(value, page, limit)
+                    reviewFacade.getAllReviewsByValueLessThan(value, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -149,7 +149,7 @@ public class ReviewController extends Controller<Review> {
                                                                                     @RequestParam double max) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByValueBetween(min, max, page, limit)
+                    reviewFacade.getAllReviewsByValueBetween(min, max, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());

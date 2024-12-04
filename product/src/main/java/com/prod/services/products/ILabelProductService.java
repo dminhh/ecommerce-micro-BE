@@ -15,7 +15,7 @@ public interface ILabelProductService {
     Optional<Label_Product> getLabelProductById(int id);
     Optional<Label_Product> getLabelProductByLabelAndProduct(int lId, int pId);
     List<Label_Product> getLabelProductsByLabelId(int labelId);
-    Page<Label_Product> getPageLabelProductsByLabelId(int labelId, int page, int size);
+    Page<Label_Product> getPageLabelProductsByLabelId(int labelId, int page, int size, String sortField, String sortDirect);
     List<Label_Product> getLabelProductsByProductId(int productId);
     List<Label_Product> getLabelProducts();
     //update

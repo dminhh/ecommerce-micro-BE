@@ -124,7 +124,7 @@ public class SaleController extends Controller<Sale> {
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInPass(@RequestParam(defaultValue = "1") int page,
                                                                         @RequestParam(defaultValue = "10") int limit,
                                                                         @RequestParam(defaultValue = "id") String sortField,
-                                                                        @RequestParam(defaultValue = "incr") String sortDirect,) {
+                                                                        @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesInPass(page, limit)
@@ -138,7 +138,7 @@ public class SaleController extends Controller<Sale> {
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInFuture(@RequestParam(defaultValue = "1") int page,
                                                                           @RequestParam(defaultValue = "10") int limit,
                                                                           @RequestParam(defaultValue = "id") String sortField,
-                                                                          @RequestParam(defaultValue = "incr") String sortDirect,){
+                                                                          @RequestParam(defaultValue = "incr") String sortDirect){
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesInFuture(page, limit)
@@ -167,7 +167,7 @@ public class SaleController extends Controller<Sale> {
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesByNow(@RequestParam(defaultValue = "1") int page,
                                                                        @RequestParam(defaultValue = "10") int limit,
                                                                        @RequestParam(defaultValue = "id") String sortField,
-                                                                       @RequestParam(defaultValue = "incr") String sortDirect,){
+                                                                       @RequestParam(defaultValue = "incr") String sortDirect){
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesByNow(page, limit)

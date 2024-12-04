@@ -41,8 +41,8 @@ public class LabelProductService extends ServicePage<Label_Product> implements I
     }
 
     @Override
-    public Page<Label_Product> getPageLabelProductsByLabelId(int labelId, int page, int size) {
-        return getPageWithConditionHasType("label_id", labelId, page, size, Label_Product.class);
+    public Page<Label_Product> getPageLabelProductsByLabelId(int labelId, int page, int size, String sortField, String sortDirect) {
+        return getPageWithConditionHasType("label_id", labelId, page, size, sortField, sortDirect, Label_Product.class);
     }
 
     @Override

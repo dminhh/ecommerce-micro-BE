@@ -183,8 +183,8 @@ public class ProductFacade implements IProductFacade {
         productDTOS.sort(comparator);
     }
     @Override
-    public ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size) {
-        List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size).getContent();
+    public ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size, String sortField, String sortDirect) {
+        List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size, sortField, sortDirect).getContent();
         Optional<Label> _label = labelService.getLabelById(id);
         if (!list.isEmpty() && _label.isPresent()) {
             List<ProductDTO> products = new ArrayList<>();
@@ -213,8 +213,8 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
-    public ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size) {
-        List<Detail> details = detailService.getPageDetailsBySeasonId(id, page, size).getContent();
+    public ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size, String sortField, String sortDirect) {
+        List<Detail> details = detailService.getPageDetailsBySeasonId(id, page, size, sortField, sortDirect).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {
@@ -270,9 +270,9 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
-    public ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size) {
+    public ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size, String sortField, String sortDirect) {
 //        List<Detail> details = detailService.getDetailsByCategoryId(id);
-        List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size).getContent();
+        List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size, sortField, sortDirect).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {

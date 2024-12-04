@@ -17,8 +17,8 @@ public interface IDetailService {
     Optional<Detail> getDetailByProductId(int productId);
     List<Detail> getDetailsByCategoryId(int categoryId);
     List<Detail> getDetailsBySeasonId(int seasonId);
-    Page<Detail> getPageDetailsByCategoryId(int categoryId, int page, int size);
-    Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size);
+    Page<Detail> getPageDetailsByCategoryId(int categoryId, int page, int size, String sortField, String sortDirect);
+    Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size, String sortField, String sortDirect);
     Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortDirection);
     //delete
     void deleteDetailById(int id);

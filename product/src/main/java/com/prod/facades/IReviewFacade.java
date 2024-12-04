@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 public interface IReviewFacade {
     ResponseObject<Review> createReview(ReviewDTO review);
     ResponseObject<Review> getReviewById(ReviewDTO reviewDTO);
-    ResponseObject<Page<Review>> getAllReviewsByProductId(ReviewDTO reviewDTO, int page, int size, String sortField, String sortDirect);
-    ResponseObject<Page<Review>> getAllReviewsByUserId(ReviewDTO reviewDTO, int page, int size, String sortField, String sortDirect);
+    ResponseObject<Page<Review>> getAllReviewsByProductId(int id, int page, int size, String sortField, String sortDirect);
+    ResponseObject<Page<Review>> getAllReviewsByUserId(int id, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<Review>> getAllReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<Review>> getAllReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<Review>> getAllReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect);

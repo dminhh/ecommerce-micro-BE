@@ -51,8 +51,8 @@ public class ReviewFacade implements IReviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Review>> getAllReviewsByProductId(ReviewDTO reviewDTO, int page, int size, String sortField, String sortDirect) {
-        List<Review> review = reviewService.get(reviewDTO.getProduct_id());
+    public ResponseObject<Page<Review>> getAllReviewsByProductId(int id, int page, int size, String sortField, String sortDirect) {
+        List<Review> review = reviewService.getPageReviewsByProductId(id, page, size, sortField, sortDirect).getContent();
         if (!review.isEmpty()) {
             return ResponseObject.<Page<Review>>builder()
                     .isSuccess(true)
@@ -65,8 +65,8 @@ public class ReviewFacade implements IReviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Review>> getAllReviewsByUserId(ReviewDTO reviewDTO, int page, int size, String sortField, String sortDirect) {
-        List<Review> review = reviewService.getReviewsByUserId(reviewDTO.getUser_id());
+    public ResponseObject<Page<Review>> getAllReviewsByUserId(int id, int page, int size, String sortField, String sortDirect) {
+        List<Review> review = reviewService.getPageReviewsByUserId(id, page, size, sortField, sortDirect).getContent();
         if (!review.isEmpty()) {
             return ResponseObject.<Page<Review>>builder()
                     .isSuccess(true)
@@ -79,7 +79,7 @@ public class ReviewFacade implements IReviewFacade {
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect) {
-        List<Review> review = reviewService.getReviewsByValueGreaterThan(value);
+        List<Review> review = reviewService.getPageReviewsByValueGreaterThan(value, page, size, sortField, sortDirect).getContent();
         if (!review.isEmpty()) {
             return ResponseObject.<Page<Review>>builder()
                     .isSuccess(true)
@@ -92,7 +92,7 @@ public class ReviewFacade implements IReviewFacade {
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect) {
-        List<Review> review = reviewService.getReviewsByValueLessThan(value);
+        List<Review> review = reviewService.getPageReviewsByValueLessThan(value, page, size, sortField, sortDirect).getContent();
         if (!review.isEmpty()) {
             return ResponseObject.<Page<Review>>builder()
                     .isSuccess(true)
@@ -105,7 +105,7 @@ public class ReviewFacade implements IReviewFacade {
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect) {
-        List<Review> review = reviewService.getReviewsByValueBetween(min, max);
+        List<Review> review = reviewService.getPageReviewsByValueBetween(min, max, page, size, sortField, sortDirect).getContent();
         if (!review.isEmpty()) {
             return ResponseObject.<Page<Review>>builder()
                     .isSuccess(true)
