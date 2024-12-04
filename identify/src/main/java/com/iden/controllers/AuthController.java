@@ -481,6 +481,10 @@ public class AuthController {
                 String passwordRandom=generateRandomString(10);
 
                 emailService.sendEmail(ecommerceEmail, email, email, passwordRandom);
+                String hashPass = passwordEncoder.encode(passwordRandom);
+                log.info("password hash: " + hashPass +" : "+passwordRandom);
+                account.get().setPassword(hashPass);
+                accountService.changePassword(account.get());
                 dataOutput.setData(null).setSuccess(true).setMessage("Kiem tra mail cua ban");
                 return ResponseEntity.ok(dataOutput);
 
