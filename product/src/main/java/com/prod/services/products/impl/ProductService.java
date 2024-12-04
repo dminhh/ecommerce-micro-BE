@@ -2,8 +2,10 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.ProductRepository;
 import com.prod.models.products.Product;
+import com.prod.services.ServicePage;
 import com.prod.services.products.IProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,7 +15,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 
 @Service
-public class ProductService implements IProductService {
+public class ProductService extends ServicePage<Product> implements IProductService {
     @Autowired
     private ProductRepository repository;
     @Override
@@ -43,6 +45,13 @@ public class ProductService implements IProductService {
     public List<Product> getProducts() {
         return repository.findAll();
     }
+
+    @Override
+    public Page<Product> getProductsByPage(int page, int size) {
+        return getPageWithoutCondition(page, size, Product.class);
+    }
+
+
 
     @Override
     public List<Product> getProductsByScore(double score) {

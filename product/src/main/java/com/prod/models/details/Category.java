@@ -21,7 +21,8 @@ public class Category {
     private String code = GeneCode.getCategory();
     private String name;
     @JsonProperty("is_active")
-    private boolean is_active;
+    @Builder.Default
+    private boolean is_active = true;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default

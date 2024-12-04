@@ -2,8 +2,10 @@ package com.prod.services.details.impl;
 
 import com.prod.JPARepositories.details.CategoryRepository;
 import com.prod.models.details.Category;
+import com.prod.services.ServicePage;
 import com.prod.services.details.ICategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -15,7 +17,7 @@ import static com.prod.JPARepositories.details.CategoryRepository.Specs.byCode;
 import static com.prod.JPARepositories.details.CategoryRepository.Specs.byName;
 
 @Service
-public class CategoryService implements ICategoryService {
+public class CategoryService extends ServicePage<Category> implements ICategoryService {
     @Autowired
     private CategoryRepository repository;
     @Override
@@ -55,6 +57,16 @@ public class CategoryService implements ICategoryService {
     @Override
     public List<Category> getAllCategories() {
         return repository.findAll();
+    }
+
+    @Override
+    public Page<Category> getPageCategories(int page, int size) {
+        return getPageWithoutCondition(page, size, Category.class);
+    }
+
+    @Override
+    public Page<Category> getPageCategoriesByName(String name, int page, int size) {
+        return getPageWithConditionLike("name", name, page, size, Category.class);
     }
 
     @Override

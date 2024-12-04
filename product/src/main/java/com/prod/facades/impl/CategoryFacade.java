@@ -25,15 +25,23 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     @Override
     public ResponseObject<Category> createCategory(CategoryDTO categoryDTO) {
         try {
-            Category category = Category.builder()
-                    .is_active(true)
-                    .name(categoryDTO.getName())
-                    .build();
-            return ResponseObject.<Category>builder()
-                    .data(categoryService.createCategory(category))
-                    .message("Tao category thanh cong")
-                    .isSuccess(true)
-                    .build();
+            Optional<Category> _category = categoryService.getCategoryByName(categoryDTO.getName());
+            if (_category.isPresent()) {
+                return ResponseObject.<Category>builder()
+                        .data(_category.get())
+                        .message("Category da ton tai")
+                        .isSuccess(false)
+                        .build();
+            } else {
+                Category category = Category.builder()
+                        .name(categoryDTO.getName())
+                        .build();
+                return ResponseObject.<Category>builder()
+                        .data(categoryService.createCategory(category))
+                        .message("Tao category thanh cong")
+                        .isSuccess(true)
+                        .build();
+            }
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverError();
@@ -55,7 +63,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .message("Cap nhat category thanh cong")
                         .build();
             } else return ResponseObject.<Category>builder()
-                    .message("Khong the cap nhat category")
+                    .message("Khong tim thay category")
                     .build();
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -91,9 +99,9 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     }
 
     @Override
-    public ResponseObject<Category> getCategoryById(CategoryDTO categoryDTO) {
+    public ResponseObject<Category> getCategoryById(int id) {
         try {
-            Optional<Category> _category = categoryService.getCategoryById(categoryDTO.getId());
+            Optional<Category> _category = categoryService.getCategoryById(id);
             if (_category.isEmpty()){
                 return ResponseObject.<Category>builder()
                         .message("Khong the tim thay category")
@@ -114,7 +122,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     @Override
     public ResponseObject<Page<Category>> getAllCategories(int page, int limit) {
         try {
-            List<Category> categories = categoryService.getAllCategories();
+            List<Category> categories = categoryService.getPageCategories(page, limit).getContent();
             if (categories.isEmpty()) {
                 return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")
@@ -137,7 +145,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     @Override
     public ResponseObject<Page<Category>> getCategoriesByName(String name, int page, int limit) {
         try {
-            List<Category> categories = categoryService.getCategoriesByName(name);
+            List<Category> categories = categoryService.getPageCategoriesByName(name, page, limit).getContent();
             if (categories.isEmpty()) {
                 return ResponseObject.<Page<Category>>builder()
                         .message("Danh sach category trong")

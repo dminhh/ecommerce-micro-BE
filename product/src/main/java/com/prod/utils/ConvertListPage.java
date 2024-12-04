@@ -11,9 +11,13 @@ import java.util.List;
 @Component
 public class ConvertListPage<T> {
     public Page<T> listToPage(List<T> list, int page, int size) {
+        page = page - 1;
         Pageable pageable = PageRequest.of(page, size);
         int start = Math.min((int) pageable.getOffset(), list.size());
         int end = Math.min((start + pageable.getPageSize()), list.size());
         return new PageImpl<>(list.subList(start, end), pageable, list.size());
+    }
+    public List<T> pageToList(Page<T> page) {
+        return page.getContent();
     }
 }

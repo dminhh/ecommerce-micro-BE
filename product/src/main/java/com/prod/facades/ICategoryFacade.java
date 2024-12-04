@@ -12,7 +12,7 @@ public interface ICategoryFacade {
     ResponseObject<Category> createCategory(CategoryDTO categoryDTO);
     ResponseObject<Category> updateCategory(CategoryDTO categoryDTO);
     ResponseObject<Boolean> deleteCategory(CategoryDTO categoryDTO);
-    ResponseObject<Category> getCategoryById(CategoryDTO categoryDTO);
+    ResponseObject<Category> getCategoryById(int id);
     ResponseObject<Page<Category>> getAllCategories(int page, int limit);
     ResponseObject<Page<Category>> getCategoriesByName(String name,int page, int limit);
 }

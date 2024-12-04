@@ -2,8 +2,13 @@ package com.prod.services.details.impl;
 
 import com.prod.JPARepositories.details.DetailRepository;
 import com.prod.models.details.Detail;
+import com.prod.services.ServicePage;
 import com.prod.services.details.IDetailService;
+import com.prod.utils.ConvertListPage;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,9 +17,14 @@ import java.util.Optional;
 import static com.prod.JPARepositories.details.DetailRepository.Specs.*;
 
 @Service
-public class DetailService implements IDetailService {
+public class DetailService extends ServicePage<Detail> implements IDetailService {
     @Autowired
     private DetailRepository repository;
+    @PersistenceContext
+    private EntityManager em;
+    @Autowired
+    private ConvertListPage<Detail> convertListPage;
+
     @Override
     public Detail createDetail(Detail detail) {
         return repository.save(detail);
@@ -39,6 +49,24 @@ public class DetailService implements IDetailService {
     public List<Detail> getDetailsBySeasonId(int seasonId) {
         return repository.findAll(bySeasonId(seasonId));
     }
+
+    @Override
+    public Page<Detail> getPageDetailsByCategoryId(int category_id, int page, int size) {
+        if (category_id == 0) return getPageWithoutCondition(page, size, Detail.class);
+        return getPageWithConditionHasType("category_id", category_id, page, size, Detail.class);
+    }
+
+    @Override
+    public Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size) {
+        if (seasonId == 0) return getPageWithoutCondition(page, size, Detail.class);
+        return getPageWithConditionHasType("season_id", seasonId, page, size, Detail.class);
+    }
+
+    @Override
+    public Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortDirection) {
+        return getPageWithMultiCondition(cate, season, label, sortDirection, page, size);
+    }
+
 
     @Override
     public void deleteDetailById(int id) {

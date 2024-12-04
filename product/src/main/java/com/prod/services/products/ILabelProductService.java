@@ -1,6 +1,7 @@
 package com.prod.services.products;
 
 import com.prod.models.products.Label_Product;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public interface ILabelProductService {
     Optional<Label_Product> getLabelProductById(int id);
     Optional<Label_Product> getLabelProductByLabelAndProduct(int lId, int pId);
     List<Label_Product> getLabelProductsByLabelId(int labelId);
+    Page<Label_Product> getPageLabelProductsByLabelId(int labelId, int page, int size);
     List<Label_Product> getLabelProductsByProductId(int productId);
     List<Label_Product> getLabelProducts();
     //update

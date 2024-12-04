@@ -1,6 +1,7 @@
 package com.prod.services.details;
 
 import com.prod.models.details.Category;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +16,8 @@ public interface ICategoryService {
     Optional<Category> getCategoryById(int id);
     List<Category> getCategoriesByName(String name);
     List<Category> getAllCategories();
+    Page<Category> getPageCategories(int page, int size);
+    Page<Category> getPageCategoriesByName(String name, int page, int size);
     Optional<Category> getCategoryByName(String name);
     Optional<Category> getCategoryByCode(String code);
     //delete

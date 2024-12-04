@@ -1,5 +1,6 @@
 package com.prod.facades.DTO;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,5 +14,6 @@ import java.time.LocalDateTime;
 @Builder
 public class LabelDTO {
     private int id;
+    @NotNull
     private String name;
 }

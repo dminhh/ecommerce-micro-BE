@@ -10,12 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class CartProductDTO {
-    private int cspId;
-    private String size;
-    private String colors;
-    private String code;
-    private String product;
-    private long price;
     private int quantity;
     private int productId;
     private int colorId;

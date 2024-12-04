@@ -16,7 +16,7 @@ public interface IProductFacade {
     //update
     ResponseObject<ProductDTO> updateProduct(ProductDTO productDTO);
     //read
-    ResponseObject<Page<ProductDTO>> getProducts(int page, int size);
+    ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection);
     ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size);
     ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size);
     ResponseObject<ProductDTO> getProductById(int id);

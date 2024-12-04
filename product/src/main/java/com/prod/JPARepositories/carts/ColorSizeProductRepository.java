@@ -17,8 +17,8 @@ public interface ColorSizeProductRepository extends JpaRepository<Color_Size_Pro
         static Specification<Color_Size_Product> byColorId(int color_id) {
             return (root, query, cb) -> cb.equal(root.get("color_id"), color_id);
         }
-        static Specification<Color_Size_Product> byColorIdAndSizeIdAndProductId(int cId, int sId, int pId) {
-            return Specification.where(bySizeId(sId)).and(byProductId(pId).and(byColorId(cId)));
+        static Specification<Color_Size_Product> byColorIdAndSizeId(int cId, int sId) {
+            return Specification.where(bySizeId(sId)).and(byColorId(cId));
         }
     }
 }

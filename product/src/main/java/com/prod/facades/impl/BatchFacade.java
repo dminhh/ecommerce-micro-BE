@@ -41,9 +41,8 @@ import java.util.stream.Collectors;
 public class BatchFacade implements IBatchFacade {
     private static final List<String> seasonList = Arrays.asList("Xuan", "Ha", "Thu", "Dong");
     private static final List<String> sizeKiHieu = Arrays.asList("S", "M", "L", "XL");
-    private static final List<String> sizeChu = Arrays.asList("Nho", "Vua", "Lon");
     private static final List<String> colorChu = Arrays.asList(
-            "Do", "Cam", "Vang", "Xanh luc", "Xanh duong", "Tim", "Trang", "Den"
+            "Đỏ hoa cương", "Cam", "Cam cà rốt", "Nghệ", "Xanh lá", "Xanh rêu", "Xám xanh"
     );
     private static final String code = "0123456789";
     @Autowired
@@ -180,16 +179,16 @@ public class BatchFacade implements IBatchFacade {
     private String getCategoryName(String c) {
         switch (c) {
             case "QAN" -> {
-                return "Quan Ao Nam";
+                return "Quần Áo Nam";
             }
             case "WMC" -> {
-                return "Quan Ao Nu";
+                return "Quần Áo Nữ";
             }
             case "GNN" -> {
-                return "Giay Nam Nu";
+                return "Giày Nam Nữ";
             }
             case "TXN" -> {
-                return "Tui Xach Nu";
+                return "Túi Xách Nữ";
             }
             default -> {
                 return "";
@@ -198,34 +197,46 @@ public class BatchFacade implements IBatchFacade {
     }
 
     private void createColors() {
-        Random random = new Random();
         colorChu.forEach(c -> {
             colorService.createColor(
                     Color.builder()
-                            .code(getColorCode())
-                            .value(colorChu.get(random.nextInt(colorChu.size())))
+                            .code(getColorCode(c))
+                            .value(c)
                             .build()
             );
         });
     }
 
-    private String getColorCode() {
-        StringBuilder res = new StringBuilder("#");
-        Random random = new Random();
-        for (int i = 0; i < 6; i++) {
-            res.append(code.charAt(random.nextInt(code.length())));
+    private String getColorCode(String name) {
+        switch (name) {
+            case  "Đỏ hoa cương" -> {
+                return "F94144";
+            }
+            case "Cam" -> {
+                return "F3722C";
+            }
+            case "Cam cà rốt" -> {
+                return "F8961E";
+            }
+            case "Nghệ" -> {
+                return "F9C74F";
+            }
+            case "Xanh lá" -> {
+                return "90BE6D";
+            }
+            case "Xanh rêu" -> {
+                return "43AA8B";
+            }
+            case "Xám xanh" -> {
+                return "577590";
+            }
+            default -> {
+                return null;
+            }
         }
-        return res.toString();
     }
 
     private void createSize() {
-        sizeChu.forEach(s -> {
-            sizeService.createSize(
-                    Size.builder()
-                            .value(s)
-                            .build()
-            );
-        });
         sizeKiHieu.forEach(s -> {
             sizeService.createSize(
                     Size.builder()
@@ -280,7 +291,7 @@ public class BatchFacade implements IBatchFacade {
         if (csp.size() - 1 <= 0) {
             log.error("San pham co size " + csp.size() + " bi loi");
         }
-        if (csp == null || csp.isEmpty()) {
+        if (csp.isEmpty()) {
             log.error("Danh sách csp trống hoặc không hợp lệ");
         }
 

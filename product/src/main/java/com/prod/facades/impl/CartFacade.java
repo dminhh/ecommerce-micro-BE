@@ -5,6 +5,11 @@ import com.prod.DTO.AccountDTO;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.Chain;
 import com.prod.chains.checkQuantityProduct.*;
+import com.prod.chains.updateCart.CheckIfColorExist;
+import com.prod.chains.updateCart.CheckIfProductExist;
+import com.prod.chains.updateCart.CheckIfQuantityEnough;
+import com.prod.chains.updateCart.CheckIfSizeExist;
+import com.prod.facades.DTO.CartDTO;
 import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
 import com.prod.mappers.CartMapper;
@@ -24,6 +29,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -52,34 +58,34 @@ public class CartFacade implements ICartFacade {
     private CartMapper cartMapper;
 
     @Override
-    public ResponseObject<List<CartProductDTO>> getCartByUserId(int userId, AccountDTO accountDTO) {
+    public ResponseObject<List<CartDTO>> getCartByUserId(int userId, AccountDTO accountDTO) {
         try {
             Optional<Cart> cart = cartService.getCartByUserId(userId);
             if (cart.isPresent()) {
                 List<Cart_Product> cspList = cartProductService.getCartProductsByCartId(cart.get().getId());
                 if (cspList == null) {
-                    return ResponseObject.<List<CartProductDTO>>builder()
+                    return ResponseObject.<List<CartDTO>>builder()
                             .message("Gio hang trong")
                             .build();
                 } else {
-                    List<CartProductDTO> list = new ArrayList<>();
+                    List<CartDTO> list = new ArrayList<>();
                     for (Cart_Product csp : cspList) {
                         list.add(alertEmptyQuantity(csp, accountDTO.getEmail()));
                     }
-                    return ResponseObject.<List<CartProductDTO>>builder()
+                    return ResponseObject.<List<CartDTO>>builder()
                             .data(list)
                             .message("Da tim thay gio hang")
                             .isSuccess(true)
                             .build();
                 }
             } else {
-                return ResponseObject.<List<CartProductDTO>>builder()
+                return ResponseObject.<List<CartDTO>>builder()
                         .message("Khong tim thay gio hang")
                         .build();
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseObject.<List<CartProductDTO>>builder()
+            return ResponseObject.<List<CartDTO>>builder()
                     .message("Get Cart Products By Cart Id - Gap loi server")
                     .build();
         }
@@ -91,28 +97,75 @@ public class CartFacade implements ICartFacade {
     }
 
     @Override
-    public ResponseObject<List<CartProductDTO>> updateCartByUserId(List<CartProductDTO> cartProductDTO) {
-        return null;
+    public ResponseObject<List<CartDTO>> updateCartByUserId(List<CartProductDTO> cartProductDTO, int userId) {
+        try {
+            Optional<Cart> cart = cartService.getCartByUserId(userId);
+            if (cart.isEmpty()) {
+                cartService.createCart(Cart.builder()
+                        .user_id(userId)
+                        .build());
+            }
+            List<CartDTO> res = new ArrayList<>();
+            for (CartProductDTO cartDTO : cartProductDTO) {
+                ChainDataDTO<CartDTO> dto = ChainDataDTO.<CartDTO>builder()
+                        .userId(userId)
+                        .value(
+                                CartDTO.builder()
+                                        .quantity(cartDTO.getQuantity())
+                                        .productId(cartDTO.getProductId())
+                                        .colorId(cartDTO.getColorId())
+                                        .sizeId(cartDTO.getSizeId())
+                                        .build()
+                        )
+                        .build();
+                Chain<CartDTO> chain = new Chain<CartDTO>()
+                        .add(new CheckIfColorExist(colorService))
+                        .add(new CheckIfSizeExist(sizeService))
+                        .add(new CheckIfProductExist(cspService, productService))
+                        .add(new CheckIfQuantityEnough(smallQuantityService, cartProductService, cartService));
+                chain.execute(dto);
+                if (!dto.isSuccess()) log.error(dto.getMessage());
+                else res.add(dto.getValue());
+            }
+            if (res.isEmpty()) {
+                return ResponseObject.<List<CartDTO>>builder()
+                        .message("Khong the tao gio hang")
+                        .build();
+            } else {
+                return ResponseObject.<List<CartDTO>>builder()
+                        .isSuccess(true)
+                        .message("Cap nhat gio hang thanh cong")
+                        .data(res)
+                        .build();
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseObject.<List<CartDTO>>builder()
+                    .message("Gap loi server")
+                    .build();
+        }
     }
 
-    private CartProductDTO alertEmptyQuantity(Cart_Product cartProduct, String email) {
+    private CartDTO alertEmptyQuantity(Cart_Product cartProduct, String email) {
         Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(cartProduct.getColor_size_product_id());
         if (csp.isPresent()) {
-            ChainDataDTO<CartProductDTO> dataDTO = ChainDataDTO.<CartProductDTO>builder()
-                    .value(CartProductDTO.builder()
+            ChainDataDTO<CartDTO> dataDTO = ChainDataDTO.<CartDTO>builder()
+                    .value(CartDTO.builder()
+                            .cspId(csp.get().getId())
                             .sizeId(csp.get().getSize_id())
                             .colorId(csp.get().getColor_id())
+                            .cart_product_id(cartProduct.getId())
                             .productId(csp.get().getProduct_id())
                             .build())
                     .userEmail(email)
                     .build();
-            Chain<CartProductDTO> chain = new Chain<CartProductDTO>()
+            Chain<CartDTO> chain = new Chain<CartDTO>()
                     .add(new GetSizeById(sizeService))
                     .add(new GetColorById(colorService))
-                    .add(new GetCartProductById(productService))
+                    .add(new GetCartProductById(productService, cartProductService))
                     .add(new GetSmallQuantityByCSPId(smallQuantityService, emailSender));
             chain.execute(dataDTO);
-            if (dataDTO.isSuccess()){
+            if (dataDTO.isSuccess()) {
                 return dataDTO.getValue();
             } else {
                 log.error(dataDTO.getMessage());

@@ -1,6 +1,7 @@
 package com.prod.services.products;
 
 import com.prod.models.products.Product;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public interface IProductService {
     Optional<Product> getProductById(int id);
     List<Product> getProductsByTitle(String title);
     List<Product> getProducts();
+    Page<Product> getProductsByPage(int page, int size);
     List<Product> getProductsByScore(double score);
     List<Product> getProductsByScoreAndTitle(String name, double score);
     List<Product> getProductsByPriceRange(long lower, long upper);

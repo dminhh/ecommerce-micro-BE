@@ -1,5 +1,6 @@
 package com.prod.facades.DTO;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,6 +12,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CategoryDTO {
     private int id;
+    @NotNull
     private String name;
-    private boolean active;
+    @Builder.Default
+    private boolean active = true;
 }
