@@ -10,6 +10,9 @@ import jakarta.persistence.criteria.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,35 +36,99 @@ public abstract class ServicePage<T> {
 //        List<T> result = query.getResultList();
 //        return convertListPage.listToPage(result, page, size);
 //    }
-    public <V> Page<T> getPageWithConditionHasType(String conditional, V c, int page, int size, Class<T> clazz) {
+    public <V> Page<T> getPageWithConditionHasType(String conditional, V c, int page, int size, String sortField,
+                                                   String sortDirect, Class<T> clazz) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<T> cq = cb.createQuery(clazz);
         Root<T> root = cq.from(clazz);
         Predicate predicate = cb.equal(root.get(conditional), c);
         cq.where(predicate);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
         TypedQuery<T> query = getTypedQuery(cq, page, size);
         List<T> result = query.getResultList();
-        return convertListPage.listToPage(result, page, size);
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
     }
-    public <V> Page<T> getPageWithConditionLike(String conditional, String key, int page, int size, Class<T> clazz) {
+    public <V> Page<T> getPageWithConditionHasTypeGreater(String conditional, V c, int page, int size, String sortField,
+                                                   String sortDirect, Class<T> clazz) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<T> cq = cb.createQuery(clazz);
+        Root<T> root = cq.from(clazz);
+        Predicate predicate = cb.equal(root.get(conditional), c);
+        cq.where(predicate);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
+        TypedQuery<T> query = getTypedQuery(cq, page, size);
+        List<T> result = query.getResultList();
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
+    }
+    public <V> Page<T> getPageWithConditionHasTypeSmaller(String conditional, V c, int page, int size, String sortField,
+                                                   String sortDirect, Class<T> clazz) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<T> cq = cb.createQuery(clazz);
+        Root<T> root = cq.from(clazz);
+        Predicate predicate = cb.equal(root.get(conditional), c);
+        cq.where(predicate);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
+        TypedQuery<T> query = getTypedQuery(cq, page, size);
+        List<T> result = query.getResultList();
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
+    }
+    public <V> Page<T> getPageWithConditionHasTypeInRange(String conditional, V c, int page, int size, String sortField,
+                                                   String sortDirect, Class<T> clazz) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<T> cq = cb.createQuery(clazz);
+        Root<T> root = cq.from(clazz);
+        Predicate predicate = cb.equal(root.get(conditional), c);
+        cq.where(predicate);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
+        TypedQuery<T> query = getTypedQuery(cq, page, size);
+        List<T> result = query.getResultList();
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
+    }
+    public <V> Page<T> getPageWithConditionLike(String conditional, String key, int page, int size,
+                                                String sortField, String sortDirect, Class<T> clazz) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<T> cq = cb.createQuery(clazz);
         Root<T> root = cq.from(clazz);
         Predicate predicate = cb.like(root.get(conditional), "%" + key + "%");
         cq.where(predicate);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
         TypedQuery<T> query = getTypedQuery(cq, page, size);
         List<T> result = query.getResultList();
-        return convertListPage.listToPage(result, page, size);
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
     }
 
-    public Page<T> getPageWithoutCondition(int page, int size, Class<T> clazz) {
+    public Page<T> getPageWithoutCondition(int page, int size, String sortField, String sortDirect, Class<T> clazz) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<T> cq = cb.createQuery(clazz);
         Root<T> root = cq.from(clazz);
+        sort(cq, cb, root, sortField, sortDirect);
+        long total = total(cb, clazz);
         TypedQuery<T> query = getTypedQuery(cq, page, size);
         List<T> result = query.getResultList();
-        return convertListPage.listToPage(result, page, size);
+        return new PageImpl<>(result, PageRequest.of(page, size), total);
     }
+
+    private void sort(CriteriaQuery<T> cq, CriteriaBuilder cb, Root<T> root, String sortField, String sortDirect) {
+        switch (sortDirect) {
+            case "asc", "incr" -> {
+                cq.orderBy(cb.asc(root.get(sortField)));
+            }
+            case "desc" -> {
+                cq.orderBy(cb.desc(root.get(sortField)));
+            }
+        }
+    }
+    private long total(CriteriaBuilder cb, Class<T> clazz) {
+        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
+        countQuery.select(cb.count(countQuery.from(clazz)));
+        return em.createQuery(countQuery).getSingleResult();
+    }
+
 
     /*
      * Chi lay ra o Detail
@@ -105,9 +172,11 @@ public abstract class ServicePage<T> {
             }
         }
         cq.where(predicates.toArray(new Predicate[0]));
+        //
         TypedQuery<Detail> query = em.createQuery(cq);
         query.setFirstResult((page - 1) * size);
         query.setMaxResults(size);
+        //
         List<Detail> result = query.getResultList();
         if (!resultLabels.isEmpty()) {
             List<Detail> res = result.stream()

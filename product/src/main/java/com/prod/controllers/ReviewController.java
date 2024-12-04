@@ -34,6 +34,7 @@ public class ReviewController extends Controller<Review> {
     public ResponseEntity<ResponseObject<List<Review>>> serverErrors() {
         return null;
     }
+
     public ResponseEntity<ResponseObject<Page<Review>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
                 ResponseObject.<Page<Review>>builder()
@@ -66,10 +67,13 @@ public class ReviewController extends Controller<Review> {
             return serverError(e);
         }
     }
+
     @PostMapping("/byProductId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByProductId(@RequestParam(defaultValue = "1") int page,
                                                                                  @RequestParam(defaultValue = "10") int limit,
                                                                                  @RequestBody ReviewDTO data,
+                                                                                 @RequestParam(defaultValue = "id") String sortField,
+                                                                                 @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                  HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
@@ -80,10 +84,13 @@ public class ReviewController extends Controller<Review> {
             return serverErrorP();
         }
     }
+
     @PostMapping("/byUserId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByUserId(@RequestParam(defaultValue = "1") int page,
                                                                               @RequestParam(defaultValue = "10") int limit,
                                                                               @RequestBody ReviewDTO data,
+                                                                              @RequestParam(defaultValue = "id") String sortField,
+                                                                              @RequestParam(defaultValue = "incr") String sortDirect,
                                                                               HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
@@ -100,9 +107,12 @@ public class ReviewController extends Controller<Review> {
             return serverErrorP();
         }
     }
+
     @GetMapping("/greater")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueGreaterThan(@RequestParam(defaultValue = "1") int page,
                                                                                         @RequestParam(defaultValue = "10") int limit,
+                                                                                        @RequestParam(defaultValue = "id") String sortField,
+                                                                                        @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                         @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
@@ -113,9 +123,12 @@ public class ReviewController extends Controller<Review> {
             return serverErrorP();
         }
     }
+
     @GetMapping("/lesser")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueLesserThan(@RequestParam(defaultValue = "1") int page,
                                                                                        @RequestParam(defaultValue = "10") int limit,
+                                                                                       @RequestParam(defaultValue = "id") String sortField,
+                                                                                       @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                        @RequestBody double value) {
         try {
             return ResponseEntity.ok().body(
@@ -126,12 +139,14 @@ public class ReviewController extends Controller<Review> {
             return serverErrorP();
         }
     }
+
     @GetMapping("/between")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueBetween(@RequestParam(defaultValue = "1") int page,
                                                                                     @RequestParam(defaultValue = "10") int limit,
-                                                                                    @RequestBody double min,
-                                                                                   @RequestBody double max,
-                                                                                   HttpServletRequest request) {
+                                                                                    @RequestParam(defaultValue = "id") String sortField,
+                                                                                    @RequestParam(defaultValue = "incr") String sortDirect,
+                                                                                    @RequestParam double min,
+                                                                                    @RequestParam double max) {
         try {
             return ResponseEntity.ok().body(
                     reviewFacade.getAllReviewsByValueBetween(min, max, page, limit)

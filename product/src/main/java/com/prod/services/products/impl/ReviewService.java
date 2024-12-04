@@ -2,8 +2,10 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.ReviewRepository;
 import com.prod.models.products.Review;
+import com.prod.services.ServicePage;
 import com.prod.services.products.IReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,7 +14,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.products.ReviewRepository.Specs.*;
 
 @Service
-public class ReviewService implements IReviewService {
+public class ReviewService extends ServicePage<Review> implements IReviewService {
     @Autowired
     private ReviewRepository repository;
 
@@ -32,29 +34,30 @@ public class ReviewService implements IReviewService {
     }
 
     @Override
-    public List<Review> getReviewsByProductId(int productId) {
-        return repository.findAll(byProductId(productId));
+    public Page<Review> getPageReviewsByProductId(int productId, int page, int size, String sortField, String sortDirect) {
+        return getPageWithConditionHasType("product_id", productId, page, size, sortField, sortDirect, Review.class);
     }
 
     @Override
-    public List<Review> getReviewsByUserId(int userId) {
-        return repository.findAll(byUserId(userId));
+    public Page<Review> getPageReviewsByUserId(int userId, int page, int size, String sortField, String sortDirect) {
+        return getPageWithConditionHasType("user_id", userId, page, size, sortField, sortDirect, Review.class);
     }
 
     @Override
-    public List<Review> getReviewsByValueGreaterThan(double value) {
-        return repository.findAll(byValueGreaterThan(value));
+    public Page<Review> getPageReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect) {
+        return null;
     }
 
     @Override
-    public List<Review> getReviewsByValueLessThan(double value) {
-        return repository.findAll(byValueLessThan(value));
+    public Page<Review> getPageReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect) {
+        return null;
     }
 
     @Override
-    public List<Review> getReviewsByValueBetween(double min, double max) {
-        return repository.findAll(byValueInRange(min, max));
+    public Page<Review> getPageReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect) {
+        return null;
     }
+
 
     @Override
     public void deleteReviewById(int id) {

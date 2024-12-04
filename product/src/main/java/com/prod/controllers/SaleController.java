@@ -73,30 +73,30 @@ public class SaleController extends Controller<Sale> {
         }
     }
 
-    @GetMapping("/delete")
-    public ResponseEntity<ResponseObject<Sale>> deleteObject(@RequestBody SaleDTO data,
-                                                             HttpServletRequest request) {
-        try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
-                return ResponseEntity.ok().body(
-                        saleFacade.deleteSaleById(data)
-                );
-            } else return notOwner();
-        } catch (Exception e) {
-            return serverError(e);
-        }
-    }
+//    @GetMapping("/delete")
+//    public ResponseEntity<ResponseObject<Sale>> deleteObject(@RequestBody SaleDTO data,
+//                                                             HttpServletRequest request) {
+//        try {
+//            AccountDTO accountDTO = getAccount(request);
+//            if (accountDTO == null) return accountNotFound();
+//            if (accountDTO.getRole().toString().equals("ADMIN")) {
+//                return ResponseEntity.ok().body(
+//                        saleFacade.deleteSaleById(data)
+//                );
+//            } else return notOwner();
+//        } catch (Exception e) {
+//            return serverError(e);
+//        }
+//    }
 
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<Sale>> getObjectById(SaleDTO data, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Sale>> getObjectById(@RequestParam int id, HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
             if (accountDTO.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        saleFacade.getSaleById(data)
+                        saleFacade.getSaleById(id)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -107,6 +107,8 @@ public class SaleController extends Controller<Sale> {
     @GetMapping("/bySeasonId")
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesBySeasonId(@RequestParam(defaultValue = "1") int page,
                                                                             @RequestParam(defaultValue = "10") int limit,
+                                                                            @RequestParam(defaultValue = "id") String sortField,
+                                                                            @RequestParam(defaultValue = "incr") String sortDirect,
                                                                             @RequestBody SaleDTO saleDTO) {
         try {
                 return ResponseEntity.ok().body(
@@ -120,7 +122,9 @@ public class SaleController extends Controller<Sale> {
 
     @GetMapping("/inPass")
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInPass(@RequestParam(defaultValue = "1") int page,
-                                                                        @RequestParam(defaultValue = "10") int limit) {
+                                                                        @RequestParam(defaultValue = "10") int limit,
+                                                                        @RequestParam(defaultValue = "id") String sortField,
+                                                                        @RequestParam(defaultValue = "incr") String sortDirect,) {
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesInPass(page, limit)
@@ -132,7 +136,9 @@ public class SaleController extends Controller<Sale> {
     }
     @GetMapping("/inFuture")
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesInFuture(@RequestParam(defaultValue = "1") int page,
-                                                                          @RequestParam(defaultValue = "10") int limit){
+                                                                          @RequestParam(defaultValue = "10") int limit,
+                                                                          @RequestParam(defaultValue = "id") String sortField,
+                                                                          @RequestParam(defaultValue = "incr") String sortDirect,){
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesInFuture(page, limit)
@@ -145,6 +151,8 @@ public class SaleController extends Controller<Sale> {
     @GetMapping("/between")
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesBetweenDate(@RequestParam(defaultValue = "1") int page,
                                                                              @RequestParam(defaultValue = "10") int limit,
+                                                                             @RequestParam(defaultValue = "id") String sortField,
+                                                                             @RequestParam(defaultValue = "incr") String sortDirect,
                                                                              @RequestBody SaleDTO saleDTO){
         try {
             return ResponseEntity.ok().body(
@@ -157,7 +165,9 @@ public class SaleController extends Controller<Sale> {
     }
     @GetMapping("/now")
     public ResponseEntity<ResponseObject<Page<Sale>>> getAllSalesByNow(@RequestParam(defaultValue = "1") int page,
-                                                                       @RequestParam(defaultValue = "10") int limit){
+                                                                       @RequestParam(defaultValue = "10") int limit,
+                                                                       @RequestParam(defaultValue = "id") String sortField,
+                                                                       @RequestParam(defaultValue = "incr") String sortDirect,){
         try {
             return ResponseEntity.ok().body(
                     saleFacade.getAllSalesByNow(page, limit)

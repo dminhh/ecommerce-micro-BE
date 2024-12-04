@@ -15,8 +15,8 @@ public interface IOverviewService {
     Optional<Overview> getOverviewById(int id);
     List<Overview> getOverviewsByUserId(int userId);
     List<Overview> getOverviewsByProductId(int productId);
-    Page<Overview> getPageOverviewsByProductId(int productId, int page, int size);
-    Page<Overview> getPageOverviewsByUserId(int userId, int page, int size);
+    Page<Overview> getPageOverviewsByProductId(int productId, int page, int size, String field, String direct);
+    Page<Overview> getPageOverviewsByUserId(int userId, int page, int size, String field, String direct);
     //delete
     void deleteOverviewById(int id);
     void deleteOverview(Overview overview);

@@ -55,10 +55,12 @@ public class CategoryController extends Controller<Category> {
 
     @GetMapping("/all")
     public ResponseEntity<ResponseObject<Page<Category>>> getAllCates(@RequestParam(defaultValue = "1") int page,
-                                                                      @RequestParam(defaultValue = "10") int limit) {
+                                                                      @RequestParam(defaultValue = "10") int limit,
+                                                                      @RequestParam(defaultValue = "id") String sortField,
+                                                                      @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
-                    categoryFacade.getAllCategories(page, limit)
+                    categoryFacade.getAllCategories(page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -69,11 +71,13 @@ public class CategoryController extends Controller<Category> {
     @GetMapping("/find")
     public ResponseEntity<ResponseObject<Page<Category>>> getAllCatesByName(@RequestParam(defaultValue = "1") int page,
                                                                             @RequestParam(defaultValue = "10") int limit,
-                                                                            @RequestParam String name,
+                                                                            @RequestParam(defaultValue = "") String name,
+                                                                            @RequestParam(defaultValue = "id") String sortField,
+                                                                            @RequestParam(defaultValue = "incr") String sortDirect,
                                                                             HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
-                    categoryFacade.getCategoriesByName(name, page, limit)
+                    categoryFacade.getCategoriesByName(name, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());

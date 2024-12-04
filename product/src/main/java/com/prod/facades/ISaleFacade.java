@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 public interface ISaleFacade {
     ResponseObject<Sale> createSale(SaleDTO saleDTO);
     ResponseObject<Sale> updateSaleProduct(SaleDTO saleDTO);
-    ResponseObject<Sale> getSaleById(SaleDTO saleDTO);
+    ResponseObject<Sale> getSaleById(int id);
     ResponseObject<Page<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO, int page, int size);
     ResponseObject<Page<Sale>> getAllSalesInPass(int page, int size);
     ResponseObject<Page<Sale>> getAllSalesInFuture(int page, int size);

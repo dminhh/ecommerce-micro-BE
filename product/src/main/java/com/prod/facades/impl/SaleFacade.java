@@ -74,8 +74,8 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Sale> getSaleById(SaleDTO saleDTO) {
-        Optional<Sale> _sale = saleService.getSaleById(saleDTO.getId());
+    public ResponseObject<Sale> getSaleById(int id) {
+        Optional<Sale> _sale = saleService.getSaleById(id);
         if (_sale.isPresent()) {
             return ResponseObject.<Sale>builder()
                     .data(_sale.get())

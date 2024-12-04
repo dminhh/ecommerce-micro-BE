@@ -62,13 +62,13 @@ public class LabelService extends ServicePage<Label> implements ILabelService {
     }
 
     @Override
-    public Page<Label> getPageLabels(int page, int size) {
-        return getPageWithoutCondition(page, size, Label.class);
+    public Page<Label> getPageLabels(int page, int size, String field, String direct) {
+        return getPageWithoutCondition(page, size, field, direct, Label.class);
     }
 
     @Override
-    public Page<Label> getPageLabelsByName(String name, int page, int size) {
-        return getPageWithConditionLike("name", name, page, size, Label.class);
+    public Page<Label> getPageLabelsByName(String name, int page, int size, String field, String direct) {
+        return getPageWithConditionLike("name", name, page, size, field, direct, Label.class);
     }
 
     @Override

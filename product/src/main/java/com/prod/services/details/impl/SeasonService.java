@@ -2,8 +2,10 @@ package com.prod.services.details.impl;
 
 import com.prod.JPARepositories.details.SeasonRepository;
 import com.prod.models.details.Season;
+import com.prod.services.ServicePage;
 import com.prod.services.details.ISeasonService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,7 +16,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.details.SeasonRepository.Specs.*;
 
 @Service
-public class SeasonService implements ISeasonService {
+public class SeasonService extends ServicePage<Season> implements ISeasonService {
     @Autowired
     private SeasonRepository seasonRepository;
 
@@ -48,6 +50,16 @@ public class SeasonService implements ISeasonService {
     @Override
     public List<Season> getSeasonsByYear(int year) {
         return seasonRepository.findAll(byYear(year));
+    }
+
+    @Override
+    public Page<Season> getPageSeasons(int page, int size, String field, String direct) {
+        return getPageWithoutCondition(page, size, field, direct, Season.class);
+    }
+
+    @Override
+    public Page<Season> getPageSeasonsByYear(int year, int page, int size, String field, String direct) {
+        return getPageWithConditionHasType("year", year, page, size, field, direct, Season.class);
     }
 
     @Override

@@ -33,8 +33,8 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Season> getSeasonById(SeasonDTO seasonDTO) {
-        Optional<Season> _season = seasonService.getSeasonById(seasonDTO.getId());
+    public ResponseObject<Season> getSeasonById(int id) {
+        Optional<Season> _season = seasonService.getSeasonById(id);
         if (_season.isPresent()) {
             return ResponseObject.<Season>builder()
                     .data(_season.get())
@@ -47,8 +47,8 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Page<Season>> getAllSeasons(int page, int size) {
-        List<Season> seasons = seasonService.getAllSeasons();
+    public ResponseObject<Page<Season>> getAllSeasons(int page, int size, String field, String direct) {
+        List<Season> seasons = seasonService.getPageSeasons(page, size, field, direct).getContent();
         if (!seasons.isEmpty()) {
             return ResponseObject.<Page<Season>>builder()
                     .data(convertListPage.listToPage(seasons, page, size))
@@ -61,8 +61,8 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Page<Season>> getAllSeasonsByYear(SeasonDTO seasonDTO, int page, int size) {
-        List<Season> seasons = seasonService.getSeasonsByYear(Integer.parseInt(seasonDTO.getYear()));
+    public ResponseObject<Page<Season>> getAllSeasonsByYear(int year, int page, int size, String field, String direct) {
+        List<Season> seasons = seasonService.getPageSeasonsByYear(year, page, size, field, direct).getContent();
         if (!seasons.isEmpty()) {
             return ResponseObject.<Page<Season>>builder()
                     .data(convertListPage.listToPage(seasons, page, size))

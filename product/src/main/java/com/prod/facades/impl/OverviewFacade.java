@@ -19,6 +19,7 @@ public class OverviewFacade implements IOverviewFacade {
     private IOverviewService overviewService;
     @Autowired
     private ConvertListPage<Overview> convertListPage;
+
     @Override
     public ResponseObject<Overview> createOverview(OverviewDTO overview) {
         Overview _overview = overviewService.createOverview(
@@ -39,8 +40,8 @@ public class OverviewFacade implements IOverviewFacade {
         Optional<Overview> _overview = overviewService.getOverviewById(overview.getId());
         if (_overview.isEmpty())
             return ResponseObject.<Overview>builder()
-                .message("Khong tim thay overview")
-                .build();
+                    .message("Khong tim thay overview")
+                    .build();
         else return ResponseObject.<Overview>builder()
                 .data(_overview.get())
                 .message("Tim thay overview")
@@ -49,11 +50,11 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size) {
-        List<Overview> overviews = overviewService.getOverviewsByProductId(
-                overviewDTO.getProduct_id()
-        );
-        if (overviews.isEmpty()){
+    public ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size, String field, String direct) {
+        List<Overview> overviews = overviewService.getPageOverviewsByProductId(
+                overviewDTO.getProduct_id(), page, size, field, direct
+        ).getContent();
+        if (overviews.isEmpty()) {
             return ResponseObject.<Page<Overview>>builder()
                     .message("Khong tim thay danh sach overview cua san pham")
                     .build();
@@ -65,11 +66,11 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size) {
-        List<Overview> overviews = overviewService.getOverviewsByUserId(
-                overviewDTO.getUser_id()
-        );
-        if (overviews.isEmpty()){
+    public ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size, String field, String direct) {
+        List<Overview> overviews = overviewService.getPageOverviewsByUserId(
+                overviewDTO.getUser_id(), page, size, field, direct
+        ).getContent();
+        if (overviews.isEmpty()) {
             return ResponseObject.<Page<Overview>>builder()
                     .message("Khong tim thay danh sach overview cua nguoi dung")
                     .build();
