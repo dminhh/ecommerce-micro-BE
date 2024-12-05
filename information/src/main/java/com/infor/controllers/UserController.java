@@ -69,15 +69,13 @@ public class UserController {
 //
 //    }
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Object>> createInfo(HttpServletRequest httpServletRequest,@RequestBody ReqUserDTO request) {
+    public ResponseEntity<ResponseObject<Object>> createInfo(@RequestBody ReqUserDTO request) {
         try {
-            String authHeader = httpServletRequest.getHeader("Authorization");
-            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
-            log.info("account, {}" , accountId);
+
             ResponseObject<Object> dataOutput = ResponseObject.builder().build();
 //            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             User user= User.builder()
-                    .account_id(Integer.parseInt(accountId))
+                    .account_id(Integer.parseInt(request.getAccount_id()))
                     .is_active(true)
                     .build();
             if(request.getFull_name()!=null){
@@ -92,7 +90,7 @@ public class UserController {
             if(request.getEmail()!=null){
                 user.setEmail(request.getEmail());
             }
-            user.setAccount_id(Integer.parseInt(accountId));
+            user.setAccount_id(Integer.parseInt(request.getAccount_id()));
             User newUser = userService.createUser(user);
             dataOutput.setData(null);
             dataOutput.setSuccess(true);

@@ -10,7 +10,7 @@ public interface IAccountService {
     Optional<Account> getAccountByUsername(String username);
     Optional<Account> getAccountByEmail(String email);
     //create delete
-    void createAccount(Account account);
+    Account createAccount(Account account);
     void deleteAccount(Account account);
     //validate
     boolean checkIfUsernameExists(String username);

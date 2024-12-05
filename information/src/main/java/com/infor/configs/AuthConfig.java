@@ -32,7 +32,8 @@ public class AuthConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/swagger-ui/**",
-                                "/api/info/address/**"
+                                "/api/info/address/**",
+                                "/api/info/user/create"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

@@ -1,5 +1,6 @@
 package com.iden.services;
 
+import com.iden.DTO.InitialUserDTO;
 import com.iden.DTO.UserClientResponseDTO;
 import com.iden.configs.FeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -16,4 +17,7 @@ public interface IUserClient {
 
     @PostMapping("/api/info/user/change/email")
     ResponseEntity<UserClientResponseDTO> changeEmail(@RequestHeader("Authorization") String token,@RequestBody  String newEmail);
+
+    @PostMapping("/api/info/user/create")
+    ResponseEntity<UserClientResponseDTO> initialUser(@RequestBody InitialUserDTO initialUserDTO);
 }

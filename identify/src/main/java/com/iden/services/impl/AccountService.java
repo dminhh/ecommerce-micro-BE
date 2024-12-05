@@ -38,8 +38,8 @@ public class AccountService implements IAccountService {
     @Override
 //    @Transactional
 //    @Async("TransactionalExecutor")
-    public void createAccount(Account account) {
-        accountRepository.save(account);
+    public Account createAccount(Account account) {
+        return accountRepository.save(account);
     }
 
     @Override

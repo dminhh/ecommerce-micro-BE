@@ -328,7 +328,15 @@ public class AuthController {
                 role=roleService.getRoleByName(eRole.name());
             }
             inputDTO.setPassword(passwordEncoder.encode(inputDTO.getPassword()));
-            accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
+
+            Account account = accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
+            InitialUserDTO initialUserDTO= InitialUserDTO.builder()
+                    .is_active(true)
+                    .user_name(inputDTO.getUsername())
+                    .email(inputDTO.getEmail())
+                    .account_id(account.getId()+"")
+                    .build();
+            userClient.initialUser(initialUserDTO);
             dataOutput.setSuccess(true).setData(null).setMessage("Tao tai khoan thanh cong");
             return ResponseEntity.ok(dataOutput);
 

@@ -71,7 +71,7 @@ public class AddressController {
                 if(address1 != null){
                     return ResponseEntity.ok().body(
                             ResponseObject.<Address>builder()
-                                    .data(address1)
+                                    .data(null)
                                     .isSuccess(true)
                                     .message("Tao moi dia chi thanh cong")
                                     .build()
