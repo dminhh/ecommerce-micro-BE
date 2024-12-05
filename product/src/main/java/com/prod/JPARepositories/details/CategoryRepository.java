@@ -24,6 +24,10 @@ public interface CategoryRepository extends JpaRepository<Category, Integer>,
          * */
         static Specification<Category> byName(String name){
             return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.equal(root.get("name"), name);
+        }
+        static Specification<Category> byNameLike(String name){
+            return (root, query, criteriaBuilder)
                     -> criteriaBuilder.like(root.get("name"), name);
         }
     }

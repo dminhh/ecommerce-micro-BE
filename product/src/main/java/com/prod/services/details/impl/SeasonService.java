@@ -6,6 +6,8 @@ import com.prod.services.ServicePage;
 import com.prod.services.details.ISeasonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -54,12 +56,14 @@ public class SeasonService extends ServicePage<Season> implements ISeasonService
 
     @Override
     public Page<Season> getPageSeasons(int page, int size, String field, String direct) {
-        return getPageWithoutCondition(page, size, field, direct, Season.class);
+        Pageable pageable = PageRequest.of(page, size, getSortDirect(direct), field);
+        return seasonRepository.findAll(pageable);
     }
 
     @Override
     public Page<Season> getPageSeasonsByYear(int year, int page, int size, String field, String direct) {
-        return getPageWithConditionHasType("year", year, page, size, field, direct, Season.class);
+        Pageable pageable = PageRequest.of(page, size, getSortDirect(direct), field);
+        return seasonRepository.findAll(byYear(year), pageable);
     }
 
     @Override

@@ -6,15 +6,18 @@ import com.prod.services.ServicePage;
 import com.prod.services.details.ICategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
-import static com.prod.JPARepositories.details.CategoryRepository.Specs.byCode;
-import static com.prod.JPARepositories.details.CategoryRepository.Specs.byName;
+import static com.prod.JPARepositories.details.CategoryRepository.Specs.*;
+import static com.prod.JPARepositories.details.DetailRepository.Specs.byCategoryId;
 
 @Service
 public class CategoryService extends ServicePage<Category> implements ICategoryService {
@@ -61,13 +64,15 @@ public class CategoryService extends ServicePage<Category> implements ICategoryS
 
     @Override
     public Page<Category> getPageCategories(int page, int size, String sortField, String sortDirection) {
-        return getPageWithoutCondition(page, size, sortField, sortDirection, Category.class);
+        Pageable pageable = PageRequest.of(page, size, getSortDirect(sortDirection), sortField);
+        return repository.findAll(pageable);
     }
 
     @Override
     public Page<Category> getPageCategoriesByName(String name, int page, int size, String sortField, String sortDirection) {
-        return getPageWithConditionLike("name", name, page, size, sortField, sortDirection, Category.class);
-    }
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirection), sortField);
+        if (Objects.equals(name, "")) return repository.findAll(pageable);
+        return repository.findAll(byNameLike(name), pageable);}
 
     @Override
     public Optional<Category> getCategoryByName(String name) {
