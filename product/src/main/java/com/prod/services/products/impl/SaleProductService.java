@@ -2,8 +2,12 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.SaleProductRepository;
 import com.prod.models.products.Sale_Product;
+import com.prod.services.ServicePage;
 import com.prod.services.products.ISaleProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,7 +17,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.products.SaleProductRepository.Specs.*;
 
 @Service
-public class SaleProductService implements ISaleProductService {
+public class SaleProductService extends ServicePage<Sale_Product> implements ISaleProductService {
     @Autowired
     private SaleProductRepository repository;
 
@@ -38,6 +42,12 @@ public class SaleProductService implements ISaleProductService {
     @Override
     public List<Sale_Product> getSaleProductsByProductId(int productId) {
         return repository.findAll(byProductId(productId));
+    }
+
+    @Override
+    public Page<Sale_Product> getPageSaleProductsByProductId(int productId, int page, int size, String sortDirect, String sortField) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byProductId(productId), pageable);
     }
 
     @Override

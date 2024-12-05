@@ -6,6 +6,8 @@ import com.prod.services.ServicePage;
 import com.prod.services.products.IProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -49,7 +51,8 @@ public class ProductService extends ServicePage<Product> implements IProductServ
 
     @Override
     public Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirect) {
-        return getPageWithoutCondition(page, size, sortField, sortDirect, Product.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortDirect);
+        return repository.findAll(pageable);
     }
 
 

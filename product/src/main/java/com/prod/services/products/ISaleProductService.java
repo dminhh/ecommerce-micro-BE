@@ -1,6 +1,7 @@
 package com.prod.services.products;
 
 import com.prod.models.products.Sale_Product;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public interface ISaleProductService {
     //read
     Optional<Sale_Product> getSaleProductById(int id);
     List<Sale_Product> getSaleProductsByProductId(int productId);
+    Page<Sale_Product> getPageSaleProductsByProductId(int productId, int page, int size, String sortDirect, String sortField);
     Optional<Sale_Product> getSaleProductsBySaleId(int saleId);
     //delete
     void deleteSaleProduct(int id);

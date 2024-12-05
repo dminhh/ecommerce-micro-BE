@@ -6,6 +6,8 @@ import com.prod.services.ServicePage;
 import com.prod.services.products.IReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,27 +37,32 @@ public class ReviewService extends ServicePage<Review> implements IReviewService
 
     @Override
     public Page<Review> getPageReviewsByProductId(int productId, int page, int size, String sortField, String sortDirect) {
-        return getPageWithConditionHasType("product_id", productId, page, size, sortField, sortDirect, Review.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byProductId(productId),pageable);
     }
 
     @Override
     public Page<Review> getPageReviewsByUserId(int userId, int page, int size, String sortField, String sortDirect) {
-        return getPageWithConditionHasType("user_id", userId, page, size, sortField, sortDirect, Review.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byUserId(userId),pageable);
     }
 
     @Override
     public Page<Review> getPageReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect) {
-        return null;
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byValueGreaterThan(value),pageable);
     }
 
     @Override
     public Page<Review> getPageReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect) {
-        return null;
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byValueGreaterThan(value),pageable);
     }
 
     @Override
     public Page<Review> getPageReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect) {
-        return null;
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
+        return repository.findAll(byValueInRange(min, max),pageable);
     }
 
 
