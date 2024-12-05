@@ -149,6 +149,7 @@ public class ProductFacade implements IProductFacade {
     public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection){
         Page<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
                 (page, size, category, season, label, sortDirection);
+        long total = details.getTotalElements();
         List<Product> products = new ArrayList<>();
         for (Detail detail : details) {
             productService.getProductById(detail.getProduct_id()).ifPresent(products::add);
@@ -162,7 +163,7 @@ public class ProductFacade implements IProductFacade {
             return emptyProduct();
         else {
             sort(sortField, sortDirection, productDTOS);
-            Page<ProductDTO> res = new PageImpl<>(productDTOS, PageRequest.of(page, size), productDTOS.size());
+            Page<ProductDTO> res = new PageImpl<>(productDTOS, PageRequest.of(page, size), total);
             return successP(res);
         }
     }
