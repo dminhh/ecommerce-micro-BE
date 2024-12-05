@@ -47,5 +47,18 @@ public interface DetailRepository extends JpaRepository<Detail, Integer>,
         static Specification<Detail> byCategoryIdAndSeasonId(int category_id, int season_id) {
             return Specification.where(byCategoryId(category_id)).and(bySeasonId(season_id));
         }
+        static Specification<Detail> byLabelsId(List<Integer> label_product_ids) {
+            return (root, query, criteriaBuilder) ->
+                    root.get("product_id").in(label_product_ids);
+        }
+        static Specification<Detail> byLabelsAndCategoryId(List<Integer> labels, int category_id) {
+            return Specification.where(byLabelsId(labels)).and(byCategoryId(category_id));
+        }
+        static Specification<Detail> byLabelsAndSeasonId(List<Integer> labels, int season_id) {
+            return Specification.where(byLabelsId(labels)).and(bySeasonId(season_id));
+        }
+        static Specification<Detail> byLabelsAndSeasonIdAndCategoryId(List<Integer> labels, int season_id, int category_id) {
+            return Specification.where(byLabelsId(labels)).and(byCategoryIdAndSeasonId(category_id, season_id));
+        }
     }
 }

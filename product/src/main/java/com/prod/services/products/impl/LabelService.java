@@ -6,6 +6,8 @@ import com.prod.services.ServicePage;
 import com.prod.services.products.ILabelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -63,12 +65,14 @@ public class LabelService extends ServicePage<Label> implements ILabelService {
 
     @Override
     public Page<Label> getPageLabels(int page, int size, String field, String direct) {
-        return getPageWithoutCondition(page, size, field, direct, Label.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return labelRepository.findAll(pageable);
     }
 
     @Override
     public Page<Label> getPageLabelsByName(String name, int page, int size, String field, String direct) {
-        return getPageWithConditionLike("name", name, page, size, field, direct, Label.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return labelRepository.findAll(byNameLike(name),pageable);
     }
 
     @Override

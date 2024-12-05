@@ -39,5 +39,9 @@ public interface SaleRepository extends JpaRepository<Sale, Integer>, JpaSpecifi
         static Specification<Sale> byDateBetween(LocalDateTime start, LocalDateTime end){
             return Specification.where(byDateAfter(start).and(byDateBefore(end)));
         }
+        static Specification<Sale> byNow(){
+            return ((root, query, criteriaBuilder) ->
+                    criteriaBuilder.greaterThan(root.get("end"), LocalDateTime.now()));
+        }
     }
 }

@@ -6,6 +6,8 @@ import com.prod.services.ServicePage;
 import com.prod.services.products.IOverviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -44,12 +46,14 @@ public class OverviewService extends ServicePage<Overview> implements IOverviewS
 
     @Override
     public Page<Overview> getPageOverviewsByProductId(int productId, int page, int size, String field, String direct) {
-        return getPageWithConditionHasType("product_id", productId, page, size, field, direct, Overview.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return repository.findAll(byProductId(productId), pageable);
     }
 
     @Override
     public Page<Overview> getPageOverviewsByUserId(int userId, int page, int size, String field, String direct) {
-        return getPageWithConditionHasType("user_id", userId, page, size, field, direct, Overview.class);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return repository.findAll(byUserId(userId), pageable);
     }
 
     @Override

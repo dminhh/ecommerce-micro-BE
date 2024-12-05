@@ -16,6 +16,8 @@ import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -145,9 +147,8 @@ public class ProductFacade implements IProductFacade {
 
     @Override
     public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection){
-        List<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
-                (page, size, category, season, label, sortField, sortDirection)
-                .getContent();
+        Page<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
+                (page, size, category, season, label, sortDirection);
         List<Product> products = new ArrayList<>();
         for (Detail detail : details) {
             productService.getProductById(detail.getProduct_id()).ifPresent(products::add);
@@ -161,7 +162,7 @@ public class ProductFacade implements IProductFacade {
             return emptyProduct();
         else {
             sort(sortField, sortDirection, productDTOS);
-            Page<ProductDTO> res = convertListPage.listToPage(productDTOS, page, size);
+            Page<ProductDTO> res = new PageImpl<>(productDTOS, PageRequest.of(page, size), productDTOS.size());
             return successP(res);
         }
     }

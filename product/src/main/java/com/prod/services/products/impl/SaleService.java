@@ -2,8 +2,12 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.SaleRepository;
 import com.prod.models.products.Sale;
+import com.prod.services.ServicePage;
 import com.prod.services.products.ISaleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,7 +18,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.products.SaleRepository.Specs.*;
 
 @Service
-public class SaleService implements ISaleService {
+public class SaleService extends ServicePage<Sale> implements ISaleService {
     @Autowired
     private SaleRepository saleRepository;
 
@@ -37,6 +41,12 @@ public class SaleService implements ISaleService {
     }
 
     @Override
+    public Page<Sale> getPageSalesBySeasonId(int seasonId, int page, int size, String field, String direct) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return saleRepository.findAll(bySeasonId(seasonId), pageable);
+    }
+
+    @Override
     public List<Sale> getSalesByValueGreaterThan(int value) {
         return saleRepository.findAll(byValueGreaterThan(value));
     }
@@ -47,13 +57,31 @@ public class SaleService implements ISaleService {
     }
 
     @Override
+    public Page<Sale> getPageSalesByDateInPass(int page, int size, String field, String direct) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return saleRepository.findAll(byDateBefore(LocalDateTime.now()), pageable);
+    }
+
+    @Override
     public List<Sale> getSalesByDateInFuture() {
         return saleRepository.findAll(byDateAfter(LocalDateTime.now()));
     }
 
     @Override
+    public Page<Sale> getPageSalesByDateInFuture(int page, int size, String field, String direct) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return saleRepository.findAll(byDateAfter(LocalDateTime.now()), pageable);
+    }
+
+    @Override
     public List<Sale> getSalesByDateBetween(LocalDateTime start, LocalDateTime end) {
         return saleRepository.findAll(byDateBetween(start, end));
+    }
+
+    @Override
+    public Page<Sale> getPageSalesByDateBetween(LocalDateTime start, LocalDateTime end, int page, int size, String field, String direct) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return saleRepository.findAll(byDateBetween(start, end), pageable);
     }
 
     @Override
@@ -67,6 +95,12 @@ public class SaleService implements ISaleService {
             }
         }
         return res;
+    }
+
+    @Override
+    public Page<Sale> getPageSalesByNow(int page, int size, String field, String direct) {
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(direct), field);
+        return saleRepository.findAll(byNow(), pageable);
     }
 
     @Override
