@@ -16,7 +16,8 @@ public class ProductDTO {
     private int productId;
     private String title;
     private long price;
-    private double score;
+    @Builder.Default
+    private double score = 0.0;
     //label
     private List<String> label;
     //category

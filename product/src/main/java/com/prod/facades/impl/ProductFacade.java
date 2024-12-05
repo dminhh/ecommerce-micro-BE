@@ -59,6 +59,8 @@ public class ProductFacade implements IProductFacade {
     @Autowired
     private IDetailService detailService;
     @Autowired
+    private IQuantityService quantityService;
+    @Autowired
     private ConvertListPage<ProductDTO> convertListPage;
 
     @Override
@@ -73,6 +75,7 @@ public class ProductFacade implements IProductFacade {
                     .add(CreateProduct.builder()
                             .productService(productService)
                             .detailService(detailService)
+                            .quantityService(quantityService)
                             .build())
                     .add(GetLabelByName.builder()
                             .labelService(labelService)
@@ -84,6 +87,8 @@ public class ProductFacade implements IProductFacade {
                             .sizeService(sizeService)
                             .smallQuantityService(smallQuantityService)
                             .colorSizeProductService(cspService)
+                            .quantityService(quantityService)
+                            .detailService(detailService)
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
@@ -115,6 +120,7 @@ public class ProductFacade implements IProductFacade {
                     .add(UpdateProduct.builder()
                             .productService(productService)
                             .detailService(detailService)
+                            .quantityService(quantityService)
                             .build())
                     .add(GetLabelByName.builder()
                             .labelService(labelService)
@@ -126,13 +132,15 @@ public class ProductFacade implements IProductFacade {
                             .sizeService(sizeService)
                             .smallQuantityService(smallQuantityService)
                             .colorSizeProductService(cspService)
+                            .detailService(detailService)
+                            .quantityService(quantityService)
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
                 return ResponseObject.<ProductDTO>builder()
                         .data(productDTO)
                         .isSuccess(true)
-                        .message("Tao san pham thanh cong")
+                        .message("Cap nhat san pham thanh cong")
                         .build();
             } else return ResponseObject.<ProductDTO>builder()
                     .message("Khong the tao moi san pham")
