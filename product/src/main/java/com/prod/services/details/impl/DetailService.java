@@ -63,8 +63,8 @@ public class DetailService extends ServicePage<Detail> implements IDetailService
     }
 
     @Override
-    public Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortDirection) {
-        return getPageWithMultiCondition(cate, season, label, sortDirection, page, size);
+    public Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortField, String sortDirection) {
+        return getPageWithMultiCondition(cate, season, label, sortField, sortDirection, page, size);
     }
 
 

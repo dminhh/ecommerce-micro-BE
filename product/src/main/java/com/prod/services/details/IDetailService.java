@@ -19,7 +19,7 @@ public interface IDetailService {
     List<Detail> getDetailsBySeasonId(int seasonId);
     Page<Detail> getPageDetailsByCategoryId(int categoryId, int page, int size, String sortField, String sortDirect);
     Page<Detail> getPageDetailsBySeasonId(int seasonId, int page, int size, String sortField, String sortDirect);
-    Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortDirection);
+    Page<Detail> getPageDetailsByPageWithMultiCondition(int page, int size, int cate, int season, List<Integer> label, String sortField, String sortDirection);
     //delete
     void deleteDetailById(int id);
     void deleteDetail(Detail detail);

@@ -1,10 +1,20 @@
 package com.prod.JPARepositories.details;
 
 import com.prod.models.details.Detail;
+import com.prod.models.products.Label_Product;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -33,6 +43,9 @@ public interface DetailRepository extends JpaRepository<Detail, Integer>,
 
         static Specification<Detail> byCode(String code) {
             return (root, query, cb) -> cb.equal(root.get("code"), code);
+        }
+        static Specification<Detail> byCategoryIdAndSeasonId(int category_id, int season_id) {
+            return Specification.where(byCategoryId(category_id)).and(bySeasonId(season_id));
         }
     }
 }

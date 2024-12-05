@@ -146,7 +146,7 @@ public class ProductFacade implements IProductFacade {
     @Override
     public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection){
         List<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
-                (page, size, category, season, label, sortDirection)
+                (page, size, category, season, label, sortField, sortDirection)
                 .getContent();
         List<Product> products = new ArrayList<>();
         for (Detail detail : details) {

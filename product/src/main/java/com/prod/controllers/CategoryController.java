@@ -73,8 +73,7 @@ public class CategoryController extends Controller<Category> {
                                                                             @RequestParam(defaultValue = "10") int limit,
                                                                             @RequestParam(defaultValue = "") String name,
                                                                             @RequestParam(defaultValue = "id") String sortField,
-                                                                            @RequestParam(defaultValue = "incr") String sortDirect,
-                                                                            HttpServletRequest request) {
+                                                                            @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
                     categoryFacade.getCategoriesByName(name, page, limit, sortField, sortDirect)
