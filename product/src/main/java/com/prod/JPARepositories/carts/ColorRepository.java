@@ -14,7 +14,7 @@ public interface ColorRepository extends JpaRepository<Color, Integer>
     interface Specs{
         static Specification<Color> byValue(String value){
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.equal(root.get("value"), value);
+                    -> criteriaBuilder.like(root.get("value"), value);
         }
         static Specification<Color> byCode(String code){
             return (root, query, criteriaBuilder)

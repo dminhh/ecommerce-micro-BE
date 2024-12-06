@@ -41,7 +41,11 @@ public class AuthConfig {
                                 //label
                                 "api/label/all",
                                 "api/label/find",
-
+                                //color
+                                "/api/color/all",
+                                "/api/color/find",
+                                //size
+                                "/api/size/all",
                                 "/swagger-ui/**"
                         )
                         .permitAll()

@@ -6,6 +6,7 @@ import com.prod.services.carts.ISizeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,9 @@ public class SizeService implements ISizeService {
     private SizeRepository sizeRepository;
     @Override
     public Size createSize(Size size) {
+        if (size.getCreate_at() != size.getUpdate_at()) {
+            size.setUpdate_at(LocalDateTime.now());
+        }
         return sizeRepository.save(size);
     }
 
