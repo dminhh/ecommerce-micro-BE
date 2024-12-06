@@ -125,16 +125,25 @@ public class BatchFacade implements IBatchFacade {
     }
 
     private List<Image> getImages(String str, String name, int productId) {
-        String[] strings = str.replace("\\[\\]", "").split(",");
+        String[] strings = str
+                .replace("[", "")
+                .replace("]", "")
+                .split(",");
         List<Image> images = new ArrayList<>();
+        if (strings[0].startsWith("\"") && strings[0].endsWith("\"")) {
+            strings[0] = strings[0].substring(1, strings[0].length() - 1); // Loại bỏ ký tự đầu và cuối
+        }
         Image firstImage = Image.builder()
                 .name(String.valueOf(Type_Image.ANH_NEN))
-                .src(strings[0])
+                .src(strings[0].replace("\\]\\[", ""))
                 .type(Type_Image.ANH_NEN)
                 .product_id(productId)
                 .build();
         images.add(firstImage);
         for (int i = 1; i < strings.length; i++) {
+            if (strings[i].startsWith("\"") && strings[i].endsWith("\"")) {
+                strings[i] = strings[i].substring(1, strings[i].length() - 1); // Loại bỏ ký tự đầu và cuối
+            }
             Image image = Image.builder()
                     .name(String.valueOf(Type_Image.ANH_CHI_TIET) + i)
                     .src(strings[i])
