@@ -13,6 +13,6 @@ public interface ISeasonFacade {
     ResponseObject<Season> createSeason(SeasonDTO seasonDTO);
     ResponseObject<Season> getSeasonById(int id);
     ResponseObject<Page<Season>> getAllSeasons(int page, int size, String field, String direct);
-    ResponseObject<Page<Season>> getAllSeasonsByYear(int year, int page, int size, String field, String direct);
+    ResponseObject<Page<Season>> getAllSeasonsByYear(String year, int page, int size, String field, String direct);
     ResponseObject<Boolean> deleteSeason(SeasonDTO seasonDTO);
 }

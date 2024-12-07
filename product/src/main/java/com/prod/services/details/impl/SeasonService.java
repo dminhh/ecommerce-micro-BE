@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -45,24 +46,30 @@ public class SeasonService extends ServicePage<Season> implements ISeasonService
     }
 
     @Override
+    public Optional<Season> getSeasonByNameAndYear(String name, String year) {
+        Specification<Season> specification = Specification.where(byName(name).and(byYear(year)));
+        return seasonRepository.findOne(specification);
+    }
+
+    @Override
     public List<Season> getAllSeasons() {
         return seasonRepository.findAll();
     }
 
     @Override
-    public List<Season> getSeasonsByYear(int year) {
+    public List<Season> getSeasonsByYear(String year) {
         return seasonRepository.findAll(byYear(year));
     }
 
     @Override
     public Page<Season> getPageSeasons(int page, int size, String field, String direct) {
-        Pageable pageable = PageRequest.of(page, size, getSortDirect(direct), field);
+        Pageable pageable = getPage(page, size, direct, field);
         return seasonRepository.findAll(pageable);
     }
 
     @Override
-    public Page<Season> getPageSeasonsByYear(int year, int page, int size, String field, String direct) {
-        Pageable pageable = PageRequest.of(page, size, getSortDirect(direct), field);
+    public Page<Season> getPageSeasonsByYear(String year, int page, int size, String field, String direct) {
+        Pageable pageable = getPage(page, size, direct, field);
         return seasonRepository.findAll(byYear(year), pageable);
     }
 
@@ -72,7 +79,7 @@ public class SeasonService extends ServicePage<Season> implements ISeasonService
     }
 
     @Override
-    public void deleteSeasonsByYear(int year) {
+    public void deleteSeasonsByYear(String year) {
         seasonRepository.delete(byYear(year));
     }
 

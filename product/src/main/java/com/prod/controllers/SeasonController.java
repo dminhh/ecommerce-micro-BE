@@ -90,7 +90,7 @@ public class SeasonController extends Controller<Season> {
                                                                          @RequestParam(defaultValue = "10") int limit,
                                                                          @RequestParam(defaultValue = "id") String sortField,
                                                                          @RequestParam(defaultValue = "incr") String sortDirect,
-                                                                         @RequestParam(defaultValue = "2024") int year) {
+                                                                         @RequestParam(defaultValue = "2024") String year) {
         try {
             return ResponseEntity.ok().body(
                     seasonFacade.getAllSeasonsByYear(year, page, limit, sortField, sortDirect)

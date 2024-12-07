@@ -14,12 +14,13 @@ public interface ISeasonService {
     List<Season> createSeasons(List<Season> seasons);
     //get
     Optional<Season> getSeasonById(int id);
+    Optional<Season> getSeasonByNameAndYear(String name, String year);
     List<Season> getAllSeasons();
-    List<Season> getSeasonsByYear(int year);
+    List<Season> getSeasonsByYear(String year);
     Page<Season> getPageSeasons(int page, int size, String field, String direct);
-    Page<Season> getPageSeasonsByYear(int year, int page, int size, String field, String direct);
+    Page<Season> getPageSeasonsByYear(String year, int page, int size, String field, String direct);
     //delete
     void deleteSeasonById(int id);
-    void deleteSeasonsByYear(int year);
+    void deleteSeasonsByYear(String year);
     void deleteSeason(Season season);
 }

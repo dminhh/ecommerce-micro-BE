@@ -46,7 +46,10 @@ public class AuthConfig {
                                 "/api/color/find",
                                 //size
                                 "/api/size/all",
-                                "/swagger-ui/**"
+                                "/swagger-ui/**",
+                                //season
+                                "/api/season/all",
+                                "/api/season/byYear"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

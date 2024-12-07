@@ -64,7 +64,7 @@ public class CategoryService extends ServicePage<Category> implements ICategoryS
 
     @Override
     public Page<Category> getPageCategories(int page, int size, String sortField, String sortDirection) {
-        Pageable pageable = PageRequest.of(page, size, getSortDirect(sortDirection), sortField);
+        Pageable pageable = getPage(page, size, sortDirection, sortField);
         return repository.findAll(pageable);
     }
 
