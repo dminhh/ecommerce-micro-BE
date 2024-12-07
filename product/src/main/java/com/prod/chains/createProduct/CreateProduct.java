@@ -36,8 +36,8 @@ public class CreateProduct extends AbstractProduct implements ChainHandler<Produ
                     .setSuccess(false);
         } else {
             Quantity quantity = createQuantity(chainDataDTO.getValue());
-            Detail detail = createDetail(product.getId(), quantity.getId(), chainDataDTO.getValue());
-            ProductDTO dto = changeData(chainDataDTO.getValue(), product);
+            Detail detail = createDetail(product.getId(), quantity.getId(), quantity.getSold(), chainDataDTO.getValue());
+            ProductDTO dto = changeData(chainDataDTO.getValue(), product, quantity.getQuantity(), quantity.getSold());
             chainDataDTO.setValue(dto);
             chainDataDTO.setSuccess(true);
         }
@@ -49,7 +49,7 @@ public class CreateProduct extends AbstractProduct implements ChainHandler<Produ
                 .quantity(getTotalQuantity(productDTO))
                 .build());
     }
-    private Detail createDetail(int pId, int qId, ProductDTO productDTO){
+    private Detail createDetail(int pId, int qId, int sold, ProductDTO productDTO){
         return detailService.createDetail(Detail.builder()
                 .product_id(pId)
                 .category_id(productDTO.getCategory())
@@ -57,10 +57,15 @@ public class CreateProduct extends AbstractProduct implements ChainHandler<Produ
                 .season_id(productDTO.getSeason_id())
                 .build());
     }
-    private ProductDTO changeData(ProductDTO dto, Product _product){
+    private ProductDTO changeData(ProductDTO dto, Product _product, int qtt, int sold){
+        int stock;
+        if (qtt == 0) stock = 0;
+        else stock = Math.abs(sold - qtt);
         dto.setProductId(_product.getId());
         dto.setTitle(_product.getTitle());
         dto.setPrice(_product.getPrice());
+        dto.setSold(sold);
+        dto.setStock(stock);
         return dto;
     }
 }

@@ -18,6 +18,8 @@ public class ProductDTO {
     private long price;
     @Builder.Default
     private double score = 0.0;
+    private int stock;
+    private int sold;
     //label
     private List<String> label;
     //category
