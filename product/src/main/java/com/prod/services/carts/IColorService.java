@@ -14,6 +14,7 @@ public interface IColorService {
     //get
     Optional<Color> getColorById(int id);
     Optional<Color> getColorByCode(String code);
+    List<Color> getColorsNameLike(String pattern);
     List<Color> getColors();
     //delete
     void deleteColorById(int id);

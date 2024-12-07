@@ -41,6 +41,11 @@ public class ColorService implements IColorService {
     }
 
     @Override
+    public List<Color> getColorsNameLike(String pattern) {
+        return colorRepository.findAll(byValue(pattern));
+    }
+
+    @Override
     public List<Color> getColors() {
         return colorRepository.findAll();
     }

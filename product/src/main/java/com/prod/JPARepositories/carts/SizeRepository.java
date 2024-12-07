@@ -14,7 +14,7 @@ public interface SizeRepository extends JpaRepository<Size, Integer>,
     interface Specs{
         static Specification<Size> byValue(String value){
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.like(root.get("value"), value);
+                    -> criteriaBuilder.equal(root.get("value"), value);
         }
     }
 }
