@@ -21,15 +21,24 @@ public class SeasonFacade implements ISeasonFacade {
     private ConvertListPage<Season> convertListPage;
     @Override
     public ResponseObject<Season> createSeason(SeasonDTO seasonDTO) {
-        Season newSeason = Season.builder()
-                .name(seasonDTO.getName())
-                .year(seasonDTO.getYear())
-                .build();
-        return ResponseObject.<Season>builder()
-                .data(seasonService.createSeason(newSeason))
-                .isSuccess(true)
-                .message("Tao season thanh cong")
-                .build();
+        Optional<Season> season = seasonService.getSeasonByNameAndYear(seasonDTO.getName(), seasonDTO.getYear());
+        if (season.isPresent()) {
+            return ResponseObject.<Season>builder()
+                    .message("Mua da ton tai")
+                    .isSuccess(false)
+                    .data(season.get())
+                    .build();
+        } else {
+            Season newSeason = Season.builder()
+                    .name(seasonDTO.getName())
+                    .year(seasonDTO.getYear())
+                    .build();
+            return ResponseObject.<Season>builder()
+                    .data(seasonService.createSeason(newSeason))
+                    .isSuccess(true)
+                    .message("Tao season thanh cong")
+                    .build();
+        }
     }
 
     @Override
@@ -61,7 +70,7 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Page<Season>> getAllSeasonsByYear(int year, int page, int size, String field, String direct) {
+    public ResponseObject<Page<Season>> getAllSeasonsByYear(String year, int page, int size, String field, String direct) {
         List<Season> seasons = seasonService.getPageSeasonsByYear(year, page, size, field, direct).getContent();
         if (!seasons.isEmpty()) {
             return ResponseObject.<Page<Season>>builder()

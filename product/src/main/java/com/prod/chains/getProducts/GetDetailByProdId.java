@@ -5,16 +5,21 @@ import com.prod.chains.ChainHandler;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.facades.DTO.ProductDTO;
 import com.prod.models.details.Detail;
+import com.prod.models.details.Quantity;
 import com.prod.services.details.IDetailService;
+import com.prod.services.details.IQuantityService;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@Builder
 @AllArgsConstructor
 public class GetDetailByProdId implements ChainHandler<ProductDTO> {
     private final IDetailService detailService;
+    private final IQuantityService quantityService;
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()){
@@ -27,15 +32,26 @@ public class GetDetailByProdId implements ChainHandler<ProductDTO> {
                 chainDataDTO.setValue(dto)
                         .setSuccess(true);
             }
-//            else {
-//                chainDataDTO.setMessage("Khong tim thay detail")
-//                        .setSuccess(false);
-//            }
+            else {
+                chainDataDTO.setMessage("Khong tim thay detail")
+                        .setSuccess(false);
+            }
         }
         return new Chain<>(this);
     }
     private void changeData(ProductDTO dto, Detail detail){
         dto.setCategory(detail.getCategory_id());
         dto.setSeason_id(detail.getSeason_id());
+        Optional<Quantity> quantity = quantityService.getQuantityById(detail.getQuantity_id());
+        if (quantity.isPresent()){
+            int stock;
+            if (quantity.get().getQuantity() == 0) {
+                stock = 0;
+            } else {
+                stock = Math.abs(quantity.get().getQuantity() - quantity.get().getSold());
+            }
+            dto.setStock(stock);
+            dto.setSold(quantity.get().getSold());
+        }
     }
 }

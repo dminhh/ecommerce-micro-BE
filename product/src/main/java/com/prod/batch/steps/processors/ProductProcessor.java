@@ -20,7 +20,7 @@ public class ProductProcessor implements ItemProcessor<ProductData, Product> {
     private Product getProduct(ProductData data) {
         Random random = new Random();
         return Product.builder()
-                .price(data.getPrice())
+                .price(data.getPrice() * 1000L)
                 .score(random.nextDouble(0, 4) + 1)
                 .title(data.getTitle())
                 .build();

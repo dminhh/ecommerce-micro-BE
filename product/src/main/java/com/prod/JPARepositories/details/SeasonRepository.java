@@ -13,10 +13,12 @@ public interface SeasonRepository extends JpaRepository<Season, Integer>,
         JpaSpecificationExecutor<Season> {
     interface Specs {
         static Specification<Season> byName(String name) {
-            return (root, query, cb) -> cb.equal(root.get("name"), name);
+            return (root, query, cb)
+                    -> cb.equal(root.get("name"), name);
         }
-        static Specification<Season> byYear(int name) {
-            return (root, query, cb) -> cb.equal(root.get("year"), name);
+        static Specification<Season> byYear(String name) {
+            return (root, query, cb)
+                    -> cb.equal(root.get("year"), name);
         }
     }
 }
