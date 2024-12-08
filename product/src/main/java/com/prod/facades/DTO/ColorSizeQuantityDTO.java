@@ -13,7 +13,11 @@ public class ColorSizeQuantityDTO {
     private String color;
     private String code;
     private String size;
+    private int color_id;
+    private int size_id;
     private int quantity;
+    @Builder.Default
+    private int stock = 0;
     @Builder.Default
     private int sold = 0;
 }

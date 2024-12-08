@@ -1,5 +1,7 @@
 package com.prod.facades.DTO;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +22,7 @@ public class ProductDTO {
     private double score = 0.0;
     private int stock;
     private int sold;
+    private String description;
     //label
     private List<String> label;
     //category

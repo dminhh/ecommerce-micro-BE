@@ -13,10 +13,7 @@ import com.prod.models.details.Category;
 import com.prod.models.details.Detail;
 import com.prod.models.details.Quantity;
 import com.prod.models.details.Season;
-import com.prod.models.products.Image;
-import com.prod.models.products.Label;
-import com.prod.models.products.Label_Product;
-import com.prod.models.products.Product;
+import com.prod.models.products.*;
 import com.prod.services.carts.IColorService;
 import com.prod.services.carts.IColorSizeProductService;
 import com.prod.services.carts.ISizeService;
@@ -91,6 +88,7 @@ public class BatchFacade implements IBatchFacade {
             );
         }
         List<Category> categories = createCategories(datas);
+//        List<Overview> overviews =createDetail();
         createSeason();
         createColors();
         createSize();

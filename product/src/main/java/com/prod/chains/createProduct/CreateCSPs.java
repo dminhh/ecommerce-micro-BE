@@ -22,6 +22,8 @@ import lombok.Builder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -38,6 +40,9 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()) {
+            ProductDTO productDTO3 = chainDataDTO.getValue();
+            List<ColorSizeQuantityDTO> colorSizeQuantityDTOS= new ArrayList<>();
+
             for (ColorSizeQuantityDTO csquanDTO : chainDataDTO.getValue().getCsq()) {
                 Color color = createColorIfDoesntExist(csquanDTO.getCode(), csquanDTO.getColor());
                 Size size = createSizeIfDoesntExist(csquanDTO.getSize());
@@ -52,10 +57,28 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                         csquanDTO.getQuantity(),
                         csp.getId(),
                         csp.getProduct_id());
+                int stock;
+                if (s_quantity.getQuantity() == 0) {
+                    stock=0;
+                }
+                else{
+                    stock = Math.abs(s_quantity.getQuantity()-s_quantity.getSold());
+                }
+                colorSizeQuantityDTOS.add(
+                        ColorSizeQuantityDTO.builder()
+                                .color(color.getValue())
+                                .color_id(color.getId())
+                                .size(size.getValue())
+                                .size_id(size.getId())
+                                .sold(s_quantity.getSold())
+                                .stock(stock)
+                                .build()
+                );
             }
-
+            productDTO3.setCsq(colorSizeQuantityDTOS);
+            chainDataDTO.setValue(productDTO3).setSuccess(true);
         }
-        return null;
+        return new Chain<>(this);
     }
 
     private Small_Quantity createSmallQuantityIfDoesntExist(int value,
@@ -78,7 +101,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
             Small_Quantity smallQuantity1 = smallQuantity.get();
             smallQuantity1.setUpdate_at(LocalDateTime.now());
             smallQuantity1.setQuantity(value);
-            smallQuantity1.setSold(exist - value);
+            smallQuantity1.setSold(Math.abs(exist - value));
             return smallQuantityService.create(smallQuantity1);
         }
     }

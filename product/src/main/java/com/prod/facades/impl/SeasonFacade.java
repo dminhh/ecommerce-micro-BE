@@ -3,6 +3,7 @@ package com.prod.facades.impl;
 import com.common.DTO.ResponseObject;
 import com.prod.facades.DTO.SeasonDTO;
 import com.prod.facades.ISeasonFacade;
+import com.prod.models.carts.Color;
 import com.prod.models.details.Season;
 import com.prod.services.details.ISeasonService;
 import com.prod.utils.ConvertListPage;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +41,29 @@ public class SeasonFacade implements ISeasonFacade {
                     .message("Tao season thanh cong")
                     .build();
         }
+    }
+
+    @Override
+    public ResponseObject<Season> updateSeason(SeasonDTO seasonDTO) {
+        Optional<Season> season = seasonService.getSeasonById(seasonDTO.getId());
+        if (season.isPresent()) {
+            season.get().setName(seasonDTO.getName());
+            season.get().setYear(seasonDTO.getYear());
+            season.get().setUpdate_at(LocalDateTime.now());
+            seasonService.createSeason(season.get());
+            return ResponseObject.<Season>builder()
+                    .message("Cap nhat thanh cong")
+                    .isSuccess(true)
+                    .data(season.get())
+                    .build();
+        } else {
+            return ResponseObject.<Season>builder()
+                    .data(null)
+                    .isSuccess(false)
+                    .message("cap nhat that bai")
+                    .build();
+        }
+
     }
 
     @Override

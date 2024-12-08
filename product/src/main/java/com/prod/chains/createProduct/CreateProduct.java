@@ -27,6 +27,7 @@ public class CreateProduct extends AbstractProduct implements ChainHandler<Produ
         if (!chainDataDTO.isSuccess())
             return new Chain<>(this);
         Product product = Product.builder()
+                .description(chainDataDTO.getValue().getDescription())
                 .title(chainDataDTO.getValue().getTitle())
                 .price(chainDataDTO.getValue().getPrice())
                 .build();

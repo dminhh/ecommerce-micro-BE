@@ -22,6 +22,9 @@ public class Product {
     @Builder.Default
     private double score = 0.0;
     private long price;
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String description;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default

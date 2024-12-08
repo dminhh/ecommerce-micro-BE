@@ -356,6 +356,7 @@ public class ProductFacade implements IProductFacade {
                         .title(product.getTitle())
                         .price(product.getPrice())
                         .score(product.getScore())
+                        .description(product.getDescription())
                         .build())
                 .build();
     }

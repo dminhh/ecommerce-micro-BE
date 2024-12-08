@@ -2,8 +2,10 @@ package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.prod.DTO.AccountDTO;
+import com.prod.facades.DTO.ColorDTO;
 import com.prod.facades.DTO.SeasonDTO;
 import com.prod.facades.ISeasonFacade;
+import com.prod.models.carts.Color;
 import com.prod.models.details.Season;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -98,6 +100,30 @@ public class SeasonController extends Controller<Season> {
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverErrorP();
+        }
+    }
+
+    @PostMapping("/update")
+    public ResponseEntity<ResponseObject<Season>> updateColor(@RequestBody SeasonDTO seasonDTO,
+                                                              HttpServletRequest request) {
+        try {
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
+            if (accountDTO.getRole().getName().equals("ADMIN")) {
+                ResponseObject<Season> rsp =  seasonFacade.updateSeason(seasonDTO);
+                if(rsp.isSuccess()) {
+                    return ResponseEntity.ok().body(
+                            rsp
+                    );
+                }
+                else{
+                    return ResponseEntity.badRequest().body(
+                            rsp
+                    );
+                }
+            } else return notOwner();
+        } catch (Exception e) {
+            return serverError(e);
         }
     }
 
