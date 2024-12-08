@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,71 +20,79 @@ import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 @Service
 public class ProductService extends ServicePage<Product> implements IProductService {
     @Autowired
-    private ProductRepository repository;
-
+    private ProductRepository productRepository;
     @Override
     public Product createProduct(Product product) {
         if (product.getCreate_at() != product.getUpdate_at()) {
             product.setUpdate_at(LocalDateTime.now());
         }
-        return repository.save(product);
+        return productRepository.save(product);
     }
 
     @Override
     public List<Product> createProducts(List<Product> products) {
-        return repository.saveAll(products);
+        return productRepository.saveAll(products);
     }
 
     @Override
     public Optional<Product> getProductById(int id) {
-        return repository.findById(id);
+        return productRepository.findById(id);
     }
 
     @Override
     public List<Product> getProductsByTitle(String title) {
-        return repository.findAll(byTitle(title));
+        return productRepository.findAll(byTitle(title));
+    }
+
+    @Override
+    public Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection) {
+        Specification<Product> productSpecification = Specification.where(byKey(key))
+                .or(byTitleLike(key))
+                .or(byDesLike(key));
+        Pageable pageable = getPage(page, size, sortDirection, "id");
+        return productRepository.findAll(productSpecification, pageable);
     }
 
     @Override
     public List<Product> getProducts() {
-        return repository.findAll();
+        return productRepository.findAll();
     }
 
     @Override
     public Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirect) {
         Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortDirect);
-        return repository.findAll(pageable);
+        return productRepository.findAll(pageable);
     }
 
 
     @Override
     public List<Product> getProductsByScore(double score) {
-        return repository.findAll(byScore(score));
+        return productRepository.findAll(byScore(score));
     }
 
     @Override
     public List<Product> getProductsByScoreAndTitle(String name, double score) {
-        return repository.findAll(byScoreAndByTitle(name, score));
+        return productRepository.findAll(byScoreAndByTitle(name, score));
     }
 
     @Override
     public List<Product> getProductsByPriceRange(long lower, long upper) {
-        return repository.findAll(byPriceInRange(lower, upper));
+        return productRepository.findAll(byPriceInRange(lower, upper));
     }
 
     @Override
     public List<Product> getProductsByPriceRangeAndTitle(String name, long lower, long upper) {
-        return repository.findAll(byPriceInRangeAndByTitle(lower, upper, name));
+        return productRepository.findAll(byPriceInRangeAndByTitle(lower, upper, name));
     }
 
     @Override
     public List<Product> getProductsByPriceGreaterThan(long price) {
-        return repository.findAll(byPriceGreater(price));
+        return productRepository.findAll(byPriceGreater(price));
     }
 
     @Override
     public List<Product> getProductsByPriceLessThan(long price) {
-        return repository.findAll(byPriceLess(price));
+        return productRepository.findAll(byPriceLess(price));
     }
 
     @Override
@@ -93,6 +102,6 @@ public class ProductService extends ServicePage<Product> implements IProductServ
 
     @Override
     public void deleteProduct(int id) {
-        repository.deleteById(id);
+        productRepository.deleteById(id);
     }
 }

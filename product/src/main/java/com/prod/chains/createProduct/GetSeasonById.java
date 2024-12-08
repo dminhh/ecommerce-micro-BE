@@ -25,8 +25,12 @@ public class GetSeasonById implements ChainHandler<ProductDTO>  {
                 chainDataDTO
                         .setMessage("Khong tim thay mua tuong ung")
                         .setSuccess(false);
-            else
+            else{
+                ProductDTO dto = chainDataDTO.getValue();
+                dto.setSeason(_season.get().getName() + " " + _season.get().getYear());
+                chainDataDTO.setValue(dto);
                 chainDataDTO.setSuccess(true);
+            }
         }
         return new Chain<>(this);
     }

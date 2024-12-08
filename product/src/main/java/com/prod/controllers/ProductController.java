@@ -129,6 +129,20 @@ public class ProductController extends Controller<ProductDTO> {
             return serverError(e);
         }
     }
+    @GetMapping("/find")
+    public ResponseEntity<ResponseObject<Page<ProductDTO>>> findProduct(@RequestParam(defaultValue = "1") int page,
+                                                                        @RequestParam(defaultValue = "10") int limit,
+                                                                        @RequestParam(defaultValue = "product_id") String sortField,
+                                                                        @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                        @RequestParam String key) {
+        try {
+            return ResponseEntity.ok().body(
+                    productFacade.findProduct(key, page, limit, sortField, sortDirection)
+            );
+        } catch (Exception e) {
+            return serverErrorP();
+        }
+    }
 
     @Override
     public ResponseEntity<ResponseObject<List<ProductDTO>>> notOwners() {

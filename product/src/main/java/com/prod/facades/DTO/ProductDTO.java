@@ -27,8 +27,10 @@ public class ProductDTO {
     private List<String> label;
     //category
     private int category;
+    private String categoryName;
     //season
     private int season_id;
+    private String season;
     //image
     private List<ImageDTO> images;
     //color size quantity

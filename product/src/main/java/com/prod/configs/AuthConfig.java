@@ -35,6 +35,7 @@ public class AuthConfig {
                                 "api/product/byLabel",
                                 "api/product/byCategory",
                                 "api/product/bySeason",
+                                "/api/product/find",
                                 //category
                                 "api/category/all",
                                 "api/category/find",

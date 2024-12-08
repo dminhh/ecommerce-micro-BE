@@ -15,17 +15,21 @@ import java.util.Optional;
 @AllArgsConstructor
 public class GetCategoryById implements ChainHandler<ProductDTO> {
     private final ICategoryService categoryService;
+
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()){
+        if (chainDataDTO.isSuccess()) {
             Optional<Category> _cate = categoryService.getCategoryById(
                     chainDataDTO.getValue().getCategory()
             );
             if (_cate.isEmpty()) {
                 chainDataDTO.setMessage("Khong tim thay category")
                         .setSuccess(false);
+            } else {
+                ProductDTO dto = chainDataDTO.getValue();
+                dto.setCategoryName(_cate.get().getName());
             }
         }
-        return null;
+        return new Chain<>(this);
     }
 }

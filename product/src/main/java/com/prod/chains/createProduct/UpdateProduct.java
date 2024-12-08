@@ -44,6 +44,6 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
                 quantityService.createQuantity(quantity);
             }
         }
-        return null;
+        return new Chain<>(this);
     }
 }

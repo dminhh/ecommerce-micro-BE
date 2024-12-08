@@ -154,7 +154,7 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
-    public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection){
+    public ResponseObject<Page<ProductDTO>> getProducts(int page, int size, int category, int season, List<Integer> label, String sortField, String sortDirection) {
         Page<Detail> details = detailService.getPageDetailsByPageWithMultiCondition
                 (page, size, category, season, label, sortDirection);
         long total = details.getTotalElements();
@@ -175,6 +175,7 @@ public class ProductFacade implements IProductFacade {
             return successP(res);
         }
     }
+
     private void sort(String sortField, String sortDirection, List<ProductDTO> productDTOS) {
         Comparator<ProductDTO> comparator;
 
@@ -192,6 +193,7 @@ public class ProductFacade implements IProductFacade {
 
         productDTOS.sort(comparator);
     }
+
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size, String sortField, String sortDirect) {
         List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size, sortField, sortDirect).getContent();
@@ -200,8 +202,8 @@ public class ProductFacade implements IProductFacade {
             List<ProductDTO> products = new ArrayList<>();
             list.forEach(product -> {
                 products.add(ProductDTO.builder()
-                                .productId(product.getProduct_id())
-                                .label(List.of(_label.get().getName()))
+                        .productId(product.getProduct_id())
+                        .label(List.of(_label.get().getName()))
                         .build());
             });
             List<ProductDTO> res = new ArrayList<>();
@@ -229,9 +231,9 @@ public class ProductFacade implements IProductFacade {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {
                 products.add(ProductDTO.builder()
-                                .season_id(id)
-                                .productId(detail.getProduct_id())
-                                .category(detail.getCategory_id())
+                        .season_id(id)
+                        .productId(detail.getProduct_id())
+                        .category(detail.getCategory_id())
                         .build());
             });
             List<ProductDTO> res = new ArrayList<>();
@@ -241,8 +243,8 @@ public class ProductFacade implements IProductFacade {
                         .build();
                 Chain<ProductDTO> chain = getProductDTOByDetail();
                 chain.add(GetLabelByProdId.builder()
-                                .labelService(labelService)
-                                .labelProductService(labelProductService)
+                        .labelService(labelService)
+                        .labelProductService(labelProductService)
                         .build());
                 chain.execute(chainDataDTO);
                 res.add(chainDataDTO.getValue());
@@ -280,6 +282,25 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
+    public ResponseObject<Page<ProductDTO>> findProduct(String key, int page, int size, String sortField, String sortDirection) {
+        List<Product> products = key == null ? productService.getProductsByPage(page, size, sortField, sortDirection).getContent() :
+                productService.findProducts(key, page, size, sortField, sortDirection).getContent();
+        List<ProductDTO> res = new ArrayList<>();
+        for (Product product : products) {
+            ChainDataDTO<ProductDTO> chainDataDTO = getProductDTO(product);
+            res.add(chainDataDTO.getValue());
+        }
+        if (res.isEmpty()) {
+            return emptyProduct();
+        } else {
+            sort(sortField, sortDirection, res);
+            Page<ProductDTO> resDTO = new PageImpl<>(res, PageRequest.of(page, size), products.size());
+            return successP(resDTO);
+        }
+
+    }
+
+    @Override
     public ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size, String sortField, String sortDirect) {
 //        List<Detail> details = detailService.getDetailsByCategoryId(id);
         List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size, sortField, sortDirect).getContent();
@@ -299,10 +320,10 @@ public class ProductFacade implements IProductFacade {
                         .build();
                 Chain<ProductDTO> chain = getProductDTOByDetail();
                 chain.add(GetLabelByProdId.builder()
-                        .labelService(labelService)
-                        .labelProductService(labelProductService)
-                        .build())
-                                .add(new GetSeasonById(seasonService));
+                                .labelService(labelService)
+                                .labelProductService(labelProductService)
+                                .build())
+                        .add(new GetSeasonById(seasonService));
                 chain.execute(chainDataDTO);
                 res.add(chainDataDTO.getValue());
             }
@@ -314,7 +335,8 @@ public class ProductFacade implements IProductFacade {
             }
         } else return serverError();
     }
-    private ChainDataDTO<ProductDTO> getProductDTO(Product product){
+
+    private ChainDataDTO<ProductDTO> getProductDTO(Product product) {
         ChainDataDTO<ProductDTO> chainDataDTO = setUpProduct(product);
         Chain<ProductDTO> chain = new Chain<ProductDTO>()
                 .add(GetColorSizeQuantityByProdId.builder()
@@ -333,12 +355,17 @@ public class ProductFacade implements IProductFacade {
                         .build())
                 .add(
                         new GetImageByProdId(imageService)
-                );
+                )
+                .add(GetCateAndSeasonById.builder()
+                        .seasonService(seasonService)
+                        .categoryService(categoryService)
+                        .build());
         chain.execute(chainDataDTO);
         if (!chainDataDTO.isSuccess()) log.error(chainDataDTO.getMessage() + "/n" + chainDataDTO.getValue());
         return chainDataDTO;
     }
-    private Chain<ProductDTO> getProductDTOByDetail(){
+
+    private Chain<ProductDTO> getProductDTOByDetail() {
         return new Chain<ProductDTO>()
                 .add(new GetProdById(productService))
                 .add(GetColorSizeQuantityByProdId.builder()
@@ -349,6 +376,7 @@ public class ProductFacade implements IProductFacade {
                         .build())
                 .add(new GetImageByProdId(imageService));
     }
+
     private ChainDataDTO<ProductDTO> setUpProduct(Product product) {
         return ChainDataDTO.<ProductDTO>builder()
                 .value(ProductDTO.builder()
@@ -360,6 +388,7 @@ public class ProductFacade implements IProductFacade {
                         .build())
                 .build();
     }
+
     private ResponseObject<Page<ProductDTO>> successP(Page<ProductDTO> res) {
         return ResponseObject.<Page<ProductDTO>>builder()
                 .data(res)
@@ -367,12 +396,14 @@ public class ProductFacade implements IProductFacade {
                 .message("Lay danh sach san pham thanh cong")
                 .build();
     }
-    private ResponseObject<Page<ProductDTO>> emptyProduct(){
+
+    private ResponseObject<Page<ProductDTO>> emptyProduct() {
         return ResponseObject.<Page<ProductDTO>>builder()
                 .message("Khong the lay danh sach san pham")
                 .build();
     }
-    private ResponseObject<Page<ProductDTO>> serverError(){
+
+    private ResponseObject<Page<ProductDTO>> serverError() {
         return ResponseObject.<Page<ProductDTO>>builder()
                 .message("Khong tim duoc nhan san pham")
                 .build();
