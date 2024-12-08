@@ -1,11 +1,18 @@
 package com.prod.JPARepositories.products;
 
+import com.prod.models.details.Category;
+import com.prod.models.details.Season;
+import com.prod.models.products.Label;
+import com.prod.models.products.Label_Product;
 import com.prod.models.products.Product;
+import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
+
+import java.util.Locale;
 
 @Repository
 @EnableJpaRepositories
@@ -18,6 +25,18 @@ public interface ProductRepository extends JpaRepository<Product, Integer>,
         static Specification<Product> byTitle(String title) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.like(root.get("title"), title);
+        }
+        static Specification<Product> byKey(String key) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.like(root.get("signature"),"%" + key + "%");
+        }
+        static Specification<Product> byTitleLike(String key) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), "%" + key.toLowerCase() + "%");
+        }
+        static Specification<Product> byDesLike(String key) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), "%" + key.toLowerCase() + "%");
         }
         /**
          * Hàm truy xuất product theo score lớn hơn {}

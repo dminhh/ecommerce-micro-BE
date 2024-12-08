@@ -20,5 +20,6 @@ public interface IProductFacade {
     ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size, String sortField, String sortDirect);
     ResponseObject<ProductDTO> getProductById(int id);
+    ResponseObject<Page<ProductDTO>> findProduct(String key, int page, int size, String sortField, String sortDirection);
     ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size, String sortField, String sortDirect);
 }

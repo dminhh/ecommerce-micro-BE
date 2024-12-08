@@ -15,6 +15,7 @@ public interface IProductService {
     //read
     Optional<Product> getProductById(int id);
     List<Product> getProductsByTitle(String title);
+    Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection);
     List<Product> getProducts();
     Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirection);
     List<Product> getProductsByScore(double score);

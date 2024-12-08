@@ -41,7 +41,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()) {
             ProductDTO productDTO3 = chainDataDTO.getValue();
-            List<ColorSizeQuantityDTO> colorSizeQuantityDTOS= new ArrayList<>();
+            List<ColorSizeQuantityDTO> colorSizeQuantityDTOS = new ArrayList<>();
 
             for (ColorSizeQuantityDTO csquanDTO : chainDataDTO.getValue().getCsq()) {
                 Color color = createColorIfDoesntExist(csquanDTO.getCode(), csquanDTO.getColor());
@@ -59,10 +59,9 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                         csp.getProduct_id());
                 int stock;
                 if (s_quantity.getQuantity() == 0) {
-                    stock=0;
-                }
-                else{
-                    stock = Math.abs(s_quantity.getQuantity()-s_quantity.getSold());
+                    stock = 0;
+                } else {
+                    stock = Math.abs(s_quantity.getQuantity() - s_quantity.getSold());
                 }
                 colorSizeQuantityDTOS.add(
                         ColorSizeQuantityDTO.builder()

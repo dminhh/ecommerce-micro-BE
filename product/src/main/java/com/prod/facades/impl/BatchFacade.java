@@ -30,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -111,14 +112,24 @@ public class BatchFacade implements IBatchFacade {
         Season season = seasons.get(random.nextInt(seasons.size()));
         if (product.isPresent() && productData.isPresent()) {
             int productId = product.get().getId();
+            String sig = "";
             imageService.createImages(getImages(productData.get().getImages(),
                     product.get().getTitle(), productId));
             Quantity quantity = createQuantity(productData.get());
+            //category
             Optional<Category> category = categoryService.getCategoryByCode(productData.get().getCategoryCode());
             createDetail(category.get(), season, quantity, product.get());
-            List<Color_Size_Product> csp = createSizeColorProduct(productId);
-            createSmallQuantity(csp, quantity);
-            createLabelProduct(category.get(), productId);
+            sig += category.get().getName() + " " + season.getName() + " " + season.getYear();
+            //color size
+            Map<String, List<Color_Size_Product>> csp = createSizeColorProduct(sig, productId);
+            sig = csp.entrySet().iterator().next().getKey();
+            createSmallQuantity(csp.get(sig), quantity);
+            //label
+            sig = createLabelProduct(category.get(), productId, sig);
+            //update sig product
+            product.get().setSignature(sig);
+            product.get().setUpdate_at(LocalDateTime.now());
+            productService.createProduct(product.get());
         }
     }
 
@@ -265,22 +276,28 @@ public class BatchFacade implements IBatchFacade {
         );
     }
 
-    private List<Color_Size_Product> createSizeColorProduct(int productId) {
+    private Map<String, List<Color_Size_Product>> createSizeColorProduct(String sig, int productId) {
         Random random = new Random();
+        Map<String, List<Color_Size_Product>> res = new HashMap<>();
         List<Color_Size_Product> csp = new ArrayList<>();
         List<Color> colors = colorService.getColors();
         List<Size> sizes = sizeService.getAllSizes();
         int sizeCLSPList = random.nextInt(2) + 2; // tu 2 den 5
+        StringBuilder sigBuilder = new StringBuilder(sig);
         for (int i = 0; i < sizeCLSPList; i++) {
+            int colorIndex = random.nextInt(colors.size());
+            int sizeIndex = random.nextInt(sizes.size());
+            sigBuilder.append(" - ").append(colors.get(colorIndex).getValue()).append(" ").append(sizes.get(sizeIndex).getValue()).append(" ");
             csp.add(cspService.createColorSizeProduct(
                     Color_Size_Product.builder()
-                            .color_id(colors.get(random.nextInt(colors.size())).getId())
-                            .size_id(sizes.get(random.nextInt(sizes.size())).getId())
+                            .color_id(colors.get(colorIndex).getId())
+                            .size_id(sizes.get(sizeIndex).getId())
                             .product_id(productId)
                             .build()
             ));
         }
-        return csp;
+        res.put(sigBuilder.toString(), csp);
+        return res;
     }
 
     private Quantity createQuantity(ProductData productData) {
@@ -356,16 +373,21 @@ public class BatchFacade implements IBatchFacade {
         });
     }
 
-    private void createLabelProduct(Category category, int productId) {
+    private String createLabelProduct(Category category, int productId, String sig) {
         String[] cateCode = getCategoryName(category.getCode()).split(" ");
+        StringBuilder sigBuilder = new StringBuilder(sig);
         for (String s : cateCode) {
             Optional<Label> label = labelService.getLabelByName(s);
-            label.ifPresent(value -> labelProductService.createLabelProduct(
-                    Label_Product.builder()
-                            .label_id(value.getId())
-                            .product_id(productId)
-                            .build()
-            ));
+            if(label.isPresent()) {
+                sigBuilder.append(label.get().getName()).append(" ");
+                labelProductService.createLabelProduct(
+                        Label_Product.builder()
+                                .label_id(label.get().getId())
+                                .product_id(productId)
+                                .build()
+                );
+            }
         }
+        return sigBuilder.toString();
     }
 }

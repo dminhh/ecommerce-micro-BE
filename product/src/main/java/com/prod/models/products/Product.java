@@ -25,6 +25,8 @@ public class Product {
     @Lob
     @Column(columnDefinition = "TEXT")
     private String description;
+    @Column(name = "signature")
+    private String signature;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
     @Builder.Default
