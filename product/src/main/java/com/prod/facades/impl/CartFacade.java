@@ -99,12 +99,9 @@ public class CartFacade implements ICartFacade {
     @Override
     public ResponseObject<List<CartDTO>> updateCartByUserId(List<CartProductDTO> cartProductDTO, int userId) {
         try {
-            Optional<Cart> cart = cartService.getCartByUserId(userId);
-            if (cart.isEmpty()) {
-                cartService.createCart(Cart.builder()
-                        .user_id(userId)
-                        .build());
-            }
+            Cart cart = cartService.getCartByUserId(userId).isEmpty()? cartService.createCart(Cart.builder()
+                    .user_id(userId)
+                    .build()) : cartService.getCartByUserId(userId).get();
             List<CartDTO> res = new ArrayList<>();
             for (CartProductDTO cartDTO : cartProductDTO) {
                 ChainDataDTO<CartDTO> dto = ChainDataDTO.<CartDTO>builder()
@@ -117,6 +114,7 @@ public class CartFacade implements ICartFacade {
                                         .sizeId(cartDTO.getSizeId())
                                         .build()
                         )
+                        .cartId(cart.getId())
                         .build();
                 Chain<CartDTO> chain = new Chain<CartDTO>()
                         .add(new CheckIfColorExist(colorService))
