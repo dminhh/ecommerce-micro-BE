@@ -50,7 +50,9 @@ public class AuthConfig {
                                 "/swagger-ui/**",
                                 //season
                                 "/api/season/all",
-                                "/api/season/byYear"
+                                "/api/season/byYear",
+                                //RAG
+                                "/api/ques/ask"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

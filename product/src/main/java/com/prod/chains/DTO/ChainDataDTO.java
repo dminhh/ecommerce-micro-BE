@@ -11,6 +11,7 @@ public class ChainDataDTO<T> {
     private String userEmail;
     private int userId;
     private int addressId;
+    private int cartId;
     @Builder.Default
     private boolean success = true;
 

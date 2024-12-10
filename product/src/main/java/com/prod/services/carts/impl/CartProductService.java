@@ -6,6 +6,7 @@ import com.prod.services.carts.ICartProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,9 @@ public class CartProductService implements ICartProductService {
     private CartProductRepository cartProductRepository;
     @Override
     public Cart_Product createCartProduct(Cart_Product cartProduct) {
+        if (cartProduct.getCreate_at() != cartProduct.getUpdate_at()) {
+            cartProduct.setUpdate_at(LocalDateTime.now());
+        }
         return cartProductRepository.save(cartProduct);
     }
 
@@ -33,6 +37,11 @@ public class CartProductService implements ICartProductService {
     @Override
     public List<Cart_Product> getCartProductsByCartId(int cartId) {
         return cartProductRepository.findAll(byCartId(cartId));
+    }
+
+    @Override
+    public Optional<Cart_Product> getCartProductByCartAndCSP(int cartId, int cspId) {
+        return cartProductRepository.findOne(byCartId(cartId).and(byColorSizeProductId(cspId)));
     }
 
     /**

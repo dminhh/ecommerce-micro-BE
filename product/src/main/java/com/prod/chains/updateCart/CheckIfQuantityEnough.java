@@ -15,6 +15,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -30,26 +31,46 @@ public class CheckIfQuantityEnough implements ChainHandler<CartDTO> {
             Optional<Small_Quantity> sm = smallQuantityService.getByCSProductId(chainDataDTO.getValue().getCspId());
             if (sm.isPresent()) {
                 if (sm.get().getQuantity() > chainDataDTO.getValue().getQuantity()) {
-                    Cart_Product cartProduct;
-                    Optional<Cart_Product> cp = cartProductService.getCartProductByCSPId(chainDataDTO.getValue().getCspId());
-                    if (cp.isPresent()) {
-                        cp.get().setQuantity(chainDataDTO.getValue().getQuantity());
-                        cp.get().setUpdate_at(LocalDateTime.now());
-                        cartProduct = cartProductService.createCartProduct(cp.get());
-
+                    CartDTO dto = chainDataDTO.getValue();
+                    List<Cart_Product> cp = cartProductService.getCartProductsByCartId(chainDataDTO.getCartId());
+                    if (!cp.isEmpty()) {
+                        for (Cart_Product c : cp) {
+                            if (c.getColor_size_product_id() == dto.getCspId()) {
+                                c.setQuantity(dto.getQuantity());
+                                c.setUpdate_at(LocalDateTime.now());
+                                cartProductService.createCartProduct(
+                                        Cart_Product.builder()
+                                                .id(c.getId())
+                                                .quantity(dto.getQuantity())
+                                                .color_size_product_id(dto.getCspId())
+                                                .build()
+                                );
+                                dto.setQuantity(c.getQuantity());
+                                dto.setCart_product_id(c.getId());
+                                chainDataDTO.setValue(dto).setSuccess(true);
+                            } else {
+                                Cart_Product cart_product = cartProductService.createCartProduct(
+                                        Cart_Product.builder()
+                                                .quantity(dto.getQuantity())
+                                                .cart_id(chainDataDTO.getCartId())
+                                                .color_size_product_id(dto.getCspId())
+                                                .build()
+                                );
+                                dto.setCart_product_id(cart_product.getId());
+                                chainDataDTO.setValue(dto).setSuccess(true);
+                            }
+                        }
                     } else {
-                        Optional<Cart> cart = cartService.getCartByUserId(chainDataDTO.getUserId());
-                        cartProduct = cartProductService.createCartProduct(
+                        Cart_Product cart_product = cartProductService.createCartProduct(
                                 Cart_Product.builder()
                                         .quantity(chainDataDTO.getValue().getQuantity())
-                                        .cart_id(cart.get().getId())
+                                        .cart_id(chainDataDTO.getCartId())
                                         .color_size_product_id(chainDataDTO.getValue().getCspId())
                                         .build()
                         );
+                        dto.setCart_product_id(cart_product.getId());
+                        chainDataDTO.setValue(dto).setSuccess(true);
                     }
-                    CartDTO cartDTO = chainDataDTO.getValue();
-                    cartDTO.setCart_product_id(cartProduct.getId());
-                    chainDataDTO.setValue(cartDTO).setSuccess(true);
                 } else {
                     chainDataDTO.setMessage("So luong trong kho khong du")
                             .setSuccess(false);
