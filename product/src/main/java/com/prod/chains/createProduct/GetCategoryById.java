@@ -28,6 +28,8 @@ public class GetCategoryById implements ChainHandler<ProductDTO> {
             } else {
                 ProductDTO dto = chainDataDTO.getValue();
                 dto.setCategoryName(_cate.get().getName());
+                chainDataDTO.setValue(dto);
+                chainDataDTO.setSuccess(true);
             }
         }
         return new Chain<>(this);

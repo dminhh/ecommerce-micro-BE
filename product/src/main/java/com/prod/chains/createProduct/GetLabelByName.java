@@ -12,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -22,24 +23,16 @@ public class GetLabelByName implements ChainHandler<ProductDTO> {
     private final ILabelProductService labelProductService;
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if(!chainDataDTO.isSuccess()){
-            return new Chain<>(this);
-        }
-        Optional<Label> _label = labelService.getLabelByName(
-                chainDataDTO.getValue().getLabel().get(0)
-        );
-        if (_label.isPresent()){
-            labelProductService.createLabelProduct(
-                    Label_Product.builder()
-                            .label_id(_label.get().getId())
-                            .product_id(_label.get().getId())
-                            .build()
+        if (chainDataDTO.isSuccess()) {
+            List<Label_Product> labelProducts = labelProductService.getLabelProductsByProductId(
+                    chainDataDTO.getValue().getProductId()
             );
-            chainDataDTO
-                    .setSuccess(true);
-        } else chainDataDTO
-                .setMessage("Khong tim thay label")
-                .setSuccess(false);
+            if (labelProducts.isEmpty()) {
+
+            } else {
+                
+            }
+        }
         return new Chain<>(this);
     }
 }

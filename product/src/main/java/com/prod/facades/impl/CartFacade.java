@@ -5,10 +5,7 @@ import com.prod.DTO.AccountDTO;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.Chain;
 import com.prod.chains.checkQuantityProduct.*;
-import com.prod.chains.updateCart.CheckIfColorExist;
-import com.prod.chains.updateCart.CheckIfProductExist;
-import com.prod.chains.updateCart.CheckIfQuantityEnough;
-import com.prod.chains.updateCart.CheckIfSizeExist;
+import com.prod.chains.updateCart.*;
 import com.prod.facades.DTO.CartDTO;
 import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
@@ -16,26 +13,30 @@ import com.prod.mappers.CartMapper;
 import com.prod.models.carts.Cart;
 import com.prod.models.carts.Cart_Product;
 import com.prod.models.carts.Color_Size_Product;
-import com.prod.models.products.Product;
 import com.prod.services.caches.IEmailSender;
 import com.prod.services.carts.*;
 import com.prod.services.details.IDetailService;
 import com.prod.services.details.IQuantityService;
+import com.prod.services.products.IImageService;
 import com.prod.services.products.IProductService;
+import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
 public class CartFacade implements ICartFacade {
     @Autowired
     private ICartService cartService;
+    @Autowired
+    private IImageService imageService;
     @Autowired
     private ICartProductService cartProductService;
     @Autowired
@@ -56,50 +57,53 @@ public class CartFacade implements ICartFacade {
     private IColorService colorService;
     @Autowired
     private CartMapper cartMapper;
+    @Autowired
+    private ConvertListPage<CartDTO> convertListPage;
 
     @Override
-    public ResponseObject<List<CartDTO>> getCartByUserId(int userId, AccountDTO accountDTO) {
+    public ResponseObject<Page<CartDTO>> getCartByUserId(int userId, AccountDTO accountDTO, int page, int size) {
         try {
             Optional<Cart> cart = cartService.getCartByUserId(userId);
             if (cart.isPresent()) {
                 List<Cart_Product> cspList = cartProductService.getCartProductsByCartId(cart.get().getId());
                 if (cspList == null) {
-                    return ResponseObject.<List<CartDTO>>builder()
+                    return ResponseObject.<Page<CartDTO>>builder()
                             .message("Gio hang trong")
                             .build();
                 } else {
                     List<CartDTO> list = new ArrayList<>();
+                    cspList.sort(Comparator.comparing(Cart_Product::getUpdate_at).reversed());
                     for (Cart_Product csp : cspList) {
                         list.add(alertEmptyQuantity(csp, accountDTO.getEmail()));
                     }
-                    return ResponseObject.<List<CartDTO>>builder()
-                            .data(list)
+                    return ResponseObject.<Page<CartDTO>>builder()
+                            .data(convertListPage.listToPage(list, page, size))
                             .message("Da tim thay gio hang")
                             .isSuccess(true)
                             .build();
                 }
             } else {
-                return ResponseObject.<List<CartDTO>>builder()
+                return ResponseObject.<Page<CartDTO>>builder()
                         .message("Khong tim thay gio hang")
                         .build();
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseObject.<List<CartDTO>>builder()
+            return ResponseObject.<Page<CartDTO>>builder()
                     .message("Get Cart Products By Cart Id - Gap loi server")
                     .build();
         }
     }
 
     @Override
-    public ResponseObject<List<Color_Size_Product>> getCSP(int cartId) {
+    public ResponseObject<Page<Color_Size_Product>> getCSP(int cartId, int page, int size, String sortField, String sortDirection) {
         return null;
     }
 
     @Override
-    public ResponseObject<List<CartDTO>> updateCartByUserId(List<CartProductDTO> cartProductDTO, int userId) {
+    public ResponseObject<Page<CartDTO>> updateCartByUserId(List<CartProductDTO> cartProductDTO, int userId, int page, int size) {
         try {
-            Cart cart = cartService.getCartByUserId(userId).isEmpty()? cartService.createCart(Cart.builder()
+            Cart cart = cartService.getCartByUserId(userId).isEmpty() ? cartService.createCart(Cart.builder()
                     .user_id(userId)
                     .build()) : cartService.getCartByUserId(userId).get();
             List<CartDTO> res = new ArrayList<>();
@@ -119,6 +123,7 @@ public class CartFacade implements ICartFacade {
                 Chain<CartDTO> chain = new Chain<CartDTO>()
                         .add(new CheckIfColorExist(colorService))
                         .add(new CheckIfSizeExist(sizeService))
+                        .add(new GetFirstImageByProdId(imageService))
                         .add(new CheckIfProductExist(cspService, productService))
                         .add(new CheckIfQuantityEnough(smallQuantityService, cartProductService, cartService));
                 chain.execute(dto);
@@ -126,19 +131,19 @@ public class CartFacade implements ICartFacade {
                 else res.add(dto.getValue());
             }
             if (res.isEmpty()) {
-                return ResponseObject.<List<CartDTO>>builder()
+                return ResponseObject.<Page<CartDTO>>builder()
                         .message("Khong the tao gio hang")
                         .build();
             } else {
-                return ResponseObject.<List<CartDTO>>builder()
+                return ResponseObject.<Page<CartDTO>>builder()
                         .isSuccess(true)
                         .message("Cap nhat gio hang thanh cong")
-                        .data(res)
+                        .data(convertListPage.listToPage(res, page, size))
                         .build();
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return ResponseObject.<List<CartDTO>>builder()
+            return ResponseObject.<Page<CartDTO>>builder()
                     .message("Gap loi server")
                     .build();
         }
@@ -160,6 +165,7 @@ public class CartFacade implements ICartFacade {
             Chain<CartDTO> chain = new Chain<CartDTO>()
                     .add(new GetSizeById(sizeService))
                     .add(new GetColorById(colorService))
+                    .add(new GetFirstImageByProdId(imageService))
                     .add(new GetCartProductById(productService, cartProductService))
                     .add(new GetSmallQuantityByCSPId(smallQuantityService, emailSender));
             chain.execute(dataDTO);

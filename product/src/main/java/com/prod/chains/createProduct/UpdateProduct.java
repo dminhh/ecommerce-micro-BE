@@ -34,16 +34,34 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
                 chainDataDTO.setMessage("Khong tim thay san pham")
                         .setSuccess(false);
             else {
-                Detail detail = detailService.getDetailByProductId(_product.get().getId()).get();
-                Quantity quantity = quantityService.getQuantityById(detail.getQuantity_id()).get();
-                int value = quantity.getQuantity();
-                int exist = getTotalQuantity(chainDataDTO.getValue());
-                quantity.setQuantity(value);
-                quantity.setSold(exist - value);
-                quantity.setUpdate_at(LocalDateTime.now());
-                quantityService.createQuantity(quantity);
+                ProductDTO dto = chainDataDTO.getValue();
+                Optional<Detail> detail = detailService.getDetailByProductId(_product.get().getId());
+                if (detail.isPresent()) {
+                    Optional<Quantity> quantity = quantityService.getQuantityById(detail.get().getQuantity_id());
+                    if (quantity.isPresent()) {
+                        Quantity update = changeData(chainDataDTO.getValue(), detail.get(), quantity.get());
+                        dto.setSold(update.getSold());
+                        dto.setStock(update.getQuantity());
+                        chainDataDTO.setValue(dto).setSuccess(true);
+                    } else {
+                        chainDataDTO.setMessage("Khong tim thay so luong san pham trong kho")
+                                .setSuccess(false);
+                    }
+                } else {
+                    chainDataDTO.setMessage("Khong tim thay chi tiet san pham")
+                            .setSuccess(false);
+                }
             }
         }
         return new Chain<>(this);
+    }
+
+    private Quantity changeData(ProductDTO dto, Detail detail, Quantity quantity){
+        detail.setSeason_id(dto.getSeason_id());
+        detail.setCategory_id(dto.getCategory());
+        quantity.setQuantity(getTotalQuantity(dto));
+        quantity.setUpdate_at(LocalDateTime.now());
+        detailService.createDetail(detail);
+        return quantityService.createQuantity(quantity);
     }
 }

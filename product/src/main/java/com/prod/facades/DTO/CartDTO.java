@@ -20,5 +20,6 @@ public class CartDTO {
     private int productId;
     private int colorId;
     private int sizeId;
+    private String imageSrc;
     private int cart_product_id;
 }
