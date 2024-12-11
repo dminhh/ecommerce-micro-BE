@@ -1,9 +1,13 @@
 package com.prod.services.orders.impl;
 
 import com.prod.JPARepositories.orders.OrderRepository;
+import com.prod.models.ENUM.Order_Status;
 import com.prod.models.orders.Order;
+import com.prod.services.ServicePage;
 import com.prod.services.orders.IOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,7 +17,7 @@ import java.util.Optional;
 import static com.prod.JPARepositories.orders.OrderRepository.Specs.*;
 
 @Service
-public class OrderService implements IOrderService {
+public class OrderService extends ServicePage<Order> implements IOrderService {
     @Autowired
     private OrderRepository orderRepository;
     @Override
@@ -30,8 +34,36 @@ public class OrderService implements IOrderService {
     }
 
     @Override
+    public Order updateStatus(Order order) {
+        Order_Status status = Order_Status.valueOf(order.getStatus());
+        if (status == Order_Status.CHO_XAC_NHAN) {
+            status = Order_Status.CHO_VAN_CHUYEN;
+        } else if (status == Order_Status.CHO_VAN_CHUYEN) {
+            status = Order_Status.DANG_GIAO;
+        } else if (status == Order_Status.DANG_GIAO) {
+            status = Order_Status.GIAO_HANG_THANH_CONG;
+        }
+        Order updateOrder = Order.builder()
+                .id(order.getId())
+                .status(status.toString())
+                .total(order.getTotal())
+                .date(order.getDate())
+                .user_id(order.getUser_id())
+                .create_at(order.getCreate_at())
+                .update_at(LocalDateTime.now())
+                .build();
+        return orderRepository.save(updateOrder);
+    }
+
+    @Override
     public List<Order> getOrders() {
         return orderRepository.findAll();
+    }
+
+    @Override
+    public Page<Order> getPageOrders(int page, int size) {
+        Pageable pageable = getPage(page, size, "desc", "date");
+        return orderRepository.findAll(pageable);
     }
 
     @Override

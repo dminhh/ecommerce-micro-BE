@@ -12,4 +12,6 @@ public interface IOrderFacade {
     BillDTO updateBill(BillDTO billDTO);
     Page<OrderDTO> getOrdersByUserId(int userId, int page, int limit);
     Page<BillDTO> getBillsByUserId(int userId, int page, int limit);
+    OrderDTO changeStatus(OrderDTO orderDTO);
+    Page<OrderDTO> getAllOrders(int page, int limit);
 }

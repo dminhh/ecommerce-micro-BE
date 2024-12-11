@@ -1,19 +1,27 @@
 package com.prod.chains.DTO;
 
+import com.prod.models.ENUM.Order_Status;
 import lombok.Builder;
 import lombok.Data;
 
 @Data
 @Builder
 public class ChainDataDTO<T> {
+    //chain
     private T value;
     private String message;
-    private String userEmail;
-    private int userId;
-    private int addressId;
-    private int cartId;
     @Builder.Default
     private boolean success = true;
+    //user
+    private int userId;
+    private String userEmail;
+    private String userName;
+    private int addressId;
+    private String address;
+    //order
+    private String orderStatus;
+    //cart
+    private int cartId;
 
     public ChainDataDTO<T> setMessage(String message) {
         this.message = message;

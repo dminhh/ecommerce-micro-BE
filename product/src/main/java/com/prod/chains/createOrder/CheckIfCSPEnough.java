@@ -4,11 +4,13 @@ import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.facades.DTO.CSPCartDTO;
+import com.prod.models.ENUM.Order_Status;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.services.carts.ISmallQuantityService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -23,8 +25,11 @@ public class CheckIfCSPEnough implements ChainHandler<CSPCartDTO> {
             if (smallQuantity.isPresent()){
                 int quantity = smallQuantity.get().getQuantity();
                 if (quantity > dto.getQuantity()){
-                    //da thuc hien cap nhat
-                    smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
+                    if (Objects.equals(chainDataDTO.getOrderStatus(), Order_Status.CHO_XAC_NHAN.toString())){
+                        smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
+                        chainDataDTO.setOrderStatus(Order_Status.CHO_VAN_CHUYEN.toString());
+                    } else
+                        chainDataDTO.setOrderStatus(Order_Status.CHO_XAC_NHAN.toString());
                     chainDataDTO.setSuccess(true);
                 } else {
                     chainDataDTO

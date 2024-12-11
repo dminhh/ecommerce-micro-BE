@@ -21,8 +21,7 @@ public class Order {
     private int id;
     private int user_id;
     @Builder.Default
-    @Enumerated(EnumType.STRING)
-    private Order_Status status = Order_Status.DANG_XU_LY;
+    private String status = Order_Status.CHO_XAC_NHAN.toString();
     private long total;
     private LocalDateTime date;
     @Builder.Default
