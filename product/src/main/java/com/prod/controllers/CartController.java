@@ -11,6 +11,7 @@ import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,35 +25,55 @@ public class CartController extends Controller<CartDTO> {
     private ICartFacade cartFacade;
 
     @GetMapping("/getCart")
-    public ResponseEntity<ResponseObject<List<CartDTO>>> getCart(HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<CartDTO>>> getCart(@RequestParam(defaultValue = "1") int page,
+                                                                 @RequestParam(defaultValue = "10") int size,
+                                                                 HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             AccountDTO accountDTO = getAccount(request);
             if (userDTO == null) {
-                return notFoundUser();
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<CartDTO>>builder()
+                                .message(NOT_FOUND_USER)
+                                .build()
+                );
             } else {
-                ResponseObject<List<CartDTO>> res = cartFacade.getCartByUserId(userDTO.getId(), accountDTO);
+                ResponseObject<Page<CartDTO>> res = cartFacade.getCartByUserId(userDTO.getId(), accountDTO, page, size);
                 return ResponseEntity.ok().body(res);
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorsP();
         }
     }
 
+    private ResponseEntity<ResponseObject<Page<CartDTO>>> serverErrorsP() {
+        return ResponseEntity.badRequest().body(
+                ResponseObject.<Page<CartDTO>>builder()
+                        .message(SERVER_ERROR)
+                        .build()
+        );
+    }
+
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<List<CartDTO>>> updateCart(@RequestBody List<CartProductDTO> cartProductDTO,
+    public ResponseEntity<ResponseObject<Page<CartDTO>>> updateCart(@RequestParam(defaultValue = "1") int page,
+                                                                    @RequestParam(defaultValue = "10") int size,
+                                                                    @RequestBody List<CartProductDTO> cartProductDTO,
                                                                            HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) {
-                return notFoundUser();
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<CartDTO>>builder()
+                                .message(NOT_FOUND_USER)
+                                .build()
+                );
             } else {
-                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId()));
+                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId(), page, size));
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            return serverErrors();
+            return serverErrorsP();
         }
     }
 

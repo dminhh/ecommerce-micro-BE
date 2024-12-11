@@ -1,5 +1,6 @@
 package com.prod.facades.impl;
 
+import com.common.utils.ConvertJson;
 import com.prod.chains.Chain;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.createOrder.*;
@@ -46,6 +47,8 @@ public class OrderFacade implements IOrderFacade {
     private IColorSizeProductService cspService;
     @Autowired
     private IBillService billService;
+    @Autowired
+    private ConvertJson convertJson;
     @Override
     public void createOrder(OrderDTO orderDTO) {
         Order order = orderService.createOrder(

@@ -16,14 +16,13 @@ public class OrderProducer {
 
     public void send(String key, Object obj) {
         try {
-            String type = obj.getClass().getSimpleName().toLowerCase();
             String value = convertJson.convertToJson(obj);
-            switch (type){
-                case "order" -> {
-                    kafkaTemplate.send(type + "-topic", key, value);
+            switch (key){
+                case "create-order" -> {
+                    kafkaTemplate.send("order-topic", key, value);
                 }
                 default -> {
-                    log.error("Topic {} khong hop le", type);
+                    log.error("Topic {} khong hop le", key);
                 }
             }
         } catch (Exception e){

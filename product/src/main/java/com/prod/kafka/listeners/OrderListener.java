@@ -34,13 +34,15 @@ public class OrderListener {
             String key = record.key();
             String value = record.value();
             if (Objects.equals(key, "create-order")) {
+                log.info("Received message: {} - {}", key, value);
                 OrderDTO orderDTO = convertJson.convertFromJson(value, OrderDTO.class);
                 orderFacade.createOrder(orderDTO);
             }
+            ack.acknowledge();
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            log.error(e.getMessage());
+            ack.acknowledge();
         }
-        ack.acknowledge();
     }
 
 }

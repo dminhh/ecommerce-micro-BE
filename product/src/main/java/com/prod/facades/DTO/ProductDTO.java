@@ -1,5 +1,6 @@
 package com.prod.facades.DTO;
 
+import com.prod.validators.LabelValid;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,7 @@ public class ProductDTO {
     private int sold;
     private String description;
     //label
+    @LabelValid
     private List<String> label;
     //category
     private int category;

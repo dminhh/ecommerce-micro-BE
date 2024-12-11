@@ -14,6 +14,7 @@ public interface IImageService {
     List<Image> createImages(List<Image> images);
     //get
     Optional<Image> getImageById(int id);
+    Optional<Image> getImageByProdIdAndType(int productId, Type_Image typeImage);
     List<Image> getImagesByType(Type_Image typeImage);
     List<Image> getImagesByProductId(int productId);
     Image updateImageByProductId(int id, Image image);

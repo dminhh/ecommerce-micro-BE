@@ -32,6 +32,11 @@ public class ImageService implements IImageService {
     }
 
     @Override
+    public Optional<Image> getImageByProdIdAndType(int productId, Type_Image typeImage) {
+        return imageRepository.findOne(byProductId(productId).and(byType(typeImage)));
+    }
+
+    @Override
     public List<Image> getImagesByType(Type_Image typeImage) {
         return imageRepository.findAll(byType(typeImage));
     }

@@ -2,6 +2,7 @@ package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
+import com.prod.DTO.AccountDTO;
 import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.BillDTO;
 import com.prod.facades.DTO.OrderDTO;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/order/api")
+@RequestMapping("/api/order")
 @Slf4j
 public class OrderController extends Controller<OrderDTO> {
     @Autowired
@@ -26,13 +27,18 @@ public class OrderController extends Controller<OrderDTO> {
     private ConvertJson convertJson;
     @Autowired
     private IOrderFacade orderFacade;
-    @PostMapping("/createInCart")
+    @PostMapping("/create")
     public ResponseEntity<ResponseObject<String>> createOrder(@RequestBody OrderDTO orderDto,
                                                               HttpServletRequest request) {
         try {
             UserDTO user = getUser(request);
+            AccountDTO accountDTO = getAccount(request);
             if (user == null)
                 return notFoundUser();
+            orderDto.setUser_id(user.getId());
+            orderDto.setUser_email(accountDTO.getEmail());
+            //set cung
+            orderDto.setAddress_id(1);
             orderProducer.send("create-order", convertJson.convertToJson(orderDto));
             return ResponseEntity.ok().body(
                     ResponseObject.<String>builder()
