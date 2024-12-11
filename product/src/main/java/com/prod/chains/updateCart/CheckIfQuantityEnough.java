@@ -43,14 +43,10 @@ public class CheckIfQuantityEnough implements ChainHandler<CartDTO> {
                                     chainDataDTO.setValue(updateDto).setSuccess(true);
                                     break;
                                 }
-//                                else if (_cart_product.isPresent()) {
-//                                    CartDTO createDto = createCartProduct(chainDataDTO);
-//                                    chainDataDTO.setValue(createDto).setSuccess(true);
-//                                    break;
-//                                }
                             } else {
                                 CartDTO createDto = createCartProduct(chainDataDTO);
                                 chainDataDTO.setValue(createDto).setSuccess(true);
+                                break;
                             }
                         }
                     } else {
