@@ -2,10 +2,7 @@ package com.infor.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
-import com.infor.DTO.ChangeUserDTO;
-import com.infor.DTO.InfoInputDTO;
-import com.infor.DTO.ReqUserDTO;
-import com.infor.DTO.UserListDTO;
+import com.infor.DTO.*;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
@@ -282,16 +279,46 @@ public class UserController {
     }
 
     @PostMapping("/change/avt")
-    public ResponseEntity<ResponseObject<User>> changeAvatarInfo(
-            @RequestParam("file") MultipartFile file
-    ) {
+    public ResponseEntity<ResponseObject<Object>> changeAvatarInfo(
+//            @RequestParam("file") MultipartFile file
+            HttpServletRequest httpServletRequest,
+            @RequestBody ChangeAvtDTO request
+            ) {
         try {
 //            = file.getOriginalFilename();
 //           String avtUrl =
-            return null;
+            String authHeader = httpServletRequest.getHeader("Authorization");
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            log.info("account, {}" , accountId);
+            ResponseObject<Object> dataOutput = ResponseObject.builder().build();
+            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
+            if (user.isPresent()) {
+
+                user.get().setAvt(request.getUrlAvatar());
+
+                try {
+                    userService.changeUser(user.get());
+                    dataOutput.setData(null);
+                    dataOutput.setSuccess(true);
+                    dataOutput.setMessage("Cập nhật thông tin thành công");
+                    return ResponseEntity.ok(dataOutput);
+                }catch(Exception e){
+                    log.error(e.getMessage());
+                    dataOutput.setData(null);
+                    dataOutput.setSuccess(true);
+                    dataOutput.setMessage("Cập nhật thông tin thất bại");
+                    return ResponseEntity.badRequest().body(dataOutput);
+                }
+
+
+
+            } else {
+                dataOutput.setMessage("Khong tim thay tai khoan");
+                return ResponseEntity.badRequest().body(dataOutput);
+            }
         } catch (Exception e){
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<User>builder()
+                    ResponseObject.<Object>builder()
                             .message("Gap loi server")
                             .build()
             );

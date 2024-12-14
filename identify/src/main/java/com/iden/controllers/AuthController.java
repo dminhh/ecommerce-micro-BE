@@ -11,14 +11,11 @@ import com.iden.models.Account;
 import com.iden.models.ENUM.ERole;
 import com.iden.models.Role;
 import com.iden.services.*;
-import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -321,7 +318,7 @@ public class AuthController {
             ERole eRole;
             Role  role;
             if (inputDTO.getRole() == null) {
-                eRole = ERole.CUSTOMER;
+                eRole = ERole.USER;
                 role=roleService.getRoleByName(eRole.name());
             } else {
                 eRole = ERole.valueOf(inputDTO.getRole());

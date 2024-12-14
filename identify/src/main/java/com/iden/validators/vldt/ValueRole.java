@@ -12,8 +12,8 @@ public class ValueRole implements ConstraintValidator<IValueRole, String> {
     @Override
     public boolean isValid(String s, ConstraintValidatorContext constraintValidatorContext) {
         List<String> list = new ArrayList<>();
-        list.add(ERole.OWNER.toString());
-        list.add(ERole.CUSTOMER.toString());
+        list.add(ERole.ADMIN.toString());
+        list.add(ERole.USER.toString());
         return list.contains(s);
     }
 }
