@@ -1,6 +1,7 @@
 package com.prod.services.orders;
 
 import com.prod.models.orders.Order;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,7 +14,9 @@ public interface IOrderService {
     Order createOrder(Order order);
     //get
     Optional<Order> getOrderById(int id);
+    Order updateStatus(Order order);
     List<Order> getOrders();
+    Page<Order> getPageOrders(int page, int size);
     List<Order> getOrdersByUserId(int userId);
     List<Order> getOrdersByStatus(String orderStatus);
     List<Order> getOrdersByDate(LocalDateTime dateTime);

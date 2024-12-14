@@ -1,9 +1,9 @@
 package com.prod.facades.impl;
 
-import com.common.utils.ConvertJson;
 import com.prod.chains.Chain;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.createOrder.*;
+import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.facades.DTO.BillDTO;
 import com.prod.facades.DTO.CSPCartDTO;
 import com.prod.facades.DTO.OrderDTO;
@@ -12,12 +12,11 @@ import com.prod.facades.IOrderFacade;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
-import com.prod.services.carts.ICartProductService;
-import com.prod.services.carts.IColorSizeProductService;
-import com.prod.services.carts.ISmallQuantityService;
+import com.prod.services.carts.*;
 import com.prod.services.orders.IBillService;
 import com.prod.services.orders.IOrderProductService;
 import com.prod.services.orders.IOrderService;
+import com.prod.services.products.IImageService;
 import com.prod.services.products.IProductService;
 import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +32,7 @@ import java.util.Optional;
 @Service
 @Slf4j
 public class OrderFacade implements IOrderFacade {
+    private static final String ECOMMERCE_EMAIL = "montoan01102002@gmail.com";
     @Autowired
     private IOrderService orderService;
     @Autowired
@@ -46,9 +46,13 @@ public class OrderFacade implements IOrderFacade {
     @Autowired
     private IColorSizeProductService cspService;
     @Autowired
+    private IColorService colorService;
+    @Autowired
+    private ISizeService sizeService;
+    @Autowired
     private IBillService billService;
     @Autowired
-    private ConvertJson convertJson;
+    private IImageService imageService;
     @Override
     public void createOrder(OrderDTO orderDTO) {
         Order order = orderService.createOrder(
@@ -67,13 +71,23 @@ public class OrderFacade implements IOrderFacade {
                             .order_id(order.getId())
                             .build())
                     .addressId(orderDTO.getAddress_id())
-                    .userId(orderDTO.getUser_id())
+                    .address(orderDTO.getAddress_name())
+                    .userName(orderDTO.getUser_name())
                     .userEmail(orderDTO.getUser_email())
+                    .userId(orderDTO.getUser_id())
                     .build();
             Chain<CSPCartDTO> chain = new Chain<CSPCartDTO>()
                     .add(new GetCartCSPById(cartProductService))
                     .add(new GetCSPById(cspService))
-                    .add(new GetProductById(productService))
+                    .add(GetColorSizeByCSP.builder()
+                            .colorService(colorService)
+                            .sizeService(sizeService)
+                            .cspService(cspService)
+                            .build())
+                    .add(GetProductById.builder()
+                            .imageService(imageService)
+                            .productService(productService)
+                            .build())
                     .add(new CheckIfCSPEnough(smallQuantityService))
                     .add(new CreateOrderProductIfTrue(orderProductService));
             chain.execute(data);
@@ -119,7 +133,7 @@ public class OrderFacade implements IOrderFacade {
         for (Order order : orders) {
             List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(order.getId());
             List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
-            orderProducts.stream().forEach(orderProduct -> {
+            orderProducts.forEach(orderProduct -> {
                 orderProductDTOS.add(
                         OrderProductDTO.builder()
                                 .cart_product_id(orderProduct.getCart_product_id())
@@ -156,5 +170,84 @@ public class OrderFacade implements IOrderFacade {
         }
         ConvertListPage<BillDTO> convertListPage = new ConvertListPage<>();
         return convertListPage.listToPage(res, page, limit);
+    }
+
+    @Override
+    public OrderDTO changeStatus(OrderDTO orderDTO) {
+        if (orderDTO.getId() <= 0) {
+            return null;
+        } else {
+            Optional<Order> order = orderService.getOrderById(orderDTO.getId());
+            if (order.isPresent()) {
+                Order updateOrder = orderService.updateStatus(order.get());
+                orderDTO.setStatus(updateOrder.getStatus().toString());
+                return orderDTO;
+            }
+            else return null;
+        }
+    }
+
+    @Override
+    public Page<OrderDTO> getAllOrders(int page, int limit) {
+        ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
+        List<Order> orders = orderService.getPageOrders(page, limit).getContent();
+        List<OrderDTO> res = new ArrayList<>();
+        for (Order order : orders) {
+            //setup user
+            //setup order
+            List<OrderProductDTO> orderProductDTOS = setupListOrderProductDTO(order.getId());
+            ChainDataDTO<OrderDTO> dto = ChainDataDTO.<OrderDTO>builder()
+                    .value(OrderDTO.builder()
+                            //order
+                            .id(order.getId())
+                            .status(order.getStatus().toString())
+                            //user
+                            .user_id(order.getUser_id())
+                            //products
+                            .products(orderProductDTOS)
+                            .build())
+                    //them email de thong bao
+                    .userEmail(ECOMMERCE_EMAIL)
+                    .build();
+            Chain<OrderDTO> chain = new Chain<OrderDTO>()
+                    .add(GetProductByOrderProduct.builder()
+                            //get order product
+                            //get product
+                            .productService(productService)
+                            .cartProductService(cartProductService)
+                            .colorService(colorService)
+                            .sizeService(sizeService)
+                            .cspService(cspService)
+                            .imageService(imageService)
+                            .build());
+            chain.execute(dto);
+            if (!dto.isSuccess()) {
+                log.error(dto.getMessage());
+            } else {
+                List<OrderProductDTO> products = dto.getValue().getProducts();
+                dto.getValue().setTotal(getTotal(products));
+                res.add(dto.getValue());
+            }
+        }
+        return convertListPage.listToPage(res, page, limit);
+    }
+    private List<OrderProductDTO> setupListOrderProductDTO(int id) {
+        List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
+        List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
+        orderProducts.forEach(orderProduct -> {
+            orderProductDTOS.add(
+                    OrderProductDTO.builder()
+                            .cart_product_id(orderProduct.getCart_product_id())
+                            .build()
+            );
+        });
+        return orderProductDTOS;
+    }
+    private long getTotal(List<OrderProductDTO> orderProducts) {
+        long res = 0;
+        for (OrderProductDTO op : orderProducts) {
+            res += op.getPrice() * op.getQuantity();
+        }
+        return res;
     }
 }

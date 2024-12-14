@@ -1,5 +1,6 @@
 package com.prod.facades.DTO;
 
+import com.prod.models.ENUM.Order_Status;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,13 +11,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CSPCartDTO {
+    //cart product
     private int cart_product_id;
     private int quantity;
     private int csp_id;
-    private int cart_id;
+    //product
     private int product_id;
     private String name;
     private long price;
+    private String image;
+    private String color;
+    private String size;
+    //cart
+    private int cart_id;
     private int order_id;
-    private int small_quantity_id;
 }

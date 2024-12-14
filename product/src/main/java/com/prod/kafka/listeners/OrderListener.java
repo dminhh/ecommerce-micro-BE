@@ -7,7 +7,6 @@ import com.prod.kafka.consumers.MessageConsumer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.annotation.PartitionOffset;
 import org.springframework.kafka.annotation.TopicPartition;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,7 @@ public class OrderListener {
             topicPartitions = {
                     @TopicPartition(
                             topic = "order-topic",
-                            partitionOffsets = @PartitionOffset(partition = "0", initialOffset = "0")
+                            partitions = "0"
                     )
             }
     )
