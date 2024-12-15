@@ -41,7 +41,7 @@ public class Address {
     @Column(columnDefinition = "TEXT")
 //    Nguoi nhan hang
     private String  consignee;
-    private boolean is_default;
+    private boolean isDefault;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();
     @Builder.Default

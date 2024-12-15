@@ -298,9 +298,9 @@ public class AddressController {
                 List<Address> addressesUpdate = new ArrayList<>();
                 for (Address address : addresses) {
                     if (address.getId() != Integer.parseInt(addressId)) {
-                        address.set_default(false);
+                        address.setDefault(false);
                     } else {
-                        address.set_default(true);
+                        address.setDefault(true);
                     }
                     addressesUpdate.add(address);
                 }
