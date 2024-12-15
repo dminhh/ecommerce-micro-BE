@@ -4,6 +4,7 @@ import com.prod.chains.Chain;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.createOrder.*;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
+import com.prod.chains.getOrders.GetUserDetail;
 import com.prod.facades.DTO.BillDTO;
 import com.prod.facades.DTO.CSPCartDTO;
 import com.prod.facades.DTO.OrderDTO;
@@ -53,6 +54,7 @@ public class OrderFacade implements IOrderFacade {
     private IBillService billService;
     @Autowired
     private IImageService imageService;
+
     @Override
     public void createOrder(OrderDTO orderDTO) {
         Order order = orderService.createOrder(
@@ -70,7 +72,7 @@ public class OrderFacade implements IOrderFacade {
                             .cart_product_id(dto.getCart_product_id())
                             .order_id(order.getId())
                             .build())
-                    .addressId(orderDTO.getAddress_id())
+                    .phone(orderDTO.getPhone())
                     .address(orderDTO.getAddress_name())
                     .userName(orderDTO.getUser_name())
                     .userEmail(orderDTO.getUser_email())
@@ -103,27 +105,33 @@ public class OrderFacade implements IOrderFacade {
         orderService.createOrder(order);
         billService.createBill(
                 Bill.builder()
-                        .address_id(orderDTO.getAddress_id())
+                        .address(orderDTO.getAddress_name())
+                        .phone(orderDTO.getPhone())
+                        .user(orderDTO.getUser_name())
                         .order_id(order.getId())
                         .build()
         );
     }
 
     @Override
-    public BillDTO updateBill(BillDTO billDTO){
+    public BillDTO updateBill(BillDTO billDTO) {
         Bill nBill = billService.createBill(
                 Bill.builder()
                         .id(billDTO.getId())
                         .update_at(LocalDateTime.now())
-                        .address_id(billDTO.getAddress_id())
+                        .address(billDTO.getAddress())
+                        .phone(billDTO.getPhone())
+                        .user(billDTO.getUser())
                         .build()
         );
         return BillDTO.builder()
-                        .id(nBill.getId())
-                        .order_id(nBill.getOrder_id())
-                        .bill_status(billDTO.getBill_status())
-                        .address_id(nBill.getAddress_id())
-                        .build();
+                .id(nBill.getId())
+                .order_id(nBill.getOrder_id())
+                .bill_status(billDTO.getBill_status())
+                .address(billDTO.getAddress())
+                .phone(billDTO.getPhone())
+                .user(billDTO.getUser())
+                .build();
     }
 
     @Override
@@ -145,7 +153,11 @@ public class OrderFacade implements IOrderFacade {
                     OrderDTO.builder()
                             .id(order.getId())
                             .user_id(order.getUser_id())
-                            .address_id(bill.get().getAddress_id())
+                            .user_name(bill.isPresent() ? bill.get().getUser    () : "")
+                            .phone(bill.isPresent() ? bill.get().getPhone() : "")
+                            .address_name(bill.isPresent() ? bill.get().getAddress() : "")
+                            .total(order.getTotal())
+                            .status(order.getStatus())
                             .products(orderProductDTOS)
                             .build()
             );
@@ -163,7 +175,10 @@ public class OrderFacade implements IOrderFacade {
             bill.ifPresent(value -> res.add(
                     BillDTO.builder()
                             .order_id(order.getId())
-                            .address_id(value.getAddress_id())
+                            .user(value.getUser())
+                            .phone(value.getPhone())
+                            .address(value.getAddress())
+                            .id(value.getId())
                             .bill_status(value.getStatus().toString())
                             .build()
             ));
@@ -180,10 +195,9 @@ public class OrderFacade implements IOrderFacade {
             Optional<Order> order = orderService.getOrderById(orderDTO.getId());
             if (order.isPresent()) {
                 Order updateOrder = orderService.updateStatus(order.get());
-                orderDTO.setStatus(updateOrder.getStatus().toString());
+                orderDTO.setStatus(updateOrder.getStatus());
                 return orderDTO;
-            }
-            else return null;
+            } else return null;
         }
     }
 
@@ -200,7 +214,7 @@ public class OrderFacade implements IOrderFacade {
                     .value(OrderDTO.builder()
                             //order
                             .id(order.getId())
-                            .status(order.getStatus().toString())
+                            .status(order.getStatus())
                             //user
                             .user_id(order.getUser_id())
                             //products
@@ -219,6 +233,9 @@ public class OrderFacade implements IOrderFacade {
                             .sizeService(sizeService)
                             .cspService(cspService)
                             .imageService(imageService)
+                            .build())
+                    .add(GetUserDetail.builder()
+                            .billService(billService)
                             .build());
             chain.execute(dto);
             if (!dto.isSuccess()) {
@@ -231,6 +248,7 @@ public class OrderFacade implements IOrderFacade {
         }
         return convertListPage.listToPage(res, page, limit);
     }
+
     private List<OrderProductDTO> setupListOrderProductDTO(int id) {
         List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
         List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
@@ -243,6 +261,7 @@ public class OrderFacade implements IOrderFacade {
         });
         return orderProductDTOS;
     }
+
     private long getTotal(List<OrderProductDTO> orderProducts) {
         long res = 0;
         for (OrderProductDTO op : orderProducts) {

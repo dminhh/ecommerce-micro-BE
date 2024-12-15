@@ -46,13 +46,14 @@ public class ProductService extends ServicePage<Product> implements IProductServ
     @Override
     public Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection) {
         Set<String> keys = new HashSet<>(Arrays.asList(key.split(" ")));
+        StringBuilder sb = new StringBuilder();
+        keys.forEach(k -> sb.append(k).append(" "));
+        key = sb.toString().trim();
         Specification<Product> productSpecification = Specification.where(null);
-        for (String k : keys) {
-            Specification<Product> keySpecs = Specification.where(byTitle(k)
-                    .or(byKey(k))
-                    .or(byDesLike(k)));
-            productSpecification = productSpecification.or(keySpecs);
-        }
+            Specification<Product> keySpecs = Specification.where(
+//                    byTitle(k)
+                    byKey(key))
+                    .or(byDesLike(key));
         Pageable pageable = getPage(page, size, sortDirection, "id");
         return productRepository.findAll(productSpecification, pageable);
     }

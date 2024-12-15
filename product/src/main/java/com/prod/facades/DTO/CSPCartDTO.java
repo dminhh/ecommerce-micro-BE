@@ -1,6 +1,5 @@
 package com.prod.facades.DTO;
 
-import com.prod.models.ENUM.Order_Status;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

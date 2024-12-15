@@ -20,7 +20,10 @@ public class Bill {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
     private int order_id;
-    private int address_id;
+    //nguoi nhan
+    private String user;
+    private String address;
+    private String phone;
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private Bill_Status status = Bill_Status.CHUA_THANH_TOAN;

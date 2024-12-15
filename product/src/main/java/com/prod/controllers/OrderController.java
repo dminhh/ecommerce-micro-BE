@@ -35,8 +35,6 @@ public class OrderController extends Controller<OrderDTO> {
                 return notFoundUser();
             orderDto.setUser_id(user.getId());
             orderDto.setUser_email(accountDTO.getEmail());
-            //set cung
-            orderDto.setAddress_id(1);
             orderProducer.send("create-order", orderDto);
             return ResponseEntity.ok().body(
                     ResponseObject.<String>builder()

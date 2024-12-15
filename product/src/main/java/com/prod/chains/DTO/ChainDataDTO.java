@@ -16,8 +16,8 @@ public class ChainDataDTO<T> {
     private int userId;
     private String userEmail;
     private String userName;
-    private int addressId;
     private String address;
+    private String phone;
     //order
     private String orderStatus;
     //cart
