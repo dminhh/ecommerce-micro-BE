@@ -12,8 +12,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 
@@ -46,9 +45,14 @@ public class ProductService extends ServicePage<Product> implements IProductServ
 
     @Override
     public Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection) {
-        Specification<Product> productSpecification = Specification.where(byKey(key))
-                .or(byTitleLike(key))
-                .or(byDesLike(key));
+        Set<String> keys = new HashSet<>(Arrays.asList(key.split(" ")));
+        Specification<Product> productSpecification = Specification.where(null);
+        for (String k : keys) {
+            Specification<Product> keySpecs = Specification.where(byTitle(k)
+                    .or(byKey(k))
+                    .or(byDesLike(k)));
+            productSpecification = productSpecification.or(keySpecs);
+        }
         Pageable pageable = getPage(page, size, sortDirection, "id");
         return productRepository.findAll(productSpecification, pageable);
     }

@@ -26,9 +26,13 @@ public interface ProductRepository extends JpaRepository<Product, Integer>,
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.like(root.get("title"), title);
         }
-        static Specification<Product> byKey(String key) {
+        static Specification<Product> byKeyLike(String key) {
             return (root, query, criteriaBuilder)
                     -> criteriaBuilder.like(root.get("signature"),"%" + key + "%");
+        }
+        static Specification<Product> byKey(String key) {
+            return (root, query, criteriaBuilder)
+                    -> criteriaBuilder.equal(root.get("signature"), key);
         }
         static Specification<Product> byTitleLike(String key) {
             return (root, query, criteriaBuilder)

@@ -132,12 +132,15 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/find")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> findProduct(@RequestParam(defaultValue = "1") int page,
                                                                         @RequestParam(defaultValue = "10") int limit,
+                                                                        @RequestParam(defaultValue = "0") int category,
+                                                                        @RequestParam(defaultValue = "0") int season,
+                                                                        @RequestParam(defaultValue = "") List<Integer> label,
                                                                         @RequestParam(defaultValue = "product_id") String sortField,
                                                                         @RequestParam(defaultValue = "incr") String sortDirection,
                                                                         @RequestParam String key) {
         try {
             return ResponseEntity.ok().body(
-                    productFacade.findProduct(key, page, limit, sortField, sortDirection)
+                    productFacade.findProduct(key, category, season, label, page, limit, sortField, sortDirection)
             );
         } catch (Exception e) {
             return serverErrorP();
