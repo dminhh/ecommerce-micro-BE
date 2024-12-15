@@ -22,4 +22,6 @@ public class AddressResponseDTO {
     private String consignee;
     private String user_id;
     private String phone;
+    private boolean is_default;
+
 }

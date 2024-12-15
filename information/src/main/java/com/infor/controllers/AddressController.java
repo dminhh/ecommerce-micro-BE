@@ -325,7 +325,7 @@ public class AddressController {
                 return ResponseEntity.ok().body(ResponseObject.<String>builder()
                         .data(null)
                         .isSuccess(false)
-                        .message("Cập nhật tất bại")
+                        .message("Cập nhật thất bại")
                         .build());
             }
         } catch (Exception e) {
