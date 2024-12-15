@@ -23,10 +23,10 @@ public class OrderDTO {
     private String user_name;
     @JsonProperty("user_email")
     private String user_email;
-    @JsonProperty("address_id")
-    private int address_id;
     @JsonProperty("address_name")
     private String address_name;
+    @JsonProperty("phone")
+    private String phone;
     //products
     @JsonProperty("products")
     @ProductInOrder

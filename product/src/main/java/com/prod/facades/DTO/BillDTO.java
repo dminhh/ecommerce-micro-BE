@@ -11,7 +11,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class BillDTO {
     private int id;
-    private int address_id;
+    private String phone;
+    private String address;
+    private String user;
     private String bill_status;
     private int order_id;
 }
