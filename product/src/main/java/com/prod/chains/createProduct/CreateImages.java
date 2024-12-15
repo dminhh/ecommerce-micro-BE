@@ -25,25 +25,29 @@ public class CreateImages implements ChainHandler<ProductDTO> {
             ProductDTO dto = chainDataDTO.getValue();
             List<Image> images = imageService.getImagesByProductId(dto.getProductId());
             List<ImageDTO> res = new ArrayList<>();
-            if (images.isEmpty()) {
-                chainDataDTO.getValue().getImages().forEach(
-                        i -> {
-                            res.add(createImage(i, dto.getProductId()));
-                        }
-                );
-                chainDataDTO.setSuccess(true);
-            } else {
-                for (Image image : images) {
-                    for (ImageDTO imageDTO : dto.getImages()) {
-                        if (imageDTO.getName().equals(image.getName()) &&
-                                imageDTO.getTypeImage().equals(image.getType())) {
-                            res.add(updateImage(image, imageDTO.getUrl()));
-                        } else {
-                            res.add(createImage(imageDTO, dto.getProductId()));
-                        }
-                    }
-                }
+            if (!images.isEmpty()) {
+                imageService.deleteImageByProductId(dto.getProductId());
             }
+            chainDataDTO.getValue().getImages().forEach(
+                    i -> {
+                        res.add(createImage(i, dto.getProductId()));
+                    }
+            );
+            chainDataDTO.setSuccess(true);
+//            else {
+//                for (Image image : images) {
+//                    for (ImageDTO imageDTO : dto.getImages()) {
+//                        if (imageDTO.getName().equals(image.getName()) &&
+//                                imageDTO.getTypeImage().equals(image.getType())) {
+//                            res.add(updateImage(image, imageDTO.getUrl()));
+//                        } else {
+//                            res.add(createImage(imageDTO, dto.getProductId()));
+//                        }
+//                        images.remove(image);
+//                        dto.getImages().remove(imageDTO);
+//                    }
+//                }
+//            }
             if (!res.isEmpty()) {
                 dto.setImages(res);
                 chainDataDTO.setValue(dto).setSuccess(true);
@@ -71,14 +75,14 @@ public class CreateImages implements ChainHandler<ProductDTO> {
                 .build();
     }
 
-    private ImageDTO updateImage(Image image, String src){
-        image.setSrc(src);
-        image.setUpdate_at(LocalDateTime.now());
-        Image newImage = imageService.createImage(image);
-        return ImageDTO.builder()
-                .url(newImage.getSrc())
-                .name(newImage.getName())
-                .typeImage(newImage.getType())
-                .build();
-    }
+//    private ImageDTO updateImage(Image image, String src){
+//        image.setSrc(src);
+//        image.setUpdate_at(LocalDateTime.now());
+//        Image newImage = imageService.createImage(image);
+//        return ImageDTO.builder()
+//                .url(newImage.getSrc())
+//                .name(newImage.getName())
+//                .typeImage(newImage.getType())
+//                .build();
+//    }
 }

@@ -56,4 +56,9 @@ public class ImageService implements IImageService {
     public void deleteImageById(int id) {
         imageRepository.deleteById(id);
     }
+
+    @Override
+    public void deleteImageByProductId(int id) {
+        imageRepository.deleteAll(getImagesByProductId(id));
+    }
 }

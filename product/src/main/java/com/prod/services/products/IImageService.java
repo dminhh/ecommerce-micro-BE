@@ -19,5 +19,6 @@ public interface IImageService {
     List<Image> getImagesByProductId(int productId);
     Image updateImageByProductId(int id, Image image);
     void deleteImageById(int id);
+    void deleteImageByProductId(int id);
 
 }

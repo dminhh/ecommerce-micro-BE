@@ -282,9 +282,24 @@ public class ProductFacade implements IProductFacade {
     }
 
     @Override
-    public ResponseObject<Page<ProductDTO>> findProduct(String key, int page, int size, String sortField, String sortDirection) {
-        List<Product> products = key == null ? productService.getProductsByPage(page, size, sortField, sortDirection).getContent() :
-                productService.findProducts(key, page, size, sortField, sortDirection).getContent();
+    public ResponseObject<Page<ProductDTO>> findProduct(String key, int category, int season, List<Integer> labels, int page, int size, String sortField, String sortDirection) {
+        List<Product> products;
+        if (key == null) products = productService.getProductsByPage(page, size, sortField, sortDirection).getContent();
+        else {
+            key += " ";
+            if (category != 0) {
+                key += categoryService.getCategoryById(category).get().getName() + " ";
+            }
+            if (season != 0) {
+                key += seasonService.getSeasonById(season).get().getName() + " ";
+            }
+            if (!labels.isEmpty()) {
+                for (Integer label : labels) {
+                    key += labelService.getLabelById(label).get().getName() + " ";
+                }
+            }
+            products = productService.findProducts(key, page, size, sortField, sortDirection).getContent();
+        }
         List<ProductDTO> res = new ArrayList<>();
         for (Product product : products) {
             ChainDataDTO<ProductDTO> chainDataDTO = getProductDTO(product);
@@ -297,7 +312,6 @@ public class ProductFacade implements IProductFacade {
             Page<ProductDTO> resDTO = new PageImpl<>(res, PageRequest.of(page, size), products.size());
             return successP(resDTO);
         }
-
     }
 
     @Override
