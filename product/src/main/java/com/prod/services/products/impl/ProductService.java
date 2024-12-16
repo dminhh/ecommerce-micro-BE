@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 
@@ -20,6 +22,7 @@ import static com.prod.JPARepositories.products.ProductRepository.Specs.*;
 public class ProductService extends ServicePage<Product> implements IProductService {
     @Autowired
     private ProductRepository productRepository;
+
     @Override
     public Product createProduct(Product product) {
         if (product.getCreate_at() != product.getUpdate_at()) {
@@ -44,18 +47,20 @@ public class ProductService extends ServicePage<Product> implements IProductServ
     }
 
     @Override
-    public Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection) {
-        Set<String> keys = new HashSet<>(Arrays.asList(key.split(" ")));
-        StringBuilder sb = new StringBuilder();
-        keys.forEach(k -> sb.append(k).append(" "));
-        key = sb.toString().trim();
-        Specification<Product> productSpecification = Specification.where(null);
-            Specification<Product> keySpecs = Specification.where(
-//                    byTitle(k)
-                    byKey(key))
-                    .or(byDesLike(key));
-        Pageable pageable = getPage(page, size, sortDirection, "id");
-        return productRepository.findAll(productSpecification, pageable);
+    public Page<Product> findProducts(Set<String> key, int page, int size, String sortField, String sortDirection) {
+        String keywords = String.join(" ", key);
+        Specification<Product> keySpecs = Specification.where(
+                byKey(key));
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirection), sortField);
+        Page<Product> products = productRepository.findAll(keySpecs, pageable);
+        Page<Product> productPage = productRepository.findAll(
+                Specification.where(byDesLike(keywords).or(byTitleLike(keywords))), pageable
+        );
+        if (products.hasContent()) {
+            return products;
+        } else {
+            return productPage;
+        }
     }
 
     @Override
@@ -65,7 +70,7 @@ public class ProductService extends ServicePage<Product> implements IProductServ
 
     @Override
     public Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirect) {
-        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortDirect);
+        Pageable pageable = PageRequest.of(page - 1, size, getSortDirect(sortDirect), sortField);
         return productRepository.findAll(pageable);
     }
 

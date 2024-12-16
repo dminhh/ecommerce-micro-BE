@@ -59,14 +59,11 @@ public class CreateProduct extends AbstractProduct implements ChainHandler<Produ
                 .build());
     }
     private ProductDTO changeData(ProductDTO dto, Product _product, int qtt, int sold){
-        int stock;
-        if (qtt == 0) stock = 0;
-        else stock = Math.abs(sold - qtt);
         dto.setProductId(_product.getId());
         dto.setTitle(_product.getTitle());
         dto.setPrice(_product.getPrice());
         dto.setSold(sold);
-        dto.setStock(stock);
+        dto.setQuantity(qtt);
         return dto;
     }
 }

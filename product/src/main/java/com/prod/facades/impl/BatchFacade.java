@@ -115,7 +115,7 @@ public class BatchFacade implements IBatchFacade {
             imageService.createImages(getImages(productData.get().getImages(),
                     product.get().getTitle(), productId));
             Quantity quantity = createQuantity(productData.get());
-            Set<String> sig = new LinkedHashSet<>();
+            List<String> sig = new ArrayList<>();
             //category
             Optional<Category> category = categoryService.getCategoryByCode(productData.get().getCategoryCode());
             createDetail(category.get(), season, quantity, product.get());
@@ -123,13 +123,22 @@ public class BatchFacade implements IBatchFacade {
             sig.add(season.getName());
             sig.add(season.getYear());
             //color size
-            Map<Set<String>, List<Color_Size_Product>> csp = createSizeColorProduct(sig, productId);
-            csp.forEach((k, v) -> k.forEach(sig::add));
-            createSmallQuantity(csp.get(sig), quantity);
+            Map<List<String>, List<Color_Size_Product>> csp = createSizeColorProduct(sig, productId, quantity, category.get());
+            csp.forEach((k, v) -> sig.addAll(k));
             //label
-            createLabelProduct(category.get(), productId, sig).forEach(sig::add);
             //update sig product
-            product.get().setSignature(String.join(" ", sig).trim());
+            Set<String> signature = new LinkedHashSet<>();
+            for (String s : sig){
+                String[] split = s.split(" ");
+                if (split.length == 1) {
+                    signature.add(s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase());
+                } else {
+                    for (String string : split) {
+                        signature.add(string.substring(0, 1).toUpperCase() + string.substring(1).toLowerCase());
+                    }
+                }
+            }
+            product.get().setSignature(String.join(" ", signature).trim());
             product.get().setUpdate_at(LocalDateTime.now());
             productService.createProduct(product.get());
         }
@@ -278,14 +287,14 @@ public class BatchFacade implements IBatchFacade {
         );
     }
 
-    private Map<Set<String>, List<Color_Size_Product>> createSizeColorProduct(Set<String> sig, int productId) {
+    private Map<List<String>, List<Color_Size_Product>> createSizeColorProduct(List<String> sig, int productId, Quantity quantity, Category category) {
         Random random = new Random();
-        Map<Set<String>, List<Color_Size_Product>> res = new HashMap<>();
+        Map<List<String>, List<Color_Size_Product>> res = new HashMap<>();
         List<Color_Size_Product> csp = new ArrayList<>();
         List<Color> colors = colorService.getColors();
         List<Size> sizes = sizeService.getAllSizes();
         int sizeCLSPList = random.nextInt(2) + 2; // tu 2 den 5
-        Set<String> sigBuilder = new HashSet<>(sig);
+        List<String> sigBuilder = new ArrayList<>(sig);
         for (int i = 0; i < sizeCLSPList; i++) {
             int colorIndex = random.nextInt(colors.size());
             int sizeIndex = random.nextInt(sizes.size());
@@ -300,6 +309,8 @@ public class BatchFacade implements IBatchFacade {
             ));
         }
         res.put(sigBuilder, csp);
+        createSmallQuantity(csp, quantity);
+        sig.addAll(createLabelProduct(category, productId, sig));
         return res;
     }
 
@@ -376,7 +387,7 @@ public class BatchFacade implements IBatchFacade {
         });
     }
 
-    private Set<String> createLabelProduct(Category category, int productId, Set<String> sig) {
+    private Set<String> createLabelProduct(Category category, int productId, List<String> sig) {
         String[] cateCode = getCategoryName(category.getCode()).split(" ");
         Set<String> sigBuilder = new HashSet<>(sig);
         for (String s : cateCode) {

@@ -44,13 +44,7 @@ public class GetDetailByProdId implements ChainHandler<ProductDTO> {
         dto.setSeason_id(detail.getSeason_id());
         Optional<Quantity> quantity = quantityService.getQuantityById(detail.getQuantity_id());
         if (quantity.isPresent()){
-            int stock;
-            if (quantity.get().getQuantity() == 0) {
-                stock = 0;
-            } else {
-                stock = Math.abs(quantity.get().getQuantity() - quantity.get().getSold());
-            }
-            dto.setStock(stock);
+            dto.setQuantity(quantity.get().getQuantity());
             dto.setSold(quantity.get().getSold());
         }
     }

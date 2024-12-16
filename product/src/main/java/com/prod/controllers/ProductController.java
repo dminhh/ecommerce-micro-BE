@@ -135,9 +135,9 @@ public class ProductController extends Controller<ProductDTO> {
                                                                         @RequestParam(defaultValue = "0") int category,
                                                                         @RequestParam(defaultValue = "0") int season,
                                                                         @RequestParam(defaultValue = "") List<Integer> label,
-                                                                        @RequestParam(defaultValue = "product_id") String sortField,
+                                                                        @RequestParam(defaultValue = "id") String sortField,
                                                                         @RequestParam(defaultValue = "incr") String sortDirection,
-                                                                        @RequestParam String key) {
+                                                                        @RequestParam(defaultValue = "null") String key) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.findProduct(key, category, season, label, page, limit, sortField, sortDirection)

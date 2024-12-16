@@ -12,7 +12,10 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Repository
 @EnableJpaRepositories
@@ -32,12 +35,19 @@ public interface ProductRepository extends JpaRepository<Product, Integer>,
                     -> criteriaBuilder.like(root.get("signature"), "%" + key + "%");
         }
 
-        static Specification<Product> byKey(String key) {
-            String normalizedKey = key.toLowerCase();
+        static Specification<Product> byKey(Set<String> key) {
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.or(
-                    criteriaBuilder.equal(root.get("signature"), normalizedKey),
-                    criteriaBuilder.like(root.get("signature"), "%" + normalizedKey + "%"));
+                    -> {
+                List<Predicate> predicates = new ArrayList<>();
+                for (String s : key) {
+                    predicates.add(
+                            criteriaBuilder.like(
+                                    criteriaBuilder.lower(
+                                            root.get("signature")), "%" + s.toLowerCase() + "%")
+                    );
+                }
+                return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
+            };
         }
 
         static Specification<Product> byTitleLike(String key) {

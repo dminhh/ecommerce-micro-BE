@@ -11,20 +11,20 @@ import com.prod.models.carts.Size;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.models.details.Detail;
 import com.prod.models.details.Quantity;
+import com.prod.models.products.Product;
 import com.prod.services.carts.IColorService;
 import com.prod.services.carts.IColorSizeProductService;
 import com.prod.services.carts.ISizeService;
 import com.prod.services.carts.ISmallQuantityService;
 import com.prod.services.details.IDetailService;
 import com.prod.services.details.IQuantityService;
+import com.prod.services.products.IProductService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Component
 @AllArgsConstructor
@@ -36,16 +36,20 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
     private final IColorSizeProductService colorSizeProductService;
     private final IDetailService detailService;
     private final IQuantityService quantityService;
+    private final IProductService productService;
 
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()) {
             ProductDTO productDTO3 = chainDataDTO.getValue();
             List<ColorSizeQuantityDTO> colorSizeQuantityDTOS = new ArrayList<>();
-
+            List<String> list = new ArrayList<>();
+            initSig(productDTO3, list);
             for (ColorSizeQuantityDTO csquanDTO : chainDataDTO.getValue().getCsq()) {
                 Color color = createColorIfDoesntExist(csquanDTO.getCode(), csquanDTO.getColor());
                 Size size = createSizeIfDoesntExist(csquanDTO.getSize());
+                list.add(color.getValue());
+                list.add(size.getValue());
                 Color_Size_Product csp = colorSizeProductService.createColorSizeProduct(
                         Color_Size_Product.builder()
                                 .size_id(size.getId())
@@ -57,12 +61,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                         csquanDTO.getQuantity(),
                         csp.getId(),
                         csp.getProduct_id());
-                int stock;
-                if (s_quantity.getQuantity() == 0) {
-                    stock = 0;
-                } else {
-                    stock = Math.abs(s_quantity.getQuantity() - s_quantity.getSold());
-                }
+
                 colorSizeQuantityDTOS.add(
                         ColorSizeQuantityDTO.builder()
                                 .color(color.getValue())
@@ -70,14 +69,34 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                                 .size(size.getValue())
                                 .size_id(size.getId())
                                 .sold(s_quantity.getSold())
-                                .stock(stock)
                                 .build()
                 );
             }
+            updateSig(productDTO3, list);
             productDTO3.setCsq(colorSizeQuantityDTOS);
             chainDataDTO.setValue(productDTO3).setSuccess(true);
         }
         return new Chain<>(this);
+    }
+
+    private void updateSig(ProductDTO dto, List<String> list) {
+        Set<String> set = new HashSet<>();
+        for (String s : list) {
+            set.add(s.substring(0,1).toUpperCase() + s.substring(1).toLowerCase());
+        }
+        String signature = String.join(" ", set);
+        Optional<Product> product = productService.getProductById(dto.getProductId());
+        if (product.isPresent()) {
+            product.get().setSignature(signature);
+            product.get().setUpdate_at(LocalDateTime.now());
+            productService.updateProduct(product.get());
+        }
+    }
+
+    private void initSig(ProductDTO dto, List<String> list) {
+        list.addAll(List.of(dto.getSeason().split(" ")));
+        list.addAll(List.of(dto.getCategoryName().split(" ")));
+        list.addAll(dto.getLabel());
     }
 
     private Small_Quantity createSmallQuantityIfDoesntExist(int value,
