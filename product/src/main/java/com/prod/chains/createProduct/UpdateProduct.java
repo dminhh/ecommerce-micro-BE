@@ -41,7 +41,7 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
                     if (quantity.isPresent()) {
                         Quantity update = changeData(chainDataDTO.getValue(), detail.get(), quantity.get());
                         dto.setSold(update.getSold());
-                        dto.setStock(update.getQuantity());
+                        dto.setQuantity(update.getQuantity());
                         chainDataDTO.setValue(dto).setSuccess(true);
                     } else {
                         chainDataDTO.setMessage("Khong tim thay so luong san pham trong kho")

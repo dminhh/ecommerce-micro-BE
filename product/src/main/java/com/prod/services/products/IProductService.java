@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public interface IProductService {
@@ -15,7 +16,7 @@ public interface IProductService {
     //read
     Optional<Product> getProductById(int id);
     List<Product> getProductsByTitle(String title);
-    Page<Product> findProducts(String key, int page, int size, String sortField, String sortDirection);
+    Page<Product> findProducts(Set<String> key, int page, int size, String sortField, String sortDirection);
     List<Product> getProducts();
     Page<Product> getProductsByPage(int page, int size, String sortField, String sortDirection);
     List<Product> getProductsByScore(double score);

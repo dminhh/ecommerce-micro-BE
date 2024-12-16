@@ -21,9 +21,10 @@ public class ProductDTO {
     private long price;
     @Builder.Default
     private double score = 0.0;
-    private int stock;
+    private int quantity;
     private int sold;
     private String description;
+    private String signature;
     //label
     @LabelValid
     private List<String> label;

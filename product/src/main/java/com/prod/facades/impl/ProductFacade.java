@@ -20,10 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -89,6 +86,7 @@ public class ProductFacade implements IProductFacade {
                             .colorSizeProductService(cspService)
                             .quantityService(quantityService)
                             .detailService(detailService)
+                            .productService(productService)
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
@@ -134,6 +132,7 @@ public class ProductFacade implements IProductFacade {
                             .colorSizeProductService(cspService)
                             .detailService(detailService)
                             .quantityService(quantityService)
+                            .productService(productService)
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
@@ -284,21 +283,26 @@ public class ProductFacade implements IProductFacade {
     @Override
     public ResponseObject<Page<ProductDTO>> findProduct(String key, int category, int season, List<Integer> labels, int page, int size, String sortField, String sortDirection) {
         List<Product> products;
-        if (key == null) products = productService.getProductsByPage(page, size, sortField, sortDirection).getContent();
+        if (Objects.equals(key, "null")) products = productService.getProductsByPage(page, size, sortField, sortDirection).getContent();
         else {
-            key += " ";
+            List<String> keys = new ArrayList<>();
             if (category != 0) {
-                key += categoryService.getCategoryById(category).get().getName() + " ";
+                keys.addAll(List.of(categoryService.getCategoryById(category).get().getName().split(" ")));
             }
             if (season != 0) {
-                key += seasonService.getSeasonById(season).get().getName() + " ";
+                keys.addAll(List.of(seasonService.getSeasonById(season).get().getName().split(" ")));
             }
             if (!labels.isEmpty()) {
                 for (Integer label : labels) {
-                    key += labelService.getLabelById(label).get().getName() + " ";
+                    keys.add(labelService.getLabelById(label).get().getName());
                 }
             }
-            products = productService.findProducts(key, page, size, sortField, sortDirection).getContent();
+            keys.addAll(List.of(key.split(" ")));
+            Set<String> setKey = new LinkedHashSet<>();
+            for (String key1 : keys) {
+                setKey.add(key1.substring(0, 1).toUpperCase() + key1.substring(1).toLowerCase());
+            }
+            products = productService.findProducts(setKey, page, size, sortField, sortDirection).getContent();
         }
         List<ProductDTO> res = new ArrayList<>();
         for (Product product : products) {
@@ -358,6 +362,7 @@ public class ProductFacade implements IProductFacade {
                         .sizeService(sizeService)
                         .cspService(cspService)
                         .smallQuantityService(smallQuantityService)
+                        .productService(productService)
                         .build())
                 .add(GetDetailByProdId.builder()
                         .detailService(detailService)
@@ -387,6 +392,7 @@ public class ProductFacade implements IProductFacade {
                         .sizeService(sizeService)
                         .cspService(cspService)
                         .smallQuantityService(smallQuantityService)
+                        .productService(productService)
                         .build())
                 .add(new GetImageByProdId(imageService));
     }
