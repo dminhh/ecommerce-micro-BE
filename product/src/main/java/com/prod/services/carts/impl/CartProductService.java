@@ -16,6 +16,7 @@ import static com.prod.JPARepositories.carts.CartProductRepository.Specs.*;
 public class CartProductService implements ICartProductService {
     @Autowired
     private CartProductRepository cartProductRepository;
+
     @Override
     public Cart_Product createCartProduct(Cart_Product cartProduct) {
         if (cartProduct.getCreate_at() != cartProduct.getUpdate_at()) {
@@ -46,9 +47,14 @@ public class CartProductService implements ICartProductService {
 
     /**
      * Hàm này sử dụng để tìm kiếm các sản phẩm đã hết
-     * */
+     */
     @Override
     public Optional<Cart_Product> getCartProductByQuantity(int quantity) {
         return cartProductRepository.findOne(byQuantity(quantity));
+    }
+
+    @Override
+    public void deleteCartProduct(int id) {
+        cartProductRepository.deleteById(id);
     }
 }

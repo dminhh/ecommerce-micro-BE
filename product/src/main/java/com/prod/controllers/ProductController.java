@@ -59,7 +59,7 @@ public class ProductController extends Controller<ProductDTO> {
                                                                            @RequestParam(defaultValue = "0") int category,
                                                                            @RequestParam(defaultValue = "0") int season,
                                                                            @RequestParam(defaultValue = "") List<Integer> label,
-                                                                           @RequestParam(defaultValue = "product_id") String sortField,
+                                                                           @RequestParam(defaultValue = "id") String sortField,
                                                                            @RequestParam(defaultValue = "incr") String sortDirection) {
         try {
             return ResponseEntity.ok().body(
@@ -74,7 +74,7 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/byLabel")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
                                                                                   @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                  @RequestParam(defaultValue = "id") String sortField,
                                                                                   @RequestParam(defaultValue = "incr") String sortDirection,
                                                                                   @RequestParam int labelId) {
         try {
@@ -90,7 +90,7 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/bySeason")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
                                                                                      @RequestParam(defaultValue = "10") int limit,
-                                                                                     @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                     @RequestParam(defaultValue = "id") String sortField,
                                                                                      @RequestParam(defaultValue = "incr") String sortDirection,
                                                                                      @RequestParam int seasonId) {
         try {
@@ -106,7 +106,7 @@ public class ProductController extends Controller<ProductDTO> {
     @GetMapping("/byCategory")
     public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
                                                                                        @RequestParam(defaultValue = "10") int limit,
-                                                                                       @RequestParam(defaultValue = "product_id") String sortField,
+                                                                                       @RequestParam(defaultValue = "id") String sortField,
                                                                                        @RequestParam(defaultValue = "incr") String sortDirection,
                                                                                        @RequestParam(defaultValue = "0") int categoryId) {
         try {

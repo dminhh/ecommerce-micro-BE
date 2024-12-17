@@ -30,7 +30,6 @@ import java.util.Optional;
 @AllArgsConstructor
 @Builder
 public class GetProductByOrderProduct implements ChainHandler<OrderDTO> {
-    private final ICartProductService cartProductService;
     private final IProductService productService;
     private final IColorService colorService;
     private final IColorSizeProductService cspService;
@@ -42,13 +41,12 @@ public class GetProductByOrderProduct implements ChainHandler<OrderDTO> {
             OrderDTO dto = chainDataDTO.getValue();
             List<OrderProductDTO> products = new ArrayList<>();
             for (OrderProductDTO opDTO : dto.getProducts()) {
-                Optional<Cart_Product> cartProduct = cartProductService.getCartProductById(opDTO.getCart_product_id());
-                Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(cartProduct.get().getColor_size_product_id());
+                Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(opDTO.getCsp_id());
                 Optional<Product> product = productService.getProductById(csp.get().getProduct_id());
                 Optional<Color> color = colorService.getColorById(csp.get().getColor_id());
                 Optional<Size> size = sizeService.getSizeById(csp.get().getSize_id());
                 Optional<Image> image = imageService.getImageByProdIdAndType(product.get().getId(), Type_Image.ANH_NEN);
-                OrderProductDTO dto1 = updateOrderProduct(opDTO, cartProduct.get(), product.get(), color.get(), size.get(), image.get());
+                OrderProductDTO dto1 = updateOrderProduct(opDTO, opDTO.getQuantity(), product.get(), color.get(), size.get(), image.get());
                 products.add(dto1);
             }
             if (products.isEmpty()) {
@@ -62,7 +60,7 @@ public class GetProductByOrderProduct implements ChainHandler<OrderDTO> {
     }
 
     private OrderProductDTO updateOrderProduct(OrderProductDTO dto,
-                                               Cart_Product cartProduct,
+                                               int quantity,
                                                Product product,
                                                Color color,
                                                Size size,
@@ -72,7 +70,7 @@ public class GetProductByOrderProduct implements ChainHandler<OrderDTO> {
         dto.setPrice(product.getPrice());
         dto.setColor(color.getValue());
         dto.setSize(size.getValue());
-        dto.setQuantity(cartProduct.getQuantity());
+        dto.setQuantity(quantity);
         dto.setImage(image.getSrc());
         return dto;
     }

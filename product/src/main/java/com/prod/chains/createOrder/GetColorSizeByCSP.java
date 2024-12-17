@@ -29,7 +29,7 @@ public class GetColorSizeByCSP implements ChainHandler<CSPCartDTO> {
         if (chainDataDTO.isSuccess()) {
             CSPCartDTO dto = chainDataDTO.getValue();
             Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(
-                    chainDataDTO.getValue().getCsp_id()
+                    dto.getCsp_id()
             );
             if (csp.isPresent()) {
                 Optional<Color> color = colorService.getColorById(csp.get().getColor_id());
@@ -39,7 +39,7 @@ public class GetColorSizeByCSP implements ChainHandler<CSPCartDTO> {
                     dto.setSize(size.get().getValue());
                     chainDataDTO.setSuccess(true);
                 } else {
-                    chainDataDTO.setMessage("Khong tim thay kich thuoc").setSuccess(false);
+                    chainDataDTO.setMessage("Khong tim thay kich thuoc va mau").setSuccess(false);
                 }
 
             }

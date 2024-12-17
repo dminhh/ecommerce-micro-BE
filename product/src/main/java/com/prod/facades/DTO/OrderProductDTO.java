@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OrderProductDTO {
     //cart
-    @JsonProperty("cart_product_id")
-    private int cart_product_id;
+    @JsonProperty("csp_id")
+    private int csp_id;
     //product
     @JsonProperty("product_id")
     private int product_id;
@@ -24,6 +24,7 @@ public class OrderProductDTO {
     @JsonProperty("quantity")
     private int quantity;
     @JsonProperty("price")
+    //gia cua 1 san pham
     private long price;
     @JsonProperty("color")
     private String color;

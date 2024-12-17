@@ -28,8 +28,10 @@ public class CheckIfCSPEnough implements ChainHandler<CSPCartDTO> {
                     if (Objects.equals(chainDataDTO.getOrderStatus(), Order_Status.CHO_XAC_NHAN.toString())){
                         smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
                         chainDataDTO.setOrderStatus(Order_Status.CHO_VAN_CHUYEN.toString());
-                    } else
+                    } else{
+                        smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
                         chainDataDTO.setOrderStatus(Order_Status.CHO_XAC_NHAN.toString());
+                    }
                     chainDataDTO.setSuccess(true);
                 } else {
                     chainDataDTO

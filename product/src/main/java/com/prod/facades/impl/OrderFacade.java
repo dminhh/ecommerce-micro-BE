@@ -54,6 +54,8 @@ public class OrderFacade implements IOrderFacade {
     private IBillService billService;
     @Autowired
     private IImageService imageService;
+    @Autowired
+    private ICartService cartService;
 
     @Override
     public void createOrder(OrderDTO orderDTO) {
@@ -69,7 +71,8 @@ public class OrderFacade implements IOrderFacade {
         for (OrderProductDTO dto : orderDTO.getProducts()) {
             ChainDataDTO<CSPCartDTO> data = ChainDataDTO.<CSPCartDTO>builder()
                     .value(CSPCartDTO.builder()
-                            .cart_product_id(dto.getCart_product_id())
+                            .quantity(dto.getQuantity())
+                            .csp_id(dto.getCsp_id())
                             .order_id(order.getId())
                             .build())
                     .phone(orderDTO.getPhone())
@@ -79,7 +82,7 @@ public class OrderFacade implements IOrderFacade {
                     .userId(orderDTO.getUser_id())
                     .build();
             Chain<CSPCartDTO> chain = new Chain<CSPCartDTO>()
-                    .add(new GetCartCSPById(cartProductService))
+                    .add(new GetCartByUserId(cartService))
                     .add(new GetCSPById(cspService))
                     .add(GetColorSizeByCSP.builder()
                             .colorService(colorService)
@@ -91,7 +94,10 @@ public class OrderFacade implements IOrderFacade {
                             .productService(productService)
                             .build())
                     .add(new CheckIfCSPEnough(smallQuantityService))
-                    .add(new CreateOrderProductIfTrue(orderProductService));
+                    .add(CreateOrderProductIfTrue.builder()
+                            .orderProductService(orderProductService)
+                            .cartProductService(cartProductService)
+                            .build());
             chain.execute(data);
             if (!data.isSuccess()) {
                 log.error(data.getMessage());
@@ -101,16 +107,20 @@ public class OrderFacade implements IOrderFacade {
                 order.setTotal(total + data.getValue().getQuantity() * data.getValue().getPrice());
             }
         }
-        order.setUpdate_at(LocalDateTime.now());
-        orderService.createOrder(order);
-        billService.createBill(
-                Bill.builder()
-                        .address(orderDTO.getAddress_name())
-                        .phone(orderDTO.getPhone())
-                        .user(orderDTO.getUser_name())
-                        .order_id(order.getId())
-                        .build()
-        );
+        if (order.getTotal() > 0) {
+            order.setUpdate_at(LocalDateTime.now());
+            orderService.createOrder(order);
+            billService.createBill(
+                    Bill.builder()
+                            .address(orderDTO.getAddress_name())
+                            .phone(orderDTO.getPhone())
+                            .user(orderDTO.getUser_name())
+                            .order_id(order.getId())
+                            .build()
+            );
+        } else {
+            orderService.deleteOrderById(order.getId());
+        }
     }
 
     @Override
@@ -144,7 +154,8 @@ public class OrderFacade implements IOrderFacade {
             orderProducts.forEach(orderProduct -> {
                 orderProductDTOS.add(
                         OrderProductDTO.builder()
-                                .cart_product_id(orderProduct.getCart_product_id())
+                                .csp_id(orderProduct.getCsp_id())
+                                .quantity(orderProduct.getQuantity())
                                 .build()
                 );
             });
@@ -228,7 +239,6 @@ public class OrderFacade implements IOrderFacade {
                             //get order product
                             //get product
                             .productService(productService)
-                            .cartProductService(cartProductService)
                             .colorService(colorService)
                             .sizeService(sizeService)
                             .cspService(cspService)
@@ -255,7 +265,8 @@ public class OrderFacade implements IOrderFacade {
         orderProducts.forEach(orderProduct -> {
             orderProductDTOS.add(
                     OrderProductDTO.builder()
-                            .cart_product_id(orderProduct.getCart_product_id())
+                            .csp_id(orderProduct.getCsp_id())
+                            .quantity(orderProduct.getQuantity())
                             .build()
             );
         });
