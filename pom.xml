@@ -27,8 +27,6 @@
 		<module>identify</module>
         <module>information</module>
 		<module>product</module>
-		<module>payment</module>
-		<module>notification</module>
 	</modules>
     <scm>
 		<connection/>
