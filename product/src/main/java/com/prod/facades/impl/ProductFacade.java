@@ -201,7 +201,7 @@ public class ProductFacade implements IProductFacade {
 
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsByLabelId(int id, int page, int size, String sortField, String sortDirect) {
-        List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size, sortField, sortDirect).getContent();
+        List<Label_Product> list = labelProductService.getPageLabelProductsByLabelId(id, page, size, "id", sortDirect).getContent();
         Optional<Label> _label = labelService.getLabelById(id);
         if (!list.isEmpty() && _label.isPresent()) {
             List<ProductDTO> products = new ArrayList<>();
@@ -231,7 +231,7 @@ public class ProductFacade implements IProductFacade {
 
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsBySeasonId(int id, int page, int size, String sortField, String sortDirect) {
-        List<Detail> details = detailService.getPageDetailsBySeasonId(id, page, size, sortField, sortDirect).getContent();
+        List<Detail> details = detailService.getPageDetailsBySeasonId(id, page, size, "id", sortDirect).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {
@@ -327,7 +327,7 @@ public class ProductFacade implements IProductFacade {
     @Override
     public ResponseObject<Page<ProductDTO>> getProductsByCategoryId(int id, int page, int size, String sortField, String sortDirect) {
 //        List<Detail> details = detailService.getDetailsByCategoryId(id);
-        List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size, sortField, sortDirect).getContent();
+        List<Detail> details = detailService.getPageDetailsByCategoryId(id, page, size, "id", sortDirect).getContent();
         if (!details.isEmpty()) {
             List<ProductDTO> products = new ArrayList<>();
             details.forEach(detail -> {
@@ -401,7 +401,19 @@ public class ProductFacade implements IProductFacade {
                         .cspService(cspService)
                         .smallQuantityService(smallQuantityService)
                         .build())
-                .add(new GetImageByProdId(imageService));
+                .add(new GetImageByProdId(imageService))
+                .add(GetDetailByProdId.builder()
+                        .detailService(detailService)
+                        .quantityService(quantityService)
+                        .build())
+                .add(GetCateAndSeasonById.builder()
+                        .categoryService(categoryService)
+                        .seasonService(seasonService)
+                        .build())
+                .add(GetLabelByProdId.builder()
+                        .labelProductService(labelProductService)
+                        .labelService(labelService)
+                        .build());
     }
 
     private ChainDataDTO<ProductDTO> setUpProduct(Product product) {
