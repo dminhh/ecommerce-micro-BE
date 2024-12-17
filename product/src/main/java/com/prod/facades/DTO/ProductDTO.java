@@ -24,7 +24,6 @@ public class ProductDTO {
     private int quantity;
     private int sold;
     private String description;
-    private String signature;
     //label
     @LabelValid
     private List<String> label;

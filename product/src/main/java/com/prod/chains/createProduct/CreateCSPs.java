@@ -89,7 +89,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
         if (product.isPresent()) {
             product.get().setSignature(signature);
             product.get().setUpdate_at(LocalDateTime.now());
-            productService.updateProduct(product.get());
+            productService.createProduct(product.get());
         }
     }
 
