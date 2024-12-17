@@ -87,6 +87,9 @@ public class ProductFacade implements IProductFacade {
                             .quantityService(quantityService)
                             .detailService(detailService)
                             .productService(productService)
+                            .build())
+                    .add(CreateSignature.builder()
+                            .productService(productService)
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
@@ -132,6 +135,9 @@ public class ProductFacade implements IProductFacade {
                             .colorSizeProductService(cspService)
                             .detailService(detailService)
                             .quantityService(quantityService)
+                            .productService(productService)
+                            .build())
+                    .add(CreateSignature.builder()
                             .productService(productService)
                             .build());
             chain.execute(dataDTO);
@@ -362,7 +368,6 @@ public class ProductFacade implements IProductFacade {
                         .sizeService(sizeService)
                         .cspService(cspService)
                         .smallQuantityService(smallQuantityService)
-                        .productService(productService)
                         .build())
                 .add(GetDetailByProdId.builder()
                         .detailService(detailService)
@@ -378,6 +383,9 @@ public class ProductFacade implements IProductFacade {
                 .add(GetCateAndSeasonById.builder()
                         .seasonService(seasonService)
                         .categoryService(categoryService)
+                        .build())
+                .add(CreateSignature.builder()
+                        .productService(productService)
                         .build());
         chain.execute(chainDataDTO);
         if (!chainDataDTO.isSuccess()) log.error(chainDataDTO.getMessage() + "/n" + chainDataDTO.getValue());
@@ -392,7 +400,6 @@ public class ProductFacade implements IProductFacade {
                         .sizeService(sizeService)
                         .cspService(cspService)
                         .smallQuantityService(smallQuantityService)
-                        .productService(productService)
                         .build())
                 .add(new GetImageByProdId(imageService));
     }
