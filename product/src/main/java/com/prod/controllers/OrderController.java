@@ -7,6 +7,7 @@ import com.prod.facades.DTO.BillDTO;
 import com.prod.facades.DTO.OrderDTO;
 import com.prod.facades.IOrderFacade;
 import com.prod.kafka.producers.OrderProducer;
+import com.prod.models.ENUM.Order_Status;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,19 +69,27 @@ public class OrderController extends Controller<OrderDTO> {
     }
 
     @GetMapping("/change-status")
-    public ResponseEntity<ResponseObject<OrderDTO>> changeStatus(@RequestBody OrderDTO orderDTO,
+    public ResponseEntity<ResponseObject<OrderDTO>> changeStatus(@RequestParam int id,
                                                                  HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return accountNotFound();
             if (accountDTO.getRole().getName().equals("ADMIN")) {
-                return ResponseEntity.ok().body(
-                        ResponseObject.<OrderDTO>builder()
-                                .data(orderFacade.changeStatus(orderDTO))
-                                .isSuccess(true)
-                                .message("Da cap nhat trang thai don hang")
-                                .build()
-                );
+                OrderDTO dto = orderFacade.changeStatus(id);
+                if (dto == null)
+                    return ResponseEntity.badRequest().body(
+                            ResponseObject.<OrderDTO>builder()
+                                    .message("Khong the thay doi trang thai don hang")
+                                    .build()
+                    );
+                else
+                    return ResponseEntity.ok().body(
+                            ResponseObject.<OrderDTO>builder()
+                                    .data(dto)
+                                    .isSuccess(true)
+                                    .message("Da cap nhat trang thai don hang")
+                                    .build()
+                    );
             } else return notOwner();
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -111,6 +120,37 @@ public class OrderController extends Controller<OrderDTO> {
                                 .data(res)
                                 .isSuccess(true)
                                 .message("Da tim thay cac don dat hang cua nguoi dung")
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
+        }
+    }
+    @GetMapping("/byStatus")
+    public ResponseEntity<ResponseObject<Page<OrderDTO>>> getOrdersByStatus(@RequestParam(defaultValue = "1") int page,
+                                                                       @RequestParam(defaultValue = "10") int limit,
+                                                                       @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
+                                                                       HttpServletRequest request) {
+        try {
+            UserDTO user = getUser(request);
+            if (user == null) return notFoundUser();
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFoundP();
+            if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnersP();
+            Page<OrderDTO> res = orderFacade.getAllOrdersByStatus(status, page, limit);
+            if (res.isEmpty())
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<OrderDTO>>builder()
+                                .message("Khong tim thay don dat hang nao co trang thai " + status)
+                                .build()
+                );
+            else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Page<OrderDTO>>builder()
+                                .data(res)
+                                .isSuccess(true)
+                                .message("Da tim thay cac don dat hang theo trang thai " + status)
                                 .build()
                 );
         } catch (Exception e) {

@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -36,4 +37,5 @@ public class OrderDTO {
     //order
     @JsonProperty("status")
     private String status;
+    private LocalDateTime date;
 }

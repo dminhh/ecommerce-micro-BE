@@ -10,6 +10,7 @@ import com.prod.facades.DTO.CSPCartDTO;
 import com.prod.facades.DTO.OrderDTO;
 import com.prod.facades.DTO.OrderProductDTO;
 import com.prod.facades.IOrderFacade;
+import com.prod.models.ENUM.Order_Status;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
@@ -23,12 +24,12 @@ import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -149,29 +150,17 @@ public class OrderFacade implements IOrderFacade {
         List<Order> orders = orderService.getOrdersByUserId(userId);
         List<OrderDTO> res = new ArrayList<>();
         for (Order order : orders) {
-            List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(order.getId());
-            List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
-            orderProducts.forEach(orderProduct -> {
-                orderProductDTOS.add(
-                        OrderProductDTO.builder()
-                                .csp_id(orderProduct.getCsp_id())
-                                .quantity(orderProduct.getQuantity())
-                                .build()
-                );
-            });
             Optional<Bill> bill = billService.getBillByOrderId(order.getId());
-            res.add(
-                    OrderDTO.builder()
-                            .id(order.getId())
-                            .user_id(order.getUser_id())
-                            .user_name(bill.isPresent() ? bill.get().getUser    () : "")
-                            .phone(bill.isPresent() ? bill.get().getPhone() : "")
-                            .address_name(bill.isPresent() ? bill.get().getAddress() : "")
-                            .total(order.getTotal())
-                            .status(order.getStatus())
-                            .products(orderProductDTOS)
-                            .build()
-            );
+            if (bill.isPresent()) {
+                ChainDataDTO<OrderDTO> chainDataDTO = getOrderDTO(
+                        orderService.getOrderById(bill.get().getOrder_id()).get()
+                );
+                if (chainDataDTO.isSuccess()) {
+                    res.add(chainDataDTO.getValue());
+                } else {
+                    log.error(chainDataDTO.getMessage());
+                }
+            }
         }
         ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
         return convertListPage.listToPage(res, page, limit);
@@ -199,55 +188,35 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public OrderDTO changeStatus(OrderDTO orderDTO) {
-        if (orderDTO.getId() <= 0) {
-            return null;
+    public OrderDTO changeStatus(int id) {
+        Optional<Order> order = orderService.getOrderById(id);
+        if (order.isPresent()) {
+            ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.updateStatus(order.get()));
+            if (!dto.isSuccess()){
+                log.error(dto.getMessage());
+                return null;
+            } else {
+                return dto.getValue();
+            }
         } else {
-            Optional<Order> order = orderService.getOrderById(orderDTO.getId());
-            if (order.isPresent()) {
-                Order updateOrder = orderService.updateStatus(order.get());
-                orderDTO.setStatus(updateOrder.getStatus());
-                return orderDTO;
-            } else return null;
+            log.error("Khong tim thay don hang");
+            return null;
         }
     }
 
     @Override
     public Page<OrderDTO> getAllOrders(int page, int limit) {
-        ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
         List<Order> orders = orderService.getPageOrders(page, limit).getContent();
+        return getAllOrderDTO(orders, page, limit);
+    }
+
+    private Page<OrderDTO> getAllOrderDTO(List<Order> orders, int page, int limit) {
+        ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
         List<OrderDTO> res = new ArrayList<>();
         for (Order order : orders) {
             //setup user
             //setup order
-            List<OrderProductDTO> orderProductDTOS = setupListOrderProductDTO(order.getId());
-            ChainDataDTO<OrderDTO> dto = ChainDataDTO.<OrderDTO>builder()
-                    .value(OrderDTO.builder()
-                            //order
-                            .id(order.getId())
-                            .status(order.getStatus())
-                            //user
-                            .user_id(order.getUser_id())
-                            //products
-                            .products(orderProductDTOS)
-                            .build())
-                    //them email de thong bao
-                    .userEmail(ECOMMERCE_EMAIL)
-                    .build();
-            Chain<OrderDTO> chain = new Chain<OrderDTO>()
-                    .add(GetProductByOrderProduct.builder()
-                            //get order product
-                            //get product
-                            .productService(productService)
-                            .colorService(colorService)
-                            .sizeService(sizeService)
-                            .cspService(cspService)
-                            .imageService(imageService)
-                            .build())
-                    .add(GetUserDetail.builder()
-                            .billService(billService)
-                            .build());
-            chain.execute(dto);
+            ChainDataDTO<OrderDTO> dto = getOrderDTO(order);
             if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
             } else {
@@ -257,6 +226,64 @@ public class OrderFacade implements IOrderFacade {
             }
         }
         return convertListPage.listToPage(res, page, limit);
+    }
+
+    private ChainDataDTO<OrderDTO> getOrderDTO(Order order) {
+        List<OrderProductDTO> orderProductDTOS = setupListOrderProductDTO(order.getId());
+        ChainDataDTO<OrderDTO> dto = ChainDataDTO.<OrderDTO>builder()
+                .value(OrderDTO.builder()
+                        //order
+                        .id(order.getId())
+                        .status(order.getStatus())
+                        .date(order.getDate())
+                        //user
+                        .user_id(order.getUser_id())
+                        //products
+                        .products(orderProductDTOS)
+                        .build())
+                //them email de thong bao
+                .userEmail(ECOMMERCE_EMAIL)
+                .build();
+        Chain<OrderDTO> chain = new Chain<OrderDTO>()
+                .add(GetProductByOrderProduct.builder()
+                        //get order product
+                        //get product
+                        .productService(productService)
+                        .colorService(colorService)
+                        .sizeService(sizeService)
+                        .cspService(cspService)
+                        .imageService(imageService)
+                        .build())
+                .add(GetUserDetail.builder()
+                        .billService(billService)
+                        .build());
+        chain.execute(dto);
+        long total = 0;
+        if (dto.isSuccess()){
+            for (OrderProductDTO orderProductDTO : orderProductDTOS) {
+                total += orderProductDTO.getQuantity() * orderProductDTO.getPrice();
+            }
+            dto.getValue().setTotal(total);
+        }
+        return dto;
+    }
+
+    @Override
+    public Page<OrderDTO> getAllOrdersByStatus(String status, int page, int limit) {
+        List<String> strings = Arrays.asList(
+                Order_Status.CHO_VAN_CHUYEN.toString(),
+                Order_Status.CHO_XAC_NHAN.toString(),
+                Order_Status.DANG_GIAO.toString(),
+                Order_Status.HANG_HOAN.toString(),
+                Order_Status.GIAO_HANG_THANH_CONG.toString(),
+                Order_Status.HUY_HANG.toString()
+        );
+        status = status.toUpperCase();
+        if (strings.contains(status)) {
+            List<Order> orders = orderService.getOrdersByStatus(status);
+            return getAllOrderDTO(orders, page, limit);
+        }
+        return null;
     }
 
     private List<OrderProductDTO> setupListOrderProductDTO(int id) {
