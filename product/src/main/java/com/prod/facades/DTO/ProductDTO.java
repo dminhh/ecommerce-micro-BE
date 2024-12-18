@@ -20,6 +20,8 @@ public class ProductDTO {
     private String title;
     private long price;
     @Builder.Default
+    private int reviews = 0;
+    @Builder.Default
     private double score = 0.0;
     private int quantity;
     private int sold;

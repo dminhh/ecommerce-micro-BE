@@ -4,6 +4,7 @@ import com.common.DTO.ResponseObject;
 import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
+import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -19,26 +21,27 @@ public class ReviewFacade implements IReviewFacade {
     private IReviewService reviewService;
     @Autowired
     private ConvertListPage<Review> convertListPage;
+    @Autowired
+    private IProductService productService;
     @Override
-    public ResponseObject<Review> createReview(ReviewDTO review) {
-        Review newReview = Review.builder()
+    public ResponseObject<Review> createReview(ReviewDTO review, int userId) {
+        Review newReview = reviewService.createReview(Review.builder()
                 .product_id(review.getProduct_id())
-                .user_id(review.getUser_id())
+                .user_id(userId)
                 .value(review.getValue())
-                .build();
-        if (review.getContent() != null) {
-            newReview.setContent(review.getContent());
-        }
+                        .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
+                .build());
+        productService.updateProductWithReviews(review.getProduct_id(), newReview);
         return ResponseObject.<Review>builder()
                 .message("Tao review thanh cong")
                 .isSuccess(true)
-                .data(reviewService.createReview(newReview))
+                .data(newReview)
                 .build();
     }
 
     @Override
-    public ResponseObject<Review> getReviewById(ReviewDTO reviewDTO) {
-        Optional<Review> review = reviewService.getReviewById(reviewDTO.getId());
+    public ResponseObject<Review> getReviewById(int id) {
+        Optional<Review> review = reviewService.getReviewById(id);
         if (review.isPresent()) {
             return ResponseObject.<Review>builder()
                     .isSuccess(true)

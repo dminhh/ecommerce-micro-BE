@@ -2,6 +2,7 @@ package com.prod.services.products.impl;
 
 import com.prod.JPARepositories.products.ProductRepository;
 import com.prod.models.products.Product;
+import com.prod.models.products.Review;
 import com.prod.services.ServicePage;
 import com.prod.services.products.IProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,9 +107,18 @@ public class ProductService extends ServicePage<Product> implements IProductServ
     }
 
     @Override
-    public Product updateProduct(Product product) {
-        return null;
+    public void updateProductWithReviews(int id, Review review) {
+        Optional<Product> product = productRepository.findById(id);
+        if (product.isPresent()) {
+            product.get().setUpdate_at(LocalDateTime.now());
+            double score = product.get().getScore();
+            int reviews = product.get().getReview();
+            product.get().setReview(reviews + 1);
+            product.get().setScore((reviews * score + review.getValue())/(reviews + 1));
+            productRepository.save(product.get());
+        }
     }
+
 
     @Override
     public void deleteProduct(int id) {

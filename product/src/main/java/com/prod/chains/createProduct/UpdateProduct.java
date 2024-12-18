@@ -35,6 +35,7 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
                         .setSuccess(false);
             else {
                 ProductDTO dto = chainDataDTO.getValue();
+                updateProduct(dto, _product.get());
                 Optional<Detail> detail = detailService.getDetailByProductId(_product.get().getId());
                 if (detail.isPresent()) {
                     Optional<Quantity> quantity = quantityService.getQuantityById(detail.get().getQuantity_id());
@@ -63,5 +64,13 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
         quantity.setUpdate_at(LocalDateTime.now());
         detailService.createDetail(detail);
         return quantityService.createQuantity(quantity);
+    }
+    private void updateProduct(ProductDTO dto, Product product){
+        product.setId(dto.getProductId());
+        product.setTitle(dto.getTitle());
+        product.setDescription(dto.getDescription());
+        product.setPrice(dto.getPrice());
+        product.setUpdate_at(LocalDateTime.now());
+        productService.createProduct(product);
     }
 }

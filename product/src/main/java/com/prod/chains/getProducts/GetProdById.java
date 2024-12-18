@@ -38,6 +38,7 @@ public class GetProdById implements ChainHandler<ProductDTO> {
         productDTO.setTitle(product.getTitle());
         productDTO.setPrice(product.getPrice());
         productDTO.setScore(product.getScore());
+        productDTO.setReviews(product.getReview());
         productDTO.setDescription(product.getDescription());
     }
 }
