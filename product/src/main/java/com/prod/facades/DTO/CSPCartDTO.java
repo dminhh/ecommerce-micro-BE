@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CSPCartDTO {
     //cart product
-    private int cart_product_id;
     private int quantity;
     private int csp_id;
     //product

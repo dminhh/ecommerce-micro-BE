@@ -19,7 +19,8 @@ public class Order_Product {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
     private int order_id;
-    private int cart_product_id;
+    private int csp_id;
+    private int quantity;
     private long total; // gia tri cua 1 san pham voi nhieu so luong
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();

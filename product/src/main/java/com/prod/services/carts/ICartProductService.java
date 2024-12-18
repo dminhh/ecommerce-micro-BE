@@ -16,4 +16,5 @@ public interface ICartProductService {
     List<Cart_Product> getCartProductsByCartId(int cartId);
     Optional<Cart_Product> getCartProductByCartAndCSP(int cartId, int cspId);
     Optional<Cart_Product> getCartProductByQuantity(int quantity);
+    void deleteCartProduct(int id);
 }

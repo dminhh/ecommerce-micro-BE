@@ -95,4 +95,9 @@ public class OrderService extends ServicePage<Order> implements IOrderService {
     public List<Order> getOrdersByTotalBetween(long min, long max) {
         return orderRepository.findAll(byOrderInRange(min, max));
     }
+
+    @Override
+    public void deleteOrderById(int id) {
+        orderRepository.deleteById(id);
+    }
 }

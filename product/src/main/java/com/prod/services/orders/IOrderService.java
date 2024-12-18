@@ -23,4 +23,5 @@ public interface IOrderService {
     List<Order> getOrdersByTotalGreaterThan(long min);
     List<Order> getOrdersByTotalLessThan(long max);
     List<Order> getOrdersByTotalBetween(long min, long max);
+    void deleteOrderById(int id);
 }
