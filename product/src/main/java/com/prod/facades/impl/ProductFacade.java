@@ -441,6 +441,7 @@ public class ProductFacade implements IProductFacade {
                         .title(product.getTitle())
                         .price(product.getPrice())
                         .score(product.getScore())
+                        .reviews(product.getReview())
                         .description(product.getDescription())
                         .build())
                 .build();

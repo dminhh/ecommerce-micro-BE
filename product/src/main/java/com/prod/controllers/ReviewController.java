@@ -50,7 +50,7 @@ public class ReviewController extends Controller<Review> {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) return userNotFound();
             return ResponseEntity.ok().body(
-                    reviewFacade.createReview(data)
+                    reviewFacade.createReview(data, userDTO.getId())
             );
         } catch (Exception e) {
             return serverError(e);
@@ -58,10 +58,10 @@ public class ReviewController extends Controller<Review> {
     }
 
     @PostMapping("/get")
-    public ResponseEntity<ResponseObject<Review>> getReviewById(@RequestBody ReviewDTO data) {
+    public ResponseEntity<ResponseObject<Review>> getReviewById(@RequestParam int id) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getReviewById(data)
+                    reviewFacade.getReviewById(id)
             );
         } catch (Exception e) {
             return serverError(e);

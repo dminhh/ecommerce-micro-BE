@@ -1,6 +1,7 @@
 package com.prod.services.products;
 
 import com.prod.models.products.Product;
+import com.prod.models.products.Review;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +27,7 @@ public interface IProductService {
     List<Product> getProductsByPriceGreaterThan(long price);
     List<Product> getProductsByPriceLessThan(long price);
     //update
-    Product updateProduct(Product product);
+    void updateProductWithReviews(int id, Review review);
     //delete
     void deleteProduct(int id);
 

@@ -21,6 +21,8 @@ public class Product {
     private String title;
     @Builder.Default
     private double score = 0.0;
+    @Builder.Default
+    private int review = 0;
     private long price;
     @Lob
     @Column(columnDefinition = "TEXT")

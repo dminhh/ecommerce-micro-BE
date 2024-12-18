@@ -19,11 +19,20 @@ public class ProductProcessor implements ItemProcessor<ProductData, Product> {
     }
     private Product getProduct(ProductData data) {
         Random random = new Random();
+        double score = Math.round((random.nextDouble(0, 4) + 1) * 2) / 2.0;
         return Product.builder()
                 .price(data.getPrice() * 1000L)
-                .score(random.nextDouble(0, 4) + 1)
+                .score(score)
+                .review(generateReviews(score))
                 .description(data.getDescription())
                 .title(data.getTitle())
                 .build();
     }
+    private int generateReviews(double score) {
+        Random random = new Random();
+        int minReviews = (int) (score * 10);
+        int maxReviews = (int) (score * 50);
+        return random.nextInt(maxReviews - minReviews + 1) + minReviews;
+    }
+
 }
