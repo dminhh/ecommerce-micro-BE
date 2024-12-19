@@ -10,6 +10,7 @@ import com.prod.facades.DTO.CSPCartDTO;
 import com.prod.facades.DTO.OrderDTO;
 import com.prod.facades.DTO.OrderProductDTO;
 import com.prod.facades.IOrderFacade;
+import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
@@ -126,23 +127,20 @@ public class OrderFacade implements IOrderFacade {
 
     @Override
     public BillDTO updateBill(BillDTO billDTO) {
-        Bill nBill = billService.createBill(
-                Bill.builder()
-                        .id(billDTO.getId())
-                        .update_at(LocalDateTime.now())
-                        .address(billDTO.getAddress())
-                        .phone(billDTO.getPhone())
-                        .user(billDTO.getUser())
-                        .build()
-        );
-        return BillDTO.builder()
-                .id(nBill.getId())
-                .order_id(nBill.getOrder_id())
-                .bill_status(billDTO.getBill_status())
-                .address(billDTO.getAddress())
-                .phone(billDTO.getPhone())
-                .user(billDTO.getUser())
-                .build();
+        Optional<Bill> bill = billService.getBillById(billDTO.getId());
+        if (bill.isPresent()) {
+            bill.get().setUpdate_at(LocalDateTime.now());
+            bill.get().setPhone(billDTO.getPhone());
+            bill.get().setAddress(billDTO.getAddress());
+            bill.get().setUser(billDTO.getUser());
+            Bill nBill = billService.createBill(bill.get());
+            Optional<Order> order = orderService.getOrderById(bill.get().getOrder_id());
+            if (order.isPresent()) {
+                return getBillDTO(order.get(), nBill);
+            }
+            return null;
+        }
+        return null;
     }
 
     @Override
@@ -172,19 +170,28 @@ public class OrderFacade implements IOrderFacade {
         List<BillDTO> res = new ArrayList<>();
         for (Order order : orders) {
             Optional<Bill> bill = billService.getBillByOrderId(order.getId());
-            bill.ifPresent(value -> res.add(
-                    BillDTO.builder()
-                            .order_id(order.getId())
-                            .user(value.getUser())
-                            .phone(value.getPhone())
-                            .address(value.getAddress())
-                            .id(value.getId())
-                            .bill_status(value.getStatus().toString())
-                            .build()
-            ));
+            if (bill.isPresent()) {
+                res.add(getBillDTO(order, bill.get()));
+            }
         }
         ConvertListPage<BillDTO> convertListPage = new ConvertListPage<>();
         return convertListPage.listToPage(res, page, limit);
+    }
+
+    private BillDTO getBillDTO(Order order, Bill bill) {
+        ChainDataDTO<OrderDTO> orderDTO = getOrderDTO(order);
+        return BillDTO.builder()
+                .order_id(order.getId())
+                .user(bill.getUser())
+                .phone(bill.getPhone())
+                .address(bill.getAddress())
+                .id(bill.getId())
+                .bill_status(bill.getStatus().toString())
+                .products(orderDTO.getValue().getProducts())
+                .total(orderDTO.getValue().getTotal())
+                .order_status(orderDTO.getValue().getStatus())
+                .dateTime(orderDTO.getValue().getDate())
+                .build();
     }
 
     @Override
@@ -282,6 +289,22 @@ public class OrderFacade implements IOrderFacade {
         if (strings.contains(status)) {
             List<Order> orders = orderService.getOrdersByStatus(status);
             return getAllOrderDTO(orders, page, limit);
+        }
+        return null;
+    }
+
+    @Override
+    public BillDTO changeStatusBill(int id) {
+        Optional<Bill> bill = billService.getBillById(id);
+        if (bill.isPresent()) {
+            bill.get().setUpdate_at(LocalDateTime.now());
+            bill.get().setStatus(Bill_Status.DA_THANH_TOAN);
+            Bill nBill = billService.createBill(bill.get());
+            Optional<Order> order = orderService.getOrderById(bill.get().getOrder_id());
+            if (order.isPresent()) {
+                return getBillDTO(order.get(), nBill);
+            }
+            return null;
         }
         return null;
     }
