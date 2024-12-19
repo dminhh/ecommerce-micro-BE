@@ -8,6 +8,7 @@ import com.prod.services.orders.IOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -74,6 +75,11 @@ public class OrderService extends ServicePage<Order> implements IOrderService {
     @Override
     public List<Order> getOrdersByStatus(String orderStatus) {
         return orderRepository.findAll(byStatus(orderStatus));
+    }
+
+    @Override
+    public List<Order> getOrderByStatusAndUserId(String status, int userId) {
+        return orderRepository.findAll(Specification.where(byStatus(status)).and(byUserId(userId)));
     }
 
     @Override

@@ -34,6 +34,7 @@ import java.util.*;
 
 @Service
 @Slf4j
+
 public class OrderFacade implements IOrderFacade {
     private static final String ECOMMERCE_EMAIL = "montoan01102002@gmail.com";
     @Autowired
@@ -288,6 +289,24 @@ public class OrderFacade implements IOrderFacade {
         status = status.toUpperCase();
         if (strings.contains(status)) {
             List<Order> orders = orderService.getOrdersByStatus(status);
+            return getAllOrderDTO(orders, page, limit);
+        }
+        return null;
+    }
+
+    @Override
+    public Page<OrderDTO> getAllOrdersByStatusAndUserId(String status, int user_id, int page, int limit) {
+        List<String> strings = Arrays.asList(
+                Order_Status.CHO_VAN_CHUYEN.toString(),
+                Order_Status.CHO_XAC_NHAN.toString(),
+                Order_Status.DANG_GIAO.toString(),
+                Order_Status.HANG_HOAN.toString(),
+                Order_Status.GIAO_HANG_THANH_CONG.toString(),
+                Order_Status.HUY_HANG.toString()
+        );
+        status = status.toUpperCase();
+        if (strings.contains(status)) {
+            List<Order> orders = orderService.getOrderByStatusAndUserId(status, user_id);
             return getAllOrderDTO(orders, page, limit);
         }
         return null;
