@@ -19,6 +19,7 @@ public interface IOrderService {
     Page<Order> getPageOrders(int page, int size);
     List<Order> getOrdersByUserId(int userId);
     List<Order> getOrdersByStatus(String orderStatus);
+    List<Order> getOrderByStatusAndUserId(String status, int userId);
     List<Order> getOrdersByDate(LocalDateTime dateTime);
     List<Order> getOrdersByTotalGreaterThan(long min);
     List<Order> getOrdersByTotalLessThan(long max);

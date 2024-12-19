@@ -177,6 +177,34 @@ public class OrderController extends Controller<OrderDTO> {
             return serverE();
         }
     }
+    @GetMapping("/user/byStatus")
+    public ResponseEntity<ResponseObject<Page<OrderDTO>>> getOrdersByUserAndStatus(@RequestParam(defaultValue = "1") int page,
+                                                                       @RequestParam(defaultValue = "10") int limit,
+                                                                       @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
+                                                                       HttpServletRequest request) {
+        try {
+            UserDTO user = getUser(request);
+            if (user == null) return notFoundUser();
+            Page<OrderDTO> res = orderFacade.getAllOrdersByStatusAndUserId(status, user.getId(), page, limit);
+            if (res.isEmpty())
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<OrderDTO>>builder()
+                                .message("Khong tim thay don dat hang nao co trang thai " + status)
+                                .build()
+                );
+            else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Page<OrderDTO>>builder()
+                                .data(res)
+                                .isSuccess(true)
+                                .message("Da tim thay cac don dat hang theo trang thai " + status)
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
+        }
+    }
 
     private ResponseEntity<ResponseObject<Page<OrderDTO>>> notOwnersP() {
         return ResponseEntity.badRequest().body(
