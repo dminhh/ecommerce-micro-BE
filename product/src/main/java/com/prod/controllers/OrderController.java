@@ -53,6 +53,7 @@ public class OrderController extends Controller<OrderDTO> {
     @PostMapping("/updateBill")
     public ResponseEntity<ResponseObject<BillDTO>> updateBill(@RequestBody BillDTO billDTO, HttpServletRequest request) {
         try {
+            //chi cho phep thay doi phone, user, address
             UserDTO user = getUser(request);
             if (user == null) return notFoundUser();
             return ResponseEntity.ok().body(
@@ -94,6 +95,24 @@ public class OrderController extends Controller<OrderDTO> {
         } catch (Exception e) {
             log.error(e.getMessage());
             return serverError(e);
+        }
+    }
+
+    @GetMapping("/paid")
+    public ResponseEntity<ResponseObject<BillDTO>> paid(@RequestParam int id, HttpServletRequest request) {
+        try {
+            UserDTO user = getUser(request);
+            if (user == null) return notFoundUser();
+            return ResponseEntity.ok().body(
+                    ResponseObject.<BillDTO>builder()
+                            .message("Da thanh toan hoa don")
+                            .isSuccess(true)
+                            .data(orderFacade.changeStatusBill(id))
+                            .build()
+            );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
         }
     }
 
