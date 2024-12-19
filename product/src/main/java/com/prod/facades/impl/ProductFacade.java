@@ -152,9 +152,12 @@ public class ProductFacade implements IProductFacade {
                         .isSuccess(true)
                         .message("Cap nhat san pham thanh cong")
                         .build();
-            } else return ResponseObject.<ProductDTO>builder()
-                    .message("Khong the tao moi san pham")
-                    .build();
+            } else {
+                log.error(dataDTO.getMessage());
+                return ResponseObject.<ProductDTO>builder()
+                        .message("Khong the tao moi san pham")
+                        .build();
+            }
         } catch (Exception e) {
             log.error(e.getMessage());
             return ResponseObject.<ProductDTO>builder()
