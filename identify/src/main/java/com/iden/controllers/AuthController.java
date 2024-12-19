@@ -90,6 +90,10 @@ public class AuthController {
                     userDTO= (UserDTO) userInfo.getData();
 
                 }
+                if(userDTO!=null && !userDTO.is_active()){
+                    dataOutput.setMessage("Dang nhap khong thanh cong");
+                    return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
+                }
                 AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);

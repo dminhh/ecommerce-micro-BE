@@ -324,4 +324,45 @@ public class UserController {
             );
         }
     }
+    @GetMapping("/delete-user/{id}")
+    public ResponseEntity<ResponseObject<User>> deleteUser(HttpServletRequest request, @PathVariable int id,@RequestParam boolean isActive) {
+        try {
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            log.info("account, {}" , accountId);
+            if(!"1".equals(accountId)) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<User>builder()
+                                .data(null)
+                                .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
+                                .build()
+                );
+            }
+
+            Optional<User> user = userService.getUserByAccountId(id);
+            if(user.isPresent()) {
+                user.get().set_active(isActive);
+                userService.changeUser(user.get());
+                return ResponseEntity.ok().body(
+                        ResponseObject.<User>builder()
+                                .data(user.get())
+                                .isSuccess(true)
+                                .message("Cap nhat thanh cong")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Khong tim thay user")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+
+    }
 }
