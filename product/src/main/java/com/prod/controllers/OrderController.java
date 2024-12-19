@@ -123,9 +123,9 @@ public class OrderController extends Controller<OrderDTO> {
         try {
             UserDTO user = getUser(request);
             if (user == null) return notFoundUser();
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFoundP();
-            if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnersP();
+//            AccountDTO accountDTO = getAccount(request);
+//            if (accountDTO == null) return accountNotFoundP();
+//            if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnersP();
             Page<OrderDTO> res = orderFacade.getOrdersByUserId(user.getId(), page, limit);
             if (res.isEmpty())
                 return ResponseEntity.badRequest().body(

@@ -57,7 +57,7 @@ public class ReviewController extends Controller<Review> {
         }
     }
 
-    @PostMapping("/get")
+    @GetMapping("/get")
     public ResponseEntity<ResponseObject<Review>> getReviewById(@RequestParam int id) {
         try {
             return ResponseEntity.ok().body(
@@ -68,16 +68,15 @@ public class ReviewController extends Controller<Review> {
         }
     }
 
-    @PostMapping("/byProductId")
+    @GetMapping("/byProductId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByProductId(@RequestParam(defaultValue = "1") int page,
                                                                                  @RequestParam(defaultValue = "10") int limit,
                                                                                  @RequestParam int data,
                                                                                  @RequestParam(defaultValue = "id") String sortField,
-                                                                                 @RequestParam(defaultValue = "incr") String sortDirect,
-                                                                                 HttpServletRequest request) {
+                                                                                 @RequestParam(defaultValue = "incr") String sortDirect) {
         try {
             return ResponseEntity.ok().body(
-                    reviewFacade.getAllReviewsByProductId(data, limit, page, sortField, sortDirect)
+                    reviewFacade.getAllReviewsByProductId(data, page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {
             log.error(e.getMessage());
