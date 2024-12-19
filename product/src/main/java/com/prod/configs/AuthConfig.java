@@ -52,7 +52,10 @@ public class AuthConfig {
                                 "/api/season/all",
                                 "/api/season/byYear",
                                 //RAG
-                                "/api/ques/ask"
+                                "/api/ques/ask",
+                                //review
+                                "/api/review/byProductId",
+                                "/api/review/get"
                         )
                         .permitAll()
                         .anyRequest().authenticated()
