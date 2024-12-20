@@ -36,35 +36,33 @@ public class UserController {
     private IRedisInfoService redisInfoService;
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
-//    @GetMapping("/info")
-//    public ResponseEntity<ResponseObject<User>> getUserInfo(HttpServletRequest request) {
-//        try {
-//            String JWT = jwtTokenService.getToken(request);
-//            int accountId = jwtTokenService.getAccountId(JWT);
-//            Optional<User> user = userService.getUserByAccountId(accountId);
-//            if(user.isPresent()) {
-//                return ResponseEntity.ok().body(
-//                        ResponseObject.<User>builder()
-//                                .data(user.get())
-//                                .isSuccess(true)
-//                                .message("Lay thong tin thanh cong")
-//                                .build()
-//                );
-//            } else return ResponseEntity.badRequest().body(
-//                    ResponseObject.<User>builder()
-//                            .message("Khong tim thay user")
-//                            .build()
-//            );
-//        } catch (Exception e){
-//            log.error(e.getMessage());
-//            return ResponseEntity.badRequest().body(
-//                    ResponseObject.<User>builder()
-//                            .message("Gap loi server")
-//                            .build()
-//            );
-//        }
-//
-//    }
+    @GetMapping("/byId/{id}")
+    public ResponseEntity<ResponseObject<User>> getUserInfo( @PathVariable(name="id") int id) {
+        try {
+            Optional<User> user = userService.getUserById(id);
+            if(user.isPresent()) {
+                return ResponseEntity.ok().body(
+                        ResponseObject.<User>builder()
+                                .data(user.get())
+                                .isSuccess(true)
+                                .message("Lay thong tin thanh cong")
+                                .build()
+                );
+            } else return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Khong tim thay user")
+                            .build()
+            );
+        } catch (Exception e){
+            log.error(e.getMessage());
+            return ResponseEntity.badRequest().body(
+                    ResponseObject.<User>builder()
+                            .message("Gap loi server")
+                            .build()
+            );
+        }
+
+    }
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<Object>> createInfo(@RequestBody ReqUserDTO request) {
         try {

@@ -33,7 +33,8 @@ public class AuthConfig {
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/api/info/address/**",
-                                "/api/info/user/create"
+                                "/api/info/user/create",
+                                "/api/info/user/byId/**"
                         )
                         .permitAll()
                         .anyRequest().authenticated()
