@@ -23,6 +23,7 @@ public class OrderProductDTO {
     private String image;
     @JsonProperty("quantity")
     private int quantity;
+    private boolean first_review;
     @JsonProperty("price")
     //gia cua 1 san pham
     private long price;

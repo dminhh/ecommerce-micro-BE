@@ -56,6 +56,19 @@ public class ReviewController extends Controller<Review> {
             return serverError(e);
         }
     }
+    @PostMapping("/update")
+    public ResponseEntity<ResponseObject<Review>> updateReview(@RequestBody ReviewDTO data,
+                                                               HttpServletRequest request) {
+        try {
+            UserDTO userDTO = getUser(request);
+            if (userDTO == null) return userNotFound();
+            return ResponseEntity.ok().body(
+                    reviewFacade.updateReview(data, userDTO.getId(), userDTO.getFull_name())
+            );
+        } catch (Exception e) {
+            return serverError(e);
+        }
+    }
 
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<Review>> getReviewById(@RequestParam int id) {

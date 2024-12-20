@@ -3,6 +3,7 @@ package com.prod.facades.impl;
 import com.prod.chains.Chain;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.createOrder.*;
+import com.prod.chains.getOrders.CheckIfReviewed;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.chains.getOrders.GetUserDetail;
 import com.prod.facades.DTO.BillDTO;
@@ -15,12 +16,14 @@ import com.prod.models.ENUM.Order_Status;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
+import com.prod.models.products.Review;
 import com.prod.services.carts.*;
 import com.prod.services.orders.IBillService;
 import com.prod.services.orders.IOrderProductService;
 import com.prod.services.orders.IOrderService;
 import com.prod.services.products.IImageService;
 import com.prod.services.products.IProductService;
+import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +42,8 @@ public class OrderFacade implements IOrderFacade {
     private static final String ECOMMERCE_EMAIL = "montoan01102002@gmail.com";
     @Autowired
     private IOrderService orderService;
+    @Autowired
+    private IReviewService reviewService;
     @Autowired
     private IOrderProductService orderProductService;
     @Autowired
@@ -264,6 +269,9 @@ public class OrderFacade implements IOrderFacade {
                         .build())
                 .add(GetUserDetail.builder()
                         .billService(billService)
+                        .build())
+                .add(CheckIfReviewed.builder()
+                        .reviewService(reviewService)
                         .build());
         chain.execute(dto);
         long total = 0;

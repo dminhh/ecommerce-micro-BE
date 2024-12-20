@@ -4,6 +4,7 @@ import com.common.utils.ConvertJson;
 
 import com.prod.DTO.AccountDTO;
 import com.prod.DTO.UserDTO;
+import com.prod.models.products.Review;
 import com.prod.services.caches.IRedisProdService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,32 @@ public class RedisInfoService implements IRedisProdService {
         } catch (Exception e) {
             log.error(e.getMessage());
             return null;
+        }
+    }
+
+    @Override
+    public Review getReviewByUserIdAndProductId(int userId, int productId) {
+        try {
+            String key = "user_id:" + userId + ":product_id" + productId + ":review";
+            String value = redisService.get(key);
+            if(value != null) {
+                return convertJson.convertFromJson(value, Review.class);
+            }
+            return null;
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public void pushReview(Review review) {
+        try {
+            String key = "user_id:" + review.getUser_id() + ":product_id" + review.getProduct_id() + ":review";
+            String value = convertJson.convertToJson(review);
+            redisService.save(key, value);
+        } catch (Exception e){
+            log.error(e.getMessage());
         }
     }
 }

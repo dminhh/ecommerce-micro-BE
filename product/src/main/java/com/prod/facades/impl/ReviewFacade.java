@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -44,6 +45,22 @@ public class ReviewFacade implements IReviewFacade {
                 .isSuccess(true)
                 .data(newReview)
                 .build();
+    }
+
+    @Override
+    public ResponseObject<Review> updateReview(ReviewDTO review, int userId, String name) {
+        Optional<Review> review1 = reviewService.getReviewByProductIdAndUserId(review.getProduct_id(), userId);
+        if (review1.isPresent()) {
+            review1.get().setUpdated_at(LocalDateTime.now());
+            review1.get().setContent(Objects.equals(review.getContent(), "") ? "" : review.getContent());
+            return ResponseObject.<Review>builder()
+                    .message("Cap nhat review thanh cong")
+                    .data(reviewService.createReview(review1.get()))
+                    .build();
+        } else
+            return ResponseObject.<Review>builder()
+                    .message("Khong tim thay review theo product id va user id")
+                    .build();
     }
 
     @Override

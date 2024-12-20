@@ -14,6 +14,7 @@ public interface IReviewService {
     List<Review> createReviews(List<Review> reviews);
     //read
     Optional<Review> getReviewById(int id);
+    Optional<Review> getReviewByProductIdAndUserId(int productId, int userId);
     Page<Review> getPageReviewsByProductId(int productId, int page, int size, String sortField, String sortDirect);
     Page<Review> getPageReviewsByUserId(int userId, int page, int size, String sortField, String sortDirect);
     Page<Review> getPageReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect);
