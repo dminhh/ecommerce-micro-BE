@@ -15,6 +15,7 @@ public class ReviewDTO {
     private int id;
     private int product_id;
     private double value;
+    private String user_name;
     private int user_id;
     @Nullable
     private String content;

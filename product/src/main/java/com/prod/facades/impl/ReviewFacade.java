@@ -1,9 +1,12 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
+import com.prod.DTO.AccountDTO;
+import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
+import com.prod.services.caches.IRedisProdService;
 import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
@@ -23,13 +26,17 @@ public class ReviewFacade implements IReviewFacade {
     private ConvertListPage<Review> convertListPage;
     @Autowired
     private IProductService productService;
+    @Autowired
+    private IRedisProdService redisProdService;
+
     @Override
-    public ResponseObject<Review> createReview(ReviewDTO review, int userId) {
+    public ResponseObject<Review> createReview(ReviewDTO review, int userId, String name) {
         Review newReview = reviewService.createReview(Review.builder()
                 .product_id(review.getProduct_id())
                 .user_id(userId)
                 .value(review.getValue())
-                        .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
+                .user_name(name)
+                .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
                 .build());
         productService.updateProductWithReviews(review.getProduct_id(), newReview);
         return ResponseObject.<Review>builder()
@@ -78,7 +85,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect) {
@@ -91,7 +99,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect) {
@@ -104,7 +113,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect) {
@@ -117,5 +127,6 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 }

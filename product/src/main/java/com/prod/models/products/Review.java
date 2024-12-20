@@ -23,6 +23,8 @@ public class Review {
     @Builder.Default
     private double value = 0;
     private int user_id;
+    private String user_name;
+    private int order_id;
     @Nullable
     private String content;
     @Builder.Default

@@ -50,7 +50,7 @@ public class ReviewController extends Controller<Review> {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) return userNotFound();
             return ResponseEntity.ok().body(
-                    reviewFacade.createReview(data, userDTO.getId())
+                    reviewFacade.createReview(data, userDTO.getId(), userDTO.getFull_name())
             );
         } catch (Exception e) {
             return serverError(e);
