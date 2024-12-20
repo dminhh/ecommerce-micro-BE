@@ -27,8 +27,16 @@ public class QuantityService implements IQuantityService {
     }
 
     @Override
-    public Quantity updateQuantity(Quantity quantity) {
-        return null;
+    public Quantity updateQuantity(int qtt, int id) {
+        Optional<Quantity> op = repository.findById(id);
+        if (op.isPresent()) {
+            return repository.save(Quantity.builder()
+                    .id(op.get().getId())
+                    .quantity(op.get().getQuantity() - qtt)
+                    .sold(op.get().getSold() + qtt)
+                    .update_at(LocalDateTime.now())
+                    .build());
+        } else return null;
     }
 
     @Override

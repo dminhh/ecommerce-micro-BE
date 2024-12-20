@@ -7,7 +7,9 @@ import com.prod.facades.DTO.CSPCartDTO;
 import com.prod.models.ENUM.Order_Status;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.services.carts.ISmallQuantityService;
+import com.prod.services.details.IQuantityService;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
@@ -15,8 +17,10 @@ import java.util.Optional;
 
 @Component
 @AllArgsConstructor
+@Builder
 public class CheckIfCSPEnough implements ChainHandler<CSPCartDTO> {
     private final ISmallQuantityService smallQuantityService;
+    private final IQuantityService quantityService;
     @Override
     public Chain<CSPCartDTO> handle(ChainDataDTO<CSPCartDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()){
@@ -25,13 +29,9 @@ public class CheckIfCSPEnough implements ChainHandler<CSPCartDTO> {
             if (smallQuantity.isPresent()){
                 int quantity = smallQuantity.get().getQuantity();
                 if (quantity > dto.getQuantity()){
-                    if (Objects.equals(chainDataDTO.getOrderStatus(), Order_Status.CHO_XAC_NHAN.toString())){
-                        smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
-                        chainDataDTO.setOrderStatus(Order_Status.CHO_VAN_CHUYEN.toString());
-                    } else{
-                        smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
-                        chainDataDTO.setOrderStatus(Order_Status.CHO_XAC_NHAN.toString());
-                    }
+                    Small_Quantity sm = smallQuantityService.update(smallQuantity.get(), dto.getQuantity());
+                    quantityService.updateQuantity(dto.getQuantity(), sm.getQuantity_id());
+                    chainDataDTO.setOrderStatus(Order_Status.CHO_XAC_NHAN.toString());
                     chainDataDTO.setSuccess(true);
                 } else {
                     chainDataDTO

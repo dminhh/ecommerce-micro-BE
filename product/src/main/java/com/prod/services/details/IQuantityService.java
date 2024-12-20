@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface IQuantityService {
     //create
     Quantity createQuantity(Quantity quantity);
-    Quantity updateQuantity(Quantity quantity);
+    Quantity updateQuantity(int quantity, int id);
     //get
     Optional<Quantity> getQuantityById(int id);
     List<Quantity> getQuantitiesGreaterThanQuantity(int min);

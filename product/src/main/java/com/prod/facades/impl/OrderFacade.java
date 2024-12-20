@@ -13,11 +13,15 @@ import com.prod.facades.DTO.OrderProductDTO;
 import com.prod.facades.IOrderFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
+import com.prod.models.carts.Color_Size_Product;
+import com.prod.models.carts.Small_Quantity;
+import com.prod.models.details.Quantity;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
 import com.prod.models.products.Review;
 import com.prod.services.carts.*;
+import com.prod.services.details.IQuantityService;
 import com.prod.services.orders.IBillService;
 import com.prod.services.orders.IOrderProductService;
 import com.prod.services.orders.IOrderService;
@@ -64,6 +68,8 @@ public class OrderFacade implements IOrderFacade {
     private IImageService imageService;
     @Autowired
     private ICartService cartService;
+    @Autowired
+    private IQuantityService quantityService;
 
     @Override
     public void createOrder(OrderDTO orderDTO) {
@@ -101,7 +107,10 @@ public class OrderFacade implements IOrderFacade {
                             .imageService(imageService)
                             .productService(productService)
                             .build())
-                    .add(new CheckIfCSPEnough(smallQuantityService))
+                    .add(CheckIfCSPEnough.builder()
+                            .quantityService(quantityService)
+                            .smallQuantityService(smallQuantityService)
+                            .build())
                     .add(CreateOrderProductIfTrue.builder()
                             .orderProductService(orderProductService)
                             .cartProductService(cartProductService)
@@ -212,6 +221,39 @@ public class OrderFacade implements IOrderFacade {
                 return dto.getValue();
             }
         } else {
+            log.error("Khong tim thay don hang");
+            return null;
+        }
+    }
+
+    @Override
+    public OrderDTO cancelOrder(int id) {
+        Optional<Order> order = orderService.getOrderById(id);
+        if (order.isPresent()) {
+            ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.cancelOrder(order.get()));
+            if (!dto.isSuccess()){
+                log.error(dto.getMessage());
+                return null;
+            } else {
+                for (OrderProductDTO dto1 : dto.getValue().getProducts()) {
+                    Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(dto1.getCsp_id());
+                    if (smallQuantity.isPresent()) {
+                        smallQuantity.get().setQuantity(smallQuantity.get().getQuantity() + dto1.getQuantity());
+                        smallQuantity.get().setSold(smallQuantity.get().getSold() - dto1.getQuantity());
+                        smallQuantity.get().setUpdate_at(LocalDateTime.now());
+                        smallQuantityService.create(smallQuantity.get());
+                        Optional<Quantity> quantity = quantityService.getQuantityById(smallQuantity.get().getQuantity_id());
+                        if (quantity.isPresent()) {
+                            quantity.get().setQuantity(quantity.get().getQuantity() + dto1.getQuantity());
+                            quantity.get().setSold(quantity.get().getSold() - dto1.getQuantity());
+                            quantity.get().setUpdate_at(LocalDateTime.now());
+                            quantityService.createQuantity(quantity.get());
+                        }
+                    }
+                }
+                return dto.getValue();
+            }
+        }else {
             log.error("Khong tim thay don hang");
             return null;
         }

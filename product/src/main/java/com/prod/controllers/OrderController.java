@@ -98,6 +98,33 @@ public class OrderController extends Controller<OrderDTO> {
         }
     }
 
+    @GetMapping("/cancel")
+    public ResponseEntity<ResponseObject<OrderDTO>> cancelOrder(@RequestParam int id,
+                                                                HttpServletRequest request) {
+        try {
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return accountNotFound();
+            OrderDTO dto = orderFacade.cancelOrder(id);
+            if (dto == null)
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<OrderDTO>builder()
+                                .message("Khong the huy don hang")
+                                .build()
+                );
+            else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<OrderDTO>builder()
+                                .data(dto)
+                                .isSuccess(true)
+                                .message("Da huy don hang thanh cong")
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverError(e);
+        }
+    }
+
     @GetMapping("/paid")
     public ResponseEntity<ResponseObject<BillDTO>> paid(@RequestParam int id, HttpServletRequest request) {
         try {
@@ -146,11 +173,12 @@ public class OrderController extends Controller<OrderDTO> {
             return serverE();
         }
     }
+
     @GetMapping("/byStatus")
     public ResponseEntity<ResponseObject<Page<OrderDTO>>> getOrdersByStatus(@RequestParam(defaultValue = "1") int page,
-                                                                       @RequestParam(defaultValue = "10") int limit,
-                                                                       @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
-                                                                       HttpServletRequest request) {
+                                                                            @RequestParam(defaultValue = "10") int limit,
+                                                                            @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
+                                                                            HttpServletRequest request) {
         try {
             UserDTO user = getUser(request);
             if (user == null) return notFoundUser();
@@ -177,11 +205,12 @@ public class OrderController extends Controller<OrderDTO> {
             return serverE();
         }
     }
+
     @GetMapping("/user/byStatus")
     public ResponseEntity<ResponseObject<Page<OrderDTO>>> getOrdersByUserAndStatus(@RequestParam(defaultValue = "1") int page,
-                                                                       @RequestParam(defaultValue = "10") int limit,
-                                                                       @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
-                                                                       HttpServletRequest request) {
+                                                                                   @RequestParam(defaultValue = "10") int limit,
+                                                                                   @RequestParam(defaultValue = "CHO_XAC_NHAN") String status,
+                                                                                   HttpServletRequest request) {
         try {
             UserDTO user = getUser(request);
             if (user == null) return notFoundUser();
