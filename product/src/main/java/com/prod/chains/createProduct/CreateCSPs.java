@@ -68,6 +68,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                                 .color_id(color.getId())
                                 .size(size.getValue())
                                 .size_id(size.getId())
+                                .csq_id(csp.getId())
                                 .sold(s_quantity.getSold())
                                 .build()
                 );

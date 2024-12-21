@@ -32,6 +32,7 @@ public class GetColorSizeQuantityByProdId implements ChainHandler<ProductDTO> {
     private final ISmallQuantityService smallQuantityService;
     private final IColorService colorService;
     private final ISizeService sizeService;
+
     @Override
     public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
         if (chainDataDTO.isSuccess()) {
@@ -57,7 +58,6 @@ public class GetColorSizeQuantityByProdId implements ChainHandler<ProductDTO> {
         //quantity
         Optional<Small_Quantity> quantity = smallQuantityService.getByCSProductId(csp.getId());
         quantity.ifPresent(smallQuantity -> {
-            int stock = smallQuantity.getQuantity()==0?0:Math.abs(smallQuantity.getQuantity()-smallQuantity.getSold());
             csqDTO.setQuantity(smallQuantity.getQuantity());
             csqDTO.setSold(smallQuantity.getSold());
         });
@@ -74,6 +74,9 @@ public class GetColorSizeQuantityByProdId implements ChainHandler<ProductDTO> {
             csqDTO.setSize(s.getValue());
             csqDTO.setSize_id(s.getId());
         });
+        //csp
+        csqDTO.setCsq_id(csp.getId());
+        //
         List<ColorSizeQuantityDTO> csqList = productDTO.getCsq();
         if (csqList == null) {
             csqList = new ArrayList<>();
