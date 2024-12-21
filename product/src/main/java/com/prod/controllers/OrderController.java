@@ -417,7 +417,7 @@ public class OrderController extends Controller<OrderDTO> {
     private <T> ResponseEntity<ResponseObject<T>> serverE() {
         return ResponseEntity.badRequest().body(
                 ResponseObject.<T>builder()
-                        .message(NOT_OWNER)
+                        .message(SERVER_ERROR)
                         .build()
         );
     }

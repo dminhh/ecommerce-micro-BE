@@ -314,6 +314,7 @@ public class OrderFacade implements IOrderFacade {
                         .build())
                 .add(CheckIfReviewed.builder()
                         .reviewService(reviewService)
+                        .billService(billService)
                         .build());
         chain.execute(dto);
         long total = 0;

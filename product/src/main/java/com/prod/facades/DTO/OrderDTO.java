@@ -38,5 +38,5 @@ public class OrderDTO {
     @JsonProperty("status")
     private String status;
     private LocalDateTime date;
-    private boolean is_paid;
+    private boolean have_paid;
 }
