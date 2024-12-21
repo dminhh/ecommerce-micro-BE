@@ -16,6 +16,7 @@ public class ColorSizeQuantityDTO {
     private int color_id;
     private int size_id;
     private int quantity;
+    private int csq_id;
     @Builder.Default
     private int sold = 0;
 }
