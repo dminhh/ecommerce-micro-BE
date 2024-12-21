@@ -2,26 +2,27 @@ package com.prod.services.orders.impl;
 
 import com.prod.JPARepositories.orders.BillRepository;
 import com.prod.models.orders.Bill;
+import com.prod.services.ServicePage;
 import com.prod.services.orders.IBillService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.prod.JPARepositories.orders.BillRepository.Specs.*;
 
 @Service
-public class BillService implements IBillService {
+public class BillService extends ServicePage<Bill> implements IBillService {
     @Autowired
     private BillRepository billRepository;
     @Override
     public Bill createBill(Bill bill) {
-        if (bill.getCreate_at() != bill.getUpdate_at()) {
-            bill.setUpdate_at(LocalDateTime.now());
-        }
         return billRepository.save(bill);
     }
 
@@ -31,8 +32,12 @@ public class BillService implements IBillService {
     }
 
     @Override
-    public List<Bill> getBills() {
-        return billRepository.findAll();
+    public List<Bill> getBills(String key, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        if (!Objects.equals(key, "null")) {
+            return billRepository.findAll(byUser(key), pageable).getContent();
+        }
+        return billRepository.findAll(pageable).getContent();
     }
 
     @Override
@@ -41,8 +46,14 @@ public class BillService implements IBillService {
     }
 
     @Override
-    public List<Bill> getBillsByStatus(String status) {
-        return billRepository.findAll(byStatus(status));
+    public List<Bill> getBillsByStatusAndKey(String key, String status, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        if (!Objects.equals(key, "null")) {
+            return billRepository.findAll(Specification.where(
+                    byUser(key).and(byStatus(status))
+            ), pageable).getContent();
+        }
+        return billRepository.findAll(byStatus(status), pageable).getContent();
     }
 
     @Override

@@ -18,7 +18,7 @@ public interface IOrderFacade {
     Page<OrderDTO> getAllOrdersByStatus(String status, int page, int limit);
     Page<OrderDTO> getAllOrdersByStatusAndUserId(String status, int user_id, int page, int limit);
     BillDTO changeStatusBill(int id);
-    Page<BillDTO> getAllBills(int page, int limit);
-    Page<BillDTO> getAllBillsByStatus(String status, int page, int limit);
+    Page<BillDTO> getAllBills(String key, int page, int limit);
+    Page<BillDTO> getAllBillsByStatus(String key, String status, int page, int limit);
     Page<BillDTO> getAllBillsByStatusAndUserId(String status, int user_id, int page, int limit);
 }

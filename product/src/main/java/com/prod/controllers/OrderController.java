@@ -302,14 +302,15 @@ public class OrderController extends Controller<OrderDTO> {
     }
 
     @GetMapping("/allBills")
-    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBills(@RequestParam(defaultValue = "1") int page,
-                                                                     @RequestParam(defaultValue = "10") int limit,
-                                                                     HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBillsWithKey(@RequestParam(defaultValue = "1") int page,
+                                                                            @RequestParam(defaultValue = "10") int limit,
+                                                                            @RequestParam(defaultValue = "null") String key,
+                                                                            HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return notFoundAccount();
             if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnerWithBills();
-            Page<BillDTO> res = orderFacade.getAllBills(page, limit);
+            Page<BillDTO> res = orderFacade.getAllBills(key, page, limit);
             if (res.isEmpty()) {
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<Page<BillDTO>>builder()
@@ -360,15 +361,16 @@ public class OrderController extends Controller<OrderDTO> {
     }
 
     @GetMapping("/allBills/status")
-    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBills(@RequestParam(defaultValue = "1") int page,
-                                                                     @RequestParam(defaultValue = "10") int limit,
-                                                                     @RequestParam(defaultValue = "CHUA_THANH_TOAN") String status,
-                                                                     HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBillsWithStatusAndKey(@RequestParam(defaultValue = "1") int page,
+                                                                                     @RequestParam(defaultValue = "10") int limit,
+                                                                                     @RequestParam(defaultValue = "CHUA_THANH_TOAN") String status,
+                                                                                     @RequestParam(defaultValue = "null") String key,
+                                                                                     HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
             if (accountDTO == null) return notFoundAccount();
             if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnerWithBills();
-            Page<BillDTO> res = orderFacade.getAllBillsByStatus(status, page, limit);
+            Page<BillDTO> res = orderFacade.getAllBillsByStatus(key,status, page, limit);
             if (res.isEmpty()) {
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<Page<BillDTO>>builder()
