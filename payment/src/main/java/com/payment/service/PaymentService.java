@@ -7,6 +7,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,33 +19,62 @@ import java.util.Map;
 public class PaymentService {
     private final VNPAYConfig vnPayConfig;
     public PaymentDTO.VNPayResponse createVnPayPayment(HttpServletRequest request) {
-        long amount = Integer.parseInt(request.getParameter("amount")) * 100L;
-        String bankCode = request.getParameter("bankCode");
-        String orderId = request.getParameter("orderId");
-        // Kiểm tra nếu mã đơn hàng không có trong request thì trả về lỗi
-        if (orderId == null || orderId.isEmpty()) {
+        try {
+
+//            String decryptedAmount = decryptAmount(request.getParameter("amount"), "toilamotchillguysieucapcutedethuongsieucap");
+            long amount = Integer.parseInt(request.getParameter("amount")) * 100L;
+//            long amount = Integer.parseInt(decryptedAmount) * 100L;
+            String bankCode = request.getParameter("bankCode");
+            String orderId = request.getParameter("orderId");
+            // Kiểm tra nếu mã đơn hàng không có trong request thì trả về lỗi
+            if (orderId == null || orderId.isEmpty()) {
+                return PaymentDTO.VNPayResponse.builder()
+                        .code("error")
+                        .message("Mã đơn hàng không hợp lệ")
+                        .build();
+            }
+            Map<String, String> vnpParamsMap = vnPayConfig.getVNPayConfig();
+            vnpParamsMap.put("vnp_Amount", String.valueOf(amount));
+            vnpParamsMap.put("vnp_TxnRef", orderId);  // Thêm mã đơn hàng vào tham số vnp_TxnRef
+            if (bankCode != null && !bankCode.isEmpty()) {
+                vnpParamsMap.put("vnp_BankCode", bankCode);
+            }
+            vnpParamsMap.put("vnp_IpAddr", VNPayUtil.getIpAddress(request));
+            //build query url
+            String queryUrl = VNPayUtil.getPaymentURL(vnpParamsMap, true);
+            String hashData = VNPayUtil.getPaymentURL(vnpParamsMap, false);
+            String vnpSecureHash = VNPayUtil.hmacSHA512(vnPayConfig.getSecretKey(), hashData);
+            queryUrl += "&vnp_SecureHash=" + vnpSecureHash;
+            String paymentUrl = vnPayConfig.getVnp_PayUrl() + "?" + queryUrl;
+            return PaymentDTO.VNPayResponse.builder()
+                    .code("ok")
+                    .message("success")
+                    .paymentUrl(paymentUrl).build();
+        } catch (Exception e) {
             return PaymentDTO.VNPayResponse.builder()
                     .code("error")
-                    .message("Mã đơn hàng không hợp lệ")
+                    .message("Sai mã")
                     .build();
         }
-        Map<String, String> vnpParamsMap = vnPayConfig.getVNPayConfig();
-        vnpParamsMap.put("vnp_Amount", String.valueOf(amount));
-        vnpParamsMap.put("vnp_TxnRef", orderId);  // Thêm mã đơn hàng vào tham số vnp_TxnRef
-        if (bankCode != null && !bankCode.isEmpty()) {
-            vnpParamsMap.put("vnp_BankCode", bankCode);
-        }
-        vnpParamsMap.put("vnp_IpAddr", VNPayUtil.getIpAddress(request));
-        //build query url
-        String queryUrl = VNPayUtil.getPaymentURL(vnpParamsMap, true);
-        String hashData = VNPayUtil.getPaymentURL(vnpParamsMap, false);
-        String vnpSecureHash = VNPayUtil.hmacSHA512(vnPayConfig.getSecretKey(), hashData);
-        queryUrl += "&vnp_SecureHash=" + vnpSecureHash;
-        String paymentUrl = vnPayConfig.getVnp_PayUrl() + "?" + queryUrl;
-        return PaymentDTO.VNPayResponse.builder()
-                .code("ok")
-                .message("success")
-                .paymentUrl(paymentUrl).build();
+
+
+    }
+    // Hàm giải mã
+    public static String decryptAmount(String encryptedAmount, String secretKey) throws Exception {
+        // Chuyển secret key thành dạng byte (16 bytes - AES yêu cầu)
+        byte[] keyBytes = secretKey.getBytes("UTF-8");
+        SecretKey key = new SecretKeySpec(keyBytes, 0, 16, "AES");
+
+        // Khởi tạo cipher với AES
+        Cipher cipher = Cipher.getInstance("AES");
+        cipher.init(Cipher.DECRYPT_MODE, key);
+
+        // Giải mã chuỗi mã hóa
+        byte[] decodedBytes = Base64.getDecoder().decode(encryptedAmount);
+        byte[] decryptedBytes = cipher.doFinal(decodedBytes);
+
+        // Chuyển về chuỗi ban đầu
+        return new String(decryptedBytes, "UTF-8");
     }
 
 //    public String createQR(Double amount, String orderInfo) throws Exception {

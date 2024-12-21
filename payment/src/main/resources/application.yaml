@@ -2,6 +2,12 @@ spring:
   application:
     api-prefix: /api/v1
     name: payment
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
 #  jpa:
 #    hibernate:
 #      ddl-auto: create-drop

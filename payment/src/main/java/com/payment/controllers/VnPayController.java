@@ -6,41 +6,51 @@ import com.payment.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
+@Controller
 @RequestMapping("/api/v1/payment")
 @RequiredArgsConstructor
 public class VnPayController {
     private final PaymentService paymentService;
     @GetMapping("/vn-pay")
-    public ResponseObject<PaymentDTO.VNPayResponse> pay(HttpServletRequest request) {
-        return ResponseObject.<PaymentDTO.VNPayResponse>builder()
+    public ResponseEntity<ResponseObject<PaymentDTO.VNPayResponse>> pay(HttpServletRequest request) {
+        PaymentDTO.VNPayResponse paymentResponse = paymentService.createVnPayPayment(request);
+        ResponseObject<PaymentDTO.VNPayResponse> responseObject = ResponseObject.<PaymentDTO.VNPayResponse>builder()
                 .isSuccess(true)
-                .data( paymentService.createVnPayPayment(request))
-                .message("Thanh cong")
+                .data(paymentResponse)
+                .message("Thanh toán thành công!")
                 .build();
+        return ResponseEntity.ok(responseObject);
 //                new ResponseObject<>(HttpStatus.OK, "Success", paymentService.createVnPayPayment(request));
     }
     @GetMapping("/vn-pay-callback")
-    public  ResponseEntity <ResponseObject<PaymentDTO.VNPayResponse>> payCallbackHandler(HttpServletRequest request) {
+    public  String payCallbackHandler(HttpServletRequest request, Model model) {
         String status = request.getParameter("vnp_ResponseCode");
         if (status.equals("00")) {
-            return ResponseEntity.badRequest().body( ResponseObject.<PaymentDTO.VNPayResponse>builder()
-                    .isSuccess(true)
-                    .data(null )
-//                    PaymentDTO.VNPayResponse("00", "Success", "")
-                    .message("Thanh cong")
-                    .build());
+//            return ResponseEntity.badRequest().body( ResponseObject.<PaymentDTO.VNPayResponse>builder()
+//                    .isSuccess(true)
+//                    .data(null )
+////                    PaymentDTO.VNPayResponse("00", "Success", "")
+//                    .message("Thanh cong")
+//                    .build());
+            model.addAttribute("status", "success");
+            model.addAttribute("message", "Thanh toán thành công!");
+            return "paymentSuccess";
 //                    ResponseObject<>(HttpStatus.OK, "Success", new PaymentDTO.VNPayResponse("00", "Success", ""));
         } else {
-            return ResponseEntity.badRequest().body(
-                    ResponseObject.<PaymentDTO.VNPayResponse>builder()
-                            .isSuccess(false)
-                            .data(null)
-                            .message("that bại")
-                            .build()
-            );
+//            return ResponseEntity.badRequest().body(
+//                    ResponseObject.<PaymentDTO.VNPayResponse>builder()
+//                            .isSuccess(false)
+//                            .data(null)
+//                            .message("that bại")
+//                            .build()
+//            );
+            model.addAttribute("status", "failure");
+            model.addAttribute("message", "Thanh toán thất bại. Vui lòng thử lại.");
+            return "paymentFailure";  // Chuyển hướng đến giao diện thất bại
 //                    new ResponseObject<>(HttpStatus.BAD_REQUEST, "Failed", null);
         }
     }
