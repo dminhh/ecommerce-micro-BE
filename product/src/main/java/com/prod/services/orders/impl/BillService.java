@@ -4,6 +4,7 @@ import com.prod.JPARepositories.orders.BillRepository;
 import com.prod.models.orders.Bill;
 import com.prod.services.orders.IBillService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -42,5 +43,10 @@ public class BillService implements IBillService {
     @Override
     public List<Bill> getBillsByStatus(String status) {
         return billRepository.findAll(byStatus(status));
+    }
+
+    @Override
+    public List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds) {
+        return billRepository.findAll(Specification.where(byStatus(status).and(byListOrderId(orderIds))));
     }
 }
