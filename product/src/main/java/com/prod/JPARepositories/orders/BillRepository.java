@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @EnableJpaRepositories
 @Repository
 public interface BillRepository extends JpaRepository<Bill, Integer>,
@@ -20,6 +22,10 @@ public interface BillRepository extends JpaRepository<Bill, Integer>,
         }
         static Specification<Bill> byStatus(String status) {
             return (root, query, cb) -> cb.equal(root.get("status"), status);
+        }
+        static Specification<Bill> byListOrderId(List<Integer> listOrderId) {
+            return (root, query, criteriaBuilder)
+                    -> root.get("order_id").in(listOrderId);
         }
     }
 }

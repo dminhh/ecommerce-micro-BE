@@ -301,6 +301,95 @@ public class OrderController extends Controller<OrderDTO> {
         }
     }
 
+    @GetMapping("/allBills")
+    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBills(@RequestParam(defaultValue = "1") int page,
+                                                                     @RequestParam(defaultValue = "10") int limit,
+                                                                     HttpServletRequest request) {
+        try {
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return notFoundAccount();
+            if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnerWithBills();
+            Page<BillDTO> res = orderFacade.getAllBills(page, limit);
+            if (res.isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .message("Khong tim thay danh sach hoa don")
+                                .build()
+                );
+            } else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .data(res)
+                                .isSuccess(true)
+                                .message("Da tim thay cac hoa don")
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
+        }
+    }
+
+    @GetMapping("/user/bill/status")
+    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBillsWithStatusAndUser(@RequestParam(defaultValue = "1") int page,
+                                                                                      @RequestParam(defaultValue = "10") int limit,
+                                                                                      @RequestParam(defaultValue = "CHUA_THANH_TOAN") String status,
+                                                                                      HttpServletRequest request) {
+        try {
+            UserDTO userDTO = getUser(request);
+            if (userDTO == null) return notFoundUser();
+            Page<BillDTO> res = orderFacade.getAllBillsByStatusAndUserId(status, userDTO.getId(), page, limit);
+            if (res.isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .message("Khong tim thay danh sach hoa don cua nguoi dung " + status)
+                                .build()
+                );
+            } else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .data(res)
+                                .isSuccess(true)
+                                .message("Da tim thay cac hoa don cua nguoi dung voi trang thai " + status)
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
+        }
+    }
+
+    @GetMapping("/allBills/status")
+    public ResponseEntity<ResponseObject<Page<BillDTO>>> getAllBills(@RequestParam(defaultValue = "1") int page,
+                                                                     @RequestParam(defaultValue = "10") int limit,
+                                                                     @RequestParam(defaultValue = "CHUA_THANH_TOAN") String status,
+                                                                     HttpServletRequest request) {
+        try {
+            AccountDTO accountDTO = getAccount(request);
+            if (accountDTO == null) return notFoundAccount();
+            if (!accountDTO.getRole().getName().equals("ADMIN")) return notOwnerWithBills();
+            Page<BillDTO> res = orderFacade.getAllBillsByStatus(status, page, limit);
+            if (res.isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .message("Khong tim thay danh sach hoa don voi trang thai " + status)
+                                .build()
+                );
+            } else
+                return ResponseEntity.ok().body(
+                        ResponseObject.<Page<BillDTO>>builder()
+                                .data(res)
+                                .isSuccess(true)
+                                .message("Da tim thay cac hoa don voi trang thai " + status)
+                                .build()
+                );
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return serverE();
+        }
+    }
+
+
     @Override
     public ResponseEntity<ResponseObject<List<OrderDTO>>> notOwners() {
         return null;
@@ -318,9 +407,24 @@ public class OrderController extends Controller<OrderDTO> {
                         .build());
     }
 
+    private <T> ResponseEntity<ResponseObject<T>> notFoundAccount() {
+        return ResponseEntity.badRequest().body(
+                ResponseObject.<T>builder()
+                        .message(NOT_FOUND_ACCOUNT)
+                        .build());
+    }
+
     private <T> ResponseEntity<ResponseObject<T>> serverE() {
         return ResponseEntity.badRequest().body(
                 ResponseObject.<T>builder()
+                        .message(SERVER_ERROR)
+                        .build()
+        );
+    }
+
+    private <T> ResponseEntity<ResponseObject<Page<T>>> notOwnerWithBills() {
+        return ResponseEntity.badRequest().body(
+                ResponseObject.<Page<T>>builder()
                         .message(NOT_OWNER)
                         .build()
         );

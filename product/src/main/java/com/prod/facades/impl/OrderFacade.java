@@ -314,6 +314,7 @@ public class OrderFacade implements IOrderFacade {
                         .build())
                 .add(CheckIfReviewed.builder()
                         .reviewService(reviewService)
+                        .billService(billService)
                         .build());
         chain.execute(dto);
         long total = 0;
@@ -378,6 +379,38 @@ public class OrderFacade implements IOrderFacade {
         return null;
     }
 
+    @Override
+    public Page<BillDTO> getAllBills(int page, int limit) {
+        List<Bill> bills = billService.getBills();
+        return getBillDTOsByBills(bills, page, limit);
+    }
+
+    @Override
+    public Page<BillDTO> getAllBillsByStatus(String status, int page, int limit) {
+        status = status.toUpperCase();
+        List<Bill> bills = billService.getBillsByStatus(status);
+        return getBillDTOsByBills(bills, page, limit);
+    }
+
+    @Override
+    public Page<BillDTO> getAllBillsByStatusAndUserId(String status, int user_id, int page, int limit) {
+        status = status.toUpperCase();
+        List<Integer> orderIds = orderService.getOrdersByUserId(user_id).stream().map(Order::getId).toList();
+        List<Bill> bills = billService.getBillsByStatusAndUserId(status, orderIds);
+        return getBillDTOsByBills(bills, page, limit);
+    }
+
+    private Page<BillDTO> getBillDTOsByBills(List<Bill> bills, int page, int limit) {
+        ConvertListPage<BillDTO> convertListPage = new ConvertListPage<>();
+        List<BillDTO> res = new ArrayList<>();
+        for (Bill bill : bills) {
+            res.add(getBillDTO(orderService.getOrderById(bill.getOrder_id()).get(), bill));
+        }
+        if (res == null)
+            return null;
+        else
+            return convertListPage.listToPage(res, page, limit);
+    }
     private List<OrderProductDTO> setupListOrderProductDTO(int id) {
         List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
         List<OrderProductDTO> orderProductDTOS = new ArrayList<>();

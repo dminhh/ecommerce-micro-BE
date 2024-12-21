@@ -13,4 +13,5 @@ public interface IBillService {
     List<Bill> getBills();
     Optional<Bill> getBillByOrderId(int orderId);
     List<Bill> getBillsByStatus(String status);
+    List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds);
 }
