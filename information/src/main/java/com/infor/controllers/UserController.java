@@ -71,7 +71,7 @@ public class UserController {
 //            Optional<User> user = userService.getUserByAccountId(Integer.parseInt(accountId));
             User user= User.builder()
                     .account_id(Integer.parseInt(request.getAccount_id()))
-                    .is_active(true)
+                    .active(true)
                     .build();
             if(request.getFull_name()!=null){
                 user.setFull_name(request.getFull_name());
@@ -339,7 +339,7 @@ public class UserController {
 
             Optional<User> user = userService.getUserByAccountId(id);
             if(user.isPresent()) {
-                user.get().set_active(isActive);
+                user.get().setActive(isActive);
                 userService.changeUser(user.get());
                 return ResponseEntity.ok().body(
                         ResponseObject.<User>builder()

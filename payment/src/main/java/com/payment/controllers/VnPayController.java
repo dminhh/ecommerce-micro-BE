@@ -2,9 +2,13 @@ package com.payment.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.payment.DTO.PaymentDTO;
+import com.payment.service.OrderFeign;
 import com.payment.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,7 +18,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/payment")
 @RequiredArgsConstructor
 public class VnPayController {
+    private static final Logger log = LoggerFactory.getLogger(VnPayController.class);
     private final PaymentService paymentService;
+    private final OrderFeign orderFeign;
     @GetMapping("/vn-pay")
     public ResponseEntity<ResponseObject<PaymentDTO.VNPayResponse>> pay(HttpServletRequest request) {
         PaymentDTO.VNPayResponse paymentResponse = paymentService.createVnPayPayment(request);
@@ -30,15 +36,25 @@ public class VnPayController {
     public  String payCallbackHandler(HttpServletRequest request, Model model) {
         String status = request.getParameter("vnp_ResponseCode");
         if (status.equals("00")) {
+            try {
+                String orderId = request.getParameter("vnp_TxnRef");
+                Object rsp= orderFeign.paySusses(Integer.parseInt(orderId));
 //            return ResponseEntity.badRequest().body( ResponseObject.<PaymentDTO.VNPayResponse>builder()
 //                    .isSuccess(true)
 //                    .data(null )
 ////                    PaymentDTO.VNPayResponse("00", "Success", "")
 //                    .message("Thanh cong")
 //                    .build());
-            model.addAttribute("status", "success");
-            model.addAttribute("message", "Thanh toán thành công!");
-            return "paymentSuccess";
+                model.addAttribute("status", "success");
+                model.addAttribute("message", "Thanh toán thành công!");
+                return "paymentSuccess";
+            }catch(Exception e){
+                log.error(e.getMessage());
+                model.addAttribute("status", "failure");
+                model.addAttribute("message", "Thanh toán thất bại. Vui lòng thử lại.");
+                return "paymentFailure";  // Chuyển hướng đến giao diện thất bại
+            }
+
 //                    ResponseObject<>(HttpStatus.OK, "Success", new PaymentDTO.VNPayResponse("00", "Success", ""));
         } else {
 //            return ResponseEntity.badRequest().body(

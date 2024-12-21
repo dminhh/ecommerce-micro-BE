@@ -15,7 +15,7 @@ public class UserDTO {
     private int id;
     private String full_name;
     private String phone;
-    private boolean is_active;
+    private boolean active;
     private String avt;
     private int account_id;
     private String created_at ;

@@ -90,7 +90,7 @@ public class AuthController {
                     userDTO= (UserDTO) userInfo.getData();
 
                 }
-                if(userDTO!=null && !userDTO.is_active()){
+                if(userDTO!=null && !userDTO.isActive()){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
                 }

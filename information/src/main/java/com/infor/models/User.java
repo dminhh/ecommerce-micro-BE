@@ -23,8 +23,9 @@ public class User {
     private String phone;
     private String user_name;
     private String email;
-    @JsonProperty("is_active")
-    private boolean is_active;
+//    @JsonProperty("is_active")
+    @Column(name="is_active")
+    private boolean active;
 
     @Lob
     private String avt;
