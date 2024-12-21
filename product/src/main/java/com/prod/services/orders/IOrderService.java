@@ -15,6 +15,7 @@ public interface IOrderService {
     //get
     Optional<Order> getOrderById(int id);
     Order updateStatus(Order order);
+    Order cancelOrder(Order order);
     List<Order> getOrders();
     Page<Order> getPageOrders(int page, int size);
     List<Order> getOrdersByUserId(int userId);

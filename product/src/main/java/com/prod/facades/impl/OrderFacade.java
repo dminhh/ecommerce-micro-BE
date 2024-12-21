@@ -3,6 +3,7 @@ package com.prod.facades.impl;
 import com.prod.chains.Chain;
 import com.prod.chains.DTO.ChainDataDTO;
 import com.prod.chains.createOrder.*;
+import com.prod.chains.getOrders.CheckIfReviewed;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.chains.getOrders.GetUserDetail;
 import com.prod.facades.DTO.BillDTO;
@@ -12,15 +13,21 @@ import com.prod.facades.DTO.OrderProductDTO;
 import com.prod.facades.IOrderFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
+import com.prod.models.carts.Color_Size_Product;
+import com.prod.models.carts.Small_Quantity;
+import com.prod.models.details.Quantity;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
+import com.prod.models.products.Review;
 import com.prod.services.carts.*;
+import com.prod.services.details.IQuantityService;
 import com.prod.services.orders.IBillService;
 import com.prod.services.orders.IOrderProductService;
 import com.prod.services.orders.IOrderService;
 import com.prod.services.products.IImageService;
 import com.prod.services.products.IProductService;
+import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +46,8 @@ public class OrderFacade implements IOrderFacade {
     private static final String ECOMMERCE_EMAIL = "montoan01102002@gmail.com";
     @Autowired
     private IOrderService orderService;
+    @Autowired
+    private IReviewService reviewService;
     @Autowired
     private IOrderProductService orderProductService;
     @Autowired
@@ -59,6 +68,8 @@ public class OrderFacade implements IOrderFacade {
     private IImageService imageService;
     @Autowired
     private ICartService cartService;
+    @Autowired
+    private IQuantityService quantityService;
 
     @Override
     public void createOrder(OrderDTO orderDTO) {
@@ -96,7 +107,10 @@ public class OrderFacade implements IOrderFacade {
                             .imageService(imageService)
                             .productService(productService)
                             .build())
-                    .add(new CheckIfCSPEnough(smallQuantityService))
+                    .add(CheckIfCSPEnough.builder()
+                            .quantityService(quantityService)
+                            .smallQuantityService(smallQuantityService)
+                            .build())
                     .add(CreateOrderProductIfTrue.builder()
                             .orderProductService(orderProductService)
                             .cartProductService(cartProductService)
@@ -213,6 +227,39 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
+    public OrderDTO cancelOrder(int id) {
+        Optional<Order> order = orderService.getOrderById(id);
+        if (order.isPresent()) {
+            ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.cancelOrder(order.get()));
+            if (!dto.isSuccess()){
+                log.error(dto.getMessage());
+                return null;
+            } else {
+                for (OrderProductDTO dto1 : dto.getValue().getProducts()) {
+                    Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(dto1.getCsp_id());
+                    if (smallQuantity.isPresent()) {
+                        smallQuantity.get().setQuantity(smallQuantity.get().getQuantity() + dto1.getQuantity());
+                        smallQuantity.get().setSold(smallQuantity.get().getSold() - dto1.getQuantity());
+                        smallQuantity.get().setUpdate_at(LocalDateTime.now());
+                        smallQuantityService.create(smallQuantity.get());
+                        Optional<Quantity> quantity = quantityService.getQuantityById(smallQuantity.get().getQuantity_id());
+                        if (quantity.isPresent()) {
+                            quantity.get().setQuantity(quantity.get().getQuantity() + dto1.getQuantity());
+                            quantity.get().setSold(quantity.get().getSold() - dto1.getQuantity());
+                            quantity.get().setUpdate_at(LocalDateTime.now());
+                            quantityService.createQuantity(quantity.get());
+                        }
+                    }
+                }
+                return dto.getValue();
+            }
+        }else {
+            log.error("Khong tim thay don hang");
+            return null;
+        }
+    }
+
+    @Override
     public Page<OrderDTO> getAllOrders(int page, int limit) {
         List<Order> orders = orderService.getPageOrders(page, limit).getContent();
         return getAllOrderDTO(orders, page, limit);
@@ -264,6 +311,9 @@ public class OrderFacade implements IOrderFacade {
                         .build())
                 .add(GetUserDetail.builder()
                         .billService(billService)
+                        .build())
+                .add(CheckIfReviewed.builder()
+                        .reviewService(reviewService)
                         .build());
         chain.execute(dto);
         long total = 0;

@@ -57,6 +57,24 @@ public class OrderService extends ServicePage<Order> implements IOrderService {
     }
 
     @Override
+    public Order cancelOrder(Order order) {
+        Order_Status status = Order_Status.valueOf(order.getStatus());
+        if (status != Order_Status.HUY_HANG) {
+            status = Order_Status.HUY_HANG;
+        }
+        Order cancelOrder = Order.builder()
+                .id(order.getId())
+                .status(status.toString())
+                .total(order.getTotal())
+                .date(order.getDate())
+                .user_id(order.getUser_id())
+                .create_at(order.getCreate_at())
+                .update_at(LocalDateTime.now())
+                .build();
+        return orderRepository.save(cancelOrder);
+    }
+
+    @Override
     public List<Order> getOrders() {
         return orderRepository.findAll();
     }

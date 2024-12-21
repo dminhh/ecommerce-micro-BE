@@ -3,11 +3,13 @@ package com.prod.services.products.impl;
 import com.prod.JPARepositories.products.ReviewRepository;
 import com.prod.models.products.Review;
 import com.prod.services.ServicePage;
+import com.prod.services.caches.IRedisProdService;
 import com.prod.services.products.IReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +21,8 @@ import static com.prod.JPARepositories.products.ReviewRepository.Specs.*;
 public class ReviewService extends ServicePage<Review> implements IReviewService {
     @Autowired
     private ReviewRepository repository;
-
+@Autowired
+private IRedisProdService redisService;
     @Override
     public Review createReview(Review review) {
         return repository.save(review);
@@ -33,6 +36,22 @@ public class ReviewService extends ServicePage<Review> implements IReviewService
     @Override
     public Optional<Review> getReviewById(int id) {
         return repository.findById(id);
+    }
+
+    @Override
+    public Optional<Review> getReviewByProductIdAndUserId(int productId, int userId) {
+        Review review = redisService.getReviewByUserIdAndProductId(userId, productId);
+        if (review == null) {
+            Optional<Review> _review = repository.findOne(Specification.where(byProductId(productId).and(byUserId(userId))));
+            if (_review.isPresent()) {
+                redisService.pushReview(_review.get());
+                return _review;
+            } else {
+                return Optional.empty();
+            }
+        } else {
+            return Optional.of(review);
+        }
     }
 
     @Override

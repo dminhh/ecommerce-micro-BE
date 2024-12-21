@@ -1,9 +1,12 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
+import com.prod.DTO.AccountDTO;
+import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
+import com.prod.services.caches.IRedisProdService;
 import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
@@ -11,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,13 +27,17 @@ public class ReviewFacade implements IReviewFacade {
     private ConvertListPage<Review> convertListPage;
     @Autowired
     private IProductService productService;
+    @Autowired
+    private IRedisProdService redisProdService;
+
     @Override
-    public ResponseObject<Review> createReview(ReviewDTO review, int userId) {
+    public ResponseObject<Review> createReview(ReviewDTO review, int userId, String name) {
         Review newReview = reviewService.createReview(Review.builder()
                 .product_id(review.getProduct_id())
                 .user_id(userId)
                 .value(review.getValue())
-                        .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
+                .user_name(name)
+                .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
                 .build());
         productService.updateProductWithReviews(review.getProduct_id(), newReview);
         return ResponseObject.<Review>builder()
@@ -37,6 +45,22 @@ public class ReviewFacade implements IReviewFacade {
                 .isSuccess(true)
                 .data(newReview)
                 .build();
+    }
+
+    @Override
+    public ResponseObject<Review> updateReview(ReviewDTO review, int userId, String name) {
+        Optional<Review> review1 = reviewService.getReviewByProductIdAndUserId(review.getProduct_id(), userId);
+        if (review1.isPresent()) {
+            review1.get().setUpdated_at(LocalDateTime.now());
+            review1.get().setContent(Objects.equals(review.getContent(), "") ? "" : review.getContent());
+            return ResponseObject.<Review>builder()
+                    .message("Cap nhat review thanh cong")
+                    .data(reviewService.createReview(review1.get()))
+                    .build();
+        } else
+            return ResponseObject.<Review>builder()
+                    .message("Khong tim thay review theo product id va user id")
+                    .build();
     }
 
     @Override
@@ -78,7 +102,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect) {
@@ -91,7 +116,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect) {
@@ -104,7 +130,8 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 
     @Override
     public ResponseObject<Page<Review>> getAllReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect) {
@@ -117,5 +144,6 @@ public class ReviewFacade implements IReviewFacade {
                     .build();
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
-                .build();    }
+                .build();
+    }
 }

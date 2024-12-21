@@ -7,7 +7,7 @@ import java.util.Map;
 @Component
 public class FlaskClient {
 
-    private static final String FLASK_URL = "http://172.17.0.4:5000/query";
+    private static final String FLASK_URL = "http://localhost:5000/query";
 
     public static String getAnswerFromFlask(String question) {
         try {

@@ -1,6 +1,7 @@
 package com.prod.services.carts.impl;
 
 import com.prod.JPARepositories.carts.SmallQuantityRepository;
+import com.prod.JPARepositories.details.QuantityRepository;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.services.carts.ISmallQuantityService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,8 @@ import static com.prod.JPARepositories.carts.SmallQuantityRepository.Specs.*;
 public class SmallQuantityService implements ISmallQuantityService {
     @Autowired
     private SmallQuantityRepository repository;
+    @Autowired
+    private QuantityRepository quantityRepository;
     @Override
     public Small_Quantity create(Small_Quantity smallQuantity) {
         if(smallQuantity.getCreate_at() != smallQuantity.getUpdate_at()){
