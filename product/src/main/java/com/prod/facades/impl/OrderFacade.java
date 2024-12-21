@@ -380,15 +380,15 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<BillDTO> getAllBills(int page, int limit) {
-        List<Bill> bills = billService.getBills();
+    public Page<BillDTO> getAllBills(String key, int page, int limit) {
+        List<Bill> bills = billService.getBills(key, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 
     @Override
-    public Page<BillDTO> getAllBillsByStatus(String status, int page, int limit) {
+    public Page<BillDTO> getAllBillsByStatus(String key, String status, int page, int limit) {
         status = status.toUpperCase();
-        List<Bill> bills = billService.getBillsByStatus(status);
+        List<Bill> bills = billService.getBillsByStatusAndKey(key, status, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 

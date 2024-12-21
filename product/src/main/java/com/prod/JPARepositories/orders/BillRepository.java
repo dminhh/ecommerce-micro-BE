@@ -27,5 +27,13 @@ public interface BillRepository extends JpaRepository<Bill, Integer>,
             return (root, query, criteriaBuilder)
                     -> root.get("order_id").in(listOrderId);
         }
+        static Specification<Bill> byUser(String user) {
+            return (root, query, cb)
+                    -> {
+                assert query != null;
+                query.orderBy(cb.desc(root.get("create_at")));
+                return cb.like(cb.upper(root.get("user")), "%" + user.toUpperCase() + "%");
+            };
+        }
     }
 }

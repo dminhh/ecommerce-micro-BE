@@ -9,9 +9,14 @@ import java.util.Optional;
 @Service
 public interface IBillService {
     Bill createBill(Bill bill);
+
     Optional<Bill> getBillById(int id);
-    List<Bill> getBills();
+
+    List<Bill> getBills(String key, int page, int size);
+
     Optional<Bill> getBillByOrderId(int orderId);
-    List<Bill> getBillsByStatus(String status);
+
+    List<Bill> getBillsByStatusAndKey(String key, String status, int page, int size);
+
     List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds);
 }
