@@ -3,6 +3,7 @@ package com.prod.services.orders;
 import com.prod.models.orders.Bill;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,5 +19,6 @@ public interface IBillService {
 
     List<Bill> getBillsByStatusAndKey(String key, String status, int page, int size);
 
-    List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds);
+    List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds, int page, int size);
+    List<Bill> getBillsByStartAndEndDate(LocalDateTime startDate, LocalDateTime endDate, int page, int size);
 }

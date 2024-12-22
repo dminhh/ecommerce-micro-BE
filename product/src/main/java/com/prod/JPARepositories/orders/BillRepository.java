@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @EnableJpaRepositories
@@ -34,6 +35,12 @@ public interface BillRepository extends JpaRepository<Bill, Integer>,
                 query.orderBy(cb.desc(root.get("create_at")));
                 return cb.like(cb.upper(root.get("user")), "%" + user.toUpperCase() + "%");
             };
+        }
+        static Specification<Bill> beforeDate(LocalDateTime date) {
+            return (root, query, cb) -> cb.lessThan(root.get("create_at"), date);
+        }
+        static Specification<Bill> afterDate(LocalDateTime date) {
+            return (root, query, cb) -> cb.greaterThan(root.get("create_at"), date);
         }
     }
 }

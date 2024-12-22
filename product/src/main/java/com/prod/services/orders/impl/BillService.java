@@ -57,7 +57,14 @@ public class BillService extends ServicePage<Bill> implements IBillService {
     }
 
     @Override
-    public List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds) {
-        return billRepository.findAll(Specification.where(byStatus(status).and(byListOrderId(orderIds))));
+    public List<Bill> getBillsByStatusAndUserId(String status, List<Integer> orderIds, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return billRepository.findAll(Specification.where(byStatus(status).and(byListOrderId(orderIds))), pageable).getContent();
+    }
+
+    @Override
+    public List<Bill> getBillsByStartAndEndDate(LocalDateTime startDate, LocalDateTime endDate, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return billRepository.findAll(Specification.where(beforeDate(endDate).and(afterDate(startDate))), pageable).getContent();
     }
 }
