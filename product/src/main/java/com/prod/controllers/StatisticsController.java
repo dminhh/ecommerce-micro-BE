@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 
@@ -38,8 +40,8 @@ public class StatisticsController extends Controller<StatisticDTO> {
     @GetMapping("/inRange")
     public ResponseEntity<ResponseObject<Page<StatisticDTO>>> inRange(@RequestParam(defaultValue = "1") int page,
                                                                       @RequestParam(defaultValue = "10") int size,
-                                                                      @RequestParam(defaultValue = "null") String startStr,
-                                                                      @RequestParam(defaultValue = "null") String endStr,
+                                                                      @RequestParam(defaultValue = "null") String start,
+                                                                      @RequestParam(defaultValue = "null") String end,
                                                                       HttpServletRequest request) {
         try {
             AccountDTO accountDTO = getAccount(request);
@@ -55,32 +57,19 @@ public class StatisticsController extends Controller<StatisticDTO> {
                                 .message(NOT_OWNER)
                                 .build()
                 );
-            LocalDateTime start, end;
-            if (!Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
-                start = LocalDateTime.parse(startStr);
-                end = LocalDateTime.parse(endStr);
-            } else if (!Objects.equals(startStr, "null") && Objects.equals(endStr, "null")) {
-                start = LocalDateTime.parse(startStr);
-                end = start.plusMonths(1);
-            } else if (Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
-                end = LocalDateTime.parse(endStr);
-                start = end.minusMonths(1);
-            } else {
-                start = LocalDateTime.now().minusMonths(1);
-                end = LocalDateTime.now();
-            }
-            Page<StatisticDTO> dtos = statisticsFacade.getAllStatistics(page, size, start, end);
+            LocalDateTime[] date = getStartAndEnd(start, end);
+            Page<StatisticDTO> dtos = statisticsFacade.getAllStatistics(page, size, date[0], date[1]);
             if (dtos.isEmpty()){
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<Page<StatisticDTO>>builder()
-                                .message("Khong tim thay hoa don nao trong khoang " + start + " den " + end)
+                                .message("Khong tim thay hoa don nao trong khoang " + date[0] + " den " + date[1])
                                 .build()
                 );
             } else
                 return ResponseEntity.ok().body(
                         ResponseObject.<Page<StatisticDTO>>builder()
                                 .data(dtos)
-                                .message("Da tim thay cac hoa don trong khoang " + start + " den " + end)
+                                .message("Da tim thay cac hoa don trong khoang " + date[0] + " den " + date[1])
                                 .isSuccess(true)
                                 .build()
                 );
@@ -92,5 +81,35 @@ public class StatisticsController extends Controller<StatisticDTO> {
                             .build()
             );
         }
+    }
+
+    private LocalDateTime[] getStartAndEnd(String startStr, String endStr) {
+        startStr = initDate(startStr);
+        endStr = initDate(endStr);
+        
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDateTime[] date = new LocalDateTime[2];
+        if (!Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
+            date[0] = LocalDateTime.parse(startStr, format);
+            date[1] = LocalDateTime.parse(endStr, format);
+        } else if (!Objects.equals(startStr, "null") && Objects.equals(endStr, "null")) {
+            date[0] = LocalDateTime.parse(startStr, format);
+            date[1] = date[0].plusMonths(1);
+        } else if (Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
+            date[0] = LocalDateTime.parse(endStr, format);
+            date[1] = date[1].minusMonths(1);
+        } else {
+            date[0] = LocalDateTime.now().minusMonths(1);
+            date[1] = LocalDateTime.now();
+        }
+        date[0] = date[0].with(LocalTime.MIN);
+        date[1] = date[1].with(LocalTime.MAX);
+        return date;
+    }
+    private String initDate(String str){
+        String[] startArr = str.split("/");
+        startArr[0] = startArr[0].length() < 2 ? startArr[0] = "0" + startArr[0] : startArr[0];
+        startArr[1] = startArr[1].length() < 2 ? startArr[1] = "0" + startArr[1] : startArr[1];
+        return startArr[0] + "/" + startArr[1] + "/" + startArr[2];
     }
 }
