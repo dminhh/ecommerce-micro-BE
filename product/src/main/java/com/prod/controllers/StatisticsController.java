@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -86,17 +87,16 @@ public class StatisticsController extends Controller<StatisticDTO> {
     private LocalDateTime[] getStartAndEnd(String startStr, String endStr) {
         startStr = initDate(startStr);
         endStr = initDate(endStr);
-        
         DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDateTime[] date = new LocalDateTime[2];
         if (!Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
-            date[0] = LocalDateTime.parse(startStr, format);
-            date[1] = LocalDateTime.parse(endStr, format);
+            date[0] = LocalDate.parse(startStr, format).atStartOfDay();
+            date[1] = LocalDate.parse(endStr, format).atStartOfDay();
         } else if (!Objects.equals(startStr, "null") && Objects.equals(endStr, "null")) {
-            date[0] = LocalDateTime.parse(startStr, format);
+            date[0] = LocalDate.parse(startStr, format).atStartOfDay();
             date[1] = date[0].plusMonths(1);
         } else if (Objects.equals(startStr, "null") && !Objects.equals(endStr, "null")) {
-            date[0] = LocalDateTime.parse(endStr, format);
+            date[0] = LocalDate.parse(endStr, format).atStartOfDay();
             date[1] = date[1].minusMonths(1);
         } else {
             date[0] = LocalDateTime.now().minusMonths(1);
@@ -107,6 +107,7 @@ public class StatisticsController extends Controller<StatisticDTO> {
         return date;
     }
     private String initDate(String str){
+        if (str.equals("null")) return str;
         String[] startArr = str.split("/");
         startArr[0] = startArr[0].length() < 2 ? startArr[0] = "0" + startArr[0] : startArr[0];
         startArr[1] = startArr[1].length() < 2 ? startArr[1] = "0" + startArr[1] : startArr[1];
