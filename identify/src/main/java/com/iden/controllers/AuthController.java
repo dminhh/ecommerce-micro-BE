@@ -182,6 +182,26 @@ public class AuthController {
         }
     }
 
+    @GetMapping("/role")
+    public ResponseEntity<Object> role(@RequestParam("accountId") int accountId) {
+        try {
+
+            DataOutput<Object> dataOutput = DataOutput.builder().build();
+            AccountDTO respDTO = AccountDTO.builder().build();
+            Optional<Account> account = accountService.getAccountById(accountId);
+            //check pass
+            if (account.isPresent()) {
+
+                return ControllerUtil.ok(account.get().getRole().getId());
+            } else {
+
+                return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ControllerUtil.error("Lỗi server");
+        }
+    }
 
     /**
      * Chuc nang dang nhap

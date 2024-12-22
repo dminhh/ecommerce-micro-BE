@@ -128,8 +128,8 @@ public class OrderController extends Controller<OrderDTO> {
     @GetMapping("/paid")
     public ResponseEntity<ResponseObject<BillDTO>> paid(@RequestParam int id, HttpServletRequest request) {
         try {
-            UserDTO user = getUser(request);
-            if (user == null) return notFoundUser();
+//            UserDTO user = getUser(request);
+//            if (user == null) return notFoundUser();
             return ResponseEntity.ok().body(
                     ResponseObject.<BillDTO>builder()
                             .message("Da thanh toan hoa don")

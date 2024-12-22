@@ -25,7 +25,7 @@ public class User {
     private String email;
 //    @JsonProperty("is_active")
     @Column(name="is_active")
-    private boolean active;
+    private boolean active = false;
 
     @Lob
     private String avt;

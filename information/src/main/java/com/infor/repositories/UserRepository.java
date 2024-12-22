@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecificationExecutor<User> {
     interface Specs {
         static Specification<User> byIsActive(boolean isActive) {
-            return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("is_active"), isActive);
+            return (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("active"), isActive);
         }
         static Specification<User> byPhone(String phone) {
             return (root, query, criteriaBuilder) ->
