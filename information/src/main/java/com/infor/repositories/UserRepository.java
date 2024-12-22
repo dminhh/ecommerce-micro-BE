@@ -35,6 +35,10 @@ public interface UserRepository extends JpaRepository<User, Integer>, JpaSpecifi
         static Specification<User> byAccountId(int account_id) {
             return (root, query, cb) -> cb.equal(root.get("account_id"), account_id);
         }
+
+        static Specification<User> byNotAccountId(int accountId) {
+            return (root, query, cb) -> cb.notEqual(root.get("account_id"), accountId);
+        }
         static Specification<User> byUserName(String userName) {
             return (root, query, criteriaBuilder) ->
                     userName != null && !userName.isEmpty()

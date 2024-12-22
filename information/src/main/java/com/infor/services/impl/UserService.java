@@ -57,7 +57,7 @@ public class UserService implements IUserService {
     public UserListDTO getAllUser(int page, int limit,
 //                                 String fullName, String userName, String email, String phone,
                                  String key,
-                                 boolean isActive) {
+                                 boolean isActive, int accId) {
         Pageable pageable = PageRequest.of(page, limit);
 //        // Tạo logic OR cho các trường tìm kiếm tùy chọn
 //        Specification<User> searchSpec = Specification.where(byFullName(fullName))
@@ -70,7 +70,7 @@ public class UserService implements IUserService {
 
         // Kết hợp điều kiện isActive (AND) với tìm kiếm key (OR)
         Specification<User> spec = Specification.where(byIsActive(isActive))
-                .and(byKey(key));
+                .and(byKey(key)).and(byNotAccountId(accId));
 
 //
 //                .and(byFullName(fullName))

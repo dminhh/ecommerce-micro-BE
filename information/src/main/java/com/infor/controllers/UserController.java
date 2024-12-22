@@ -25,7 +25,7 @@ import java.util.Optional;
 @Slf4j
 @RestController
 @RequestMapping("/api/info/user")
-public class UserController {
+public class UserController extends Controller<UserDTO> {
     @Autowired
     private IUserService userService;
     @Autowired
@@ -201,15 +201,19 @@ public class UserController {
 
     @GetMapping("/getAll")
     public ResponseEntity<ResponseObject<UserListDTO>> getAllUser(
+            HttpServletRequest request,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(required = false) String key,
             @RequestParam boolean isActive) {
         try {
-            SecurityContext context = SecurityContextHolder.getContext();
-            String accountId = context.getAuthentication().getName();
-            log.info("account, {}" , accountId);
-            if(!"1".equals(accountId)) {
+//            SecurityContext context = SecurityContextHolder.getContext();
+//            String accountId = context.getAuthentication().getName();
+//            log.info("account, {}" , accountId);
+            AccountDTO accountDTO = getAccount(request);
+//            if (accountDTO == null) return accountNotFound();
+            if (!accountDTO.getRole().getName().equals("ADMIN")) {
+//            if(!"1".equals(accountId)) {
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<UserListDTO>builder()
                                 .data(null)
@@ -217,7 +221,7 @@ public class UserController {
                                 .build()
                 );
             }
-            UserListDTO users = userService.getAllUser(page,limit,key,isActive);
+            UserListDTO users = userService.getAllUser(page,limit,key,isActive,accountDTO.getId());
                 return ResponseEntity.ok().body(
                         ResponseObject.<UserListDTO>builder()
                                 .data(users)
@@ -362,5 +366,15 @@ public class UserController {
             );
         }
 
+    }
+
+    @Override
+    public ResponseEntity<ResponseObject<List<UserDTO>>> notOwners() {
+        return null;
+    }
+
+    @Override
+    public ResponseEntity<ResponseObject<List<UserDTO>>> serverErrors() {
+        return null;
     }
 }

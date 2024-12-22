@@ -22,6 +22,6 @@ public interface IUserService {
     UserListDTO getAllUser(int page, int limit,
 //                          String full_name, String user_name, String email, String phone,
                            String key,
-                           boolean isActive);
+                           boolean isActive, int accId);
 
 }

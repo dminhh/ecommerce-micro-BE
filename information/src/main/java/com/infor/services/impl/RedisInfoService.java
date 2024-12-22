@@ -3,14 +3,17 @@ package com.infor.services.impl;
 import com.common.utils.ConvertJson;
 
 import com.infor.DTO.AccountDTO;
+import com.infor.DTO.UserDTO;
 import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
+@Primary
 public class RedisInfoService implements IRedisInfoService {
     @Autowired
     private com.common.services.impl.RedisService redisService;
@@ -19,7 +22,7 @@ public class RedisInfoService implements IRedisInfoService {
     @Override
     public AccountDTO getAccount(int account_id) {
         try {
-            String key = "account_" + account_id;
+            String key = "account_id:" + account_id;
             String value = redisService.get(key);
             if(value == null) {
                 log.info("Account {} not found", account_id);
@@ -54,6 +57,24 @@ public class RedisInfoService implements IRedisInfoService {
             redisService.save(key, value);
         } catch (Exception e) {
             log.error(e.getMessage());
+        }
+    }
+
+    @Override
+    public UserDTO getUserByAccount(int accountId) {
+        try {
+            String key = "account_id:" + accountId + ":user";
+            String value = redisService.get(key);
+            if(value == null) {
+                log.info("User with account {} not found", accountId);
+                return null;
+            } else {
+                log.info("User with account {} found", accountId);
+                return convertJson.convertFromJson(value, UserDTO.class);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return null;
         }
     }
 
