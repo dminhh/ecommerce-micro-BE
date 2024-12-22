@@ -57,7 +57,7 @@ public class StatisticsFacade implements IStatisticsFacade {
     public Page<StatisticDTO> getAllStatistics(int page, int size, LocalDateTime start, LocalDateTime end) {
         ConvertListPage<StatisticDTO> convertListPage = new ConvertListPage<>();
         // Lấy danh sách hóa đơn trong khoảng thời gian
-        List<Bill> bills = billService.getBillsByStartAndEndDate(start, end, page, size);
+        List<Bill> bills = billService.getBillsByStartAndEndDate(start, end);
 
         // Nhóm hóa đơn theo user_id
         Map<Integer, List<Bill>> groupedByUser = bills.stream()

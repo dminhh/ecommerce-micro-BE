@@ -63,8 +63,7 @@ public class BillService extends ServicePage<Bill> implements IBillService {
     }
 
     @Override
-    public List<Bill> getBillsByStartAndEndDate(LocalDateTime startDate, LocalDateTime endDate, int page, int size) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        return billRepository.findAll(Specification.where(beforeDate(endDate).and(afterDate(startDate))), pageable).getContent();
+    public List<Bill> getBillsByStartAndEndDate(LocalDateTime startDate, LocalDateTime endDate) {
+        return billRepository.findAll(Specification.where(beforeDate(endDate).and(afterDate(startDate))));
     }
 }
