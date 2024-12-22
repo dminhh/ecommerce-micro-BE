@@ -8,8 +8,10 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -51,8 +53,34 @@ public class RedisService implements IRedisService {
     }
 
     @Override
-    public List<Object> getAllNotifications(String userKey) {
-        return Collections.singletonList(redisTemplate.opsForList().range(userKey, 0, -1));
+    public List<String> getAllNotifications(String userKey) {
+        return redisTemplate.opsForList().range(userKey, 0, -1);
+    }
+
+    @Override
+    public List<String> getAllNotificationsPageable(String userKey, int page, int pageSize) {
+//        return redisTemplate.opsForList().range(userKey, 0, -1);
+        long totalSize = redisTemplate.opsForList().size(userKey);
+        if (totalSize == 0) {
+            return new ArrayList<>();
+        }
+
+        // Tính toán start và end
+        long start = Math.max(0, totalSize - (page * pageSize)); // Vị trí bắt đầu
+        long end = Math.max(0, totalSize - ((page - 1) * pageSize) - 1); // Vị trí kết thúc
+
+        // Điều chỉnh để không vượt quá tổng phần tử
+        end = Math.min(totalSize - 1, end);
+
+        // Lấy danh sách từ Redis
+        List<String> data = redisTemplate.opsForList().range(userKey, start, end);
+
+        // Đảo ngược danh sách để từ mới nhất đến cũ nhất
+        if (data != null) {
+            Collections.reverse(data);
+        }
+
+        return data;
     }
 
     @Override
@@ -69,6 +97,11 @@ public class RedisService implements IRedisService {
     @Override
     public void deleteAllNotifications(String userKey) {
         redisTemplate.delete(userKey);
+    }
+
+    @Override
+    public Set<String> getAllUserKeys(String key) {
+        return redisTemplate.keys(key);
     }
 
 }

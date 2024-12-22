@@ -7,8 +7,8 @@ import java.util.List;
 public interface INotificationService {
     public void saveNotification(String userId, String message);
 
-    public List<Object> getAllNotifications(String userId);
-
+    public List<String> getAllNotifications(String userId);
+    List<String> getAllNotificationsPageable(String userId,int page,int limit);
     public void deleteNotification(String userId, String notificationId);
     public void deleteAllNotifications(String userId);
 }
