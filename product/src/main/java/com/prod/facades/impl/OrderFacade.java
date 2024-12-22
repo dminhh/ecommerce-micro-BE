@@ -396,7 +396,7 @@ public class OrderFacade implements IOrderFacade {
     public Page<BillDTO> getAllBillsByStatusAndUserId(String status, int user_id, int page, int limit) {
         status = status.toUpperCase();
         List<Integer> orderIds = orderService.getOrdersByUserId(user_id).stream().map(Order::getId).toList();
-        List<Bill> bills = billService.getBillsByStatusAndUserId(status, orderIds);
+        List<Bill> bills = billService.getBillsByStatusAndUserId(status, orderIds, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 
