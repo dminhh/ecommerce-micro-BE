@@ -214,7 +214,7 @@ public class OrderFacade implements IOrderFacade {
         Optional<Order> order = orderService.getOrderById(id);
         if (order.isPresent()) {
             ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.updateStatus(order.get()));
-            if (!dto.isSuccess()){
+            if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
                 return null;
             } else {
@@ -231,7 +231,7 @@ public class OrderFacade implements IOrderFacade {
         Optional<Order> order = orderService.getOrderById(id);
         if (order.isPresent()) {
             ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.cancelOrder(order.get()));
-            if (!dto.isSuccess()){
+            if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
                 return null;
             } else {
@@ -253,7 +253,7 @@ public class OrderFacade implements IOrderFacade {
                 }
                 return dto.getValue();
             }
-        }else {
+        } else {
             log.error("Khong tim thay don hang");
             return null;
         }
@@ -318,7 +318,7 @@ public class OrderFacade implements IOrderFacade {
                         .build());
         chain.execute(dto);
         long total = 0;
-        if (dto.isSuccess()){
+        if (dto.isSuccess()) {
             for (OrderProductDTO orderProductDTO : orderProductDTOS) {
                 total += orderProductDTO.getQuantity() * orderProductDTO.getPrice();
             }
@@ -372,7 +372,12 @@ public class OrderFacade implements IOrderFacade {
             Bill nBill = billService.createBill(bill.get());
             Optional<Order> order = orderService.getOrderById(bill.get().getOrder_id());
             if (order.isPresent()) {
-                return getBillDTO(order.get(), nBill);
+                if (order.get().getStatus().equals(Order_Status.CHO_XAC_NHAN.toString())) {
+                    order.get().setStatus(Order_Status.CHO_VAN_CHUYEN.toString());
+                    order.get().setUpdate_at(LocalDateTime.now());
+                    return getBillDTO(orderService.createOrder(order.get()), nBill);
+                } else
+                    return getBillDTO(order.get(), nBill);
             }
             return null;
         }
@@ -411,6 +416,7 @@ public class OrderFacade implements IOrderFacade {
         else
             return convertListPage.listToPage(res, page, limit);
     }
+
     private List<OrderProductDTO> setupListOrderProductDTO(int id) {
         List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
         List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
