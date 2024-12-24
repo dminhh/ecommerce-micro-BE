@@ -97,7 +97,7 @@ public class ReviewController extends Controller<Review> {
         }
     }
 
-    @PostMapping("/byUserId")
+    @GetMapping("/byUserId")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByUserId(@RequestParam(defaultValue = "1") int page,
                                                                               @RequestParam(defaultValue = "10") int limit,
                                                                               @RequestParam int data,
@@ -119,7 +119,20 @@ public class ReviewController extends Controller<Review> {
             return serverErrorP();
         }
     }
-
+    @GetMapping("/byUserAndProduct")
+    public ResponseEntity<ResponseObject<Review>> getReviewByUserAndProduct(@RequestParam int productId,
+                                                                            HttpServletRequest request) {
+        try {
+            UserDTO userDTO = getUser(request);
+            if (userDTO == null) return userNotFound();
+            ResponseObject<Review> review = reviewFacade.getReviewByUserIdAndProductId(userDTO.getId(), productId);
+            if (review.isSuccess())
+                return ResponseEntity.ok().body(review);
+            else return ResponseEntity.badRequest().body(review);
+        } catch (Exception e) {
+            return serverError(e);
+        }
+    }
     @GetMapping("/greater")
     public ResponseEntity<ResponseObject<Page<Review>>> getAllReviewsByValueGreaterThan(@RequestParam(defaultValue = "1") int page,
                                                                                         @RequestParam(defaultValue = "10") int limit,

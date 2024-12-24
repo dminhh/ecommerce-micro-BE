@@ -17,5 +17,5 @@ public interface IReviewFacade {
     ResponseObject<Page<Review>> getAllReviewsByValueGreaterThan(double value, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<Review>> getAllReviewsByValueLessThan(double value, int page, int size, String sortField, String sortDirect);
     ResponseObject<Page<Review>> getAllReviewsByValueBetween(double min, double max, int page, int size, String sortField, String sortDirect);
-
+    ResponseObject<Review> getReviewByUserIdAndProductId(int userId, int productId);
 }

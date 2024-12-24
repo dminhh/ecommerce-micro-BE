@@ -146,4 +146,20 @@ public class ReviewFacade implements IReviewFacade {
                 .message("Khong the tim danh sach review")
                 .build();
     }
+
+    @Override
+    public ResponseObject<Review> getReviewByUserIdAndProductId(int userId, int productId) {
+        Optional<Review> review = reviewService.getReviewByProductIdAndUserId(productId, userId);
+        if (!review.isPresent()) {
+            return ResponseObject.<Review>builder()
+                    .message("Khong tim thay review theo user va product")
+                    .build();
+        } else {
+            return ResponseObject.<Review>builder()
+                    .isSuccess(true)
+                    .message("Lay review theo user va product thanh cong")
+                    .data(review.get())
+                    .build();
+        }
+    }
 }
