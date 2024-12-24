@@ -1,8 +1,6 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
@@ -145,5 +143,21 @@ public class ReviewFacade implements IReviewFacade {
         } else return ResponseObject.<Page<Review>>builder()
                 .message("Khong the tim danh sach review")
                 .build();
+    }
+
+    @Override
+    public ResponseObject<Review> getReviewByUserIdAndProductId(int userId, int productId) {
+        Optional<Review> review = reviewService.getReviewByProductIdAndUserId(productId, userId);
+        if (!review.isPresent()) {
+            return ResponseObject.<Review>builder()
+                    .message("Khong tim thay review theo user va product")
+                    .build();
+        } else {
+            return ResponseObject.<Review>builder()
+                    .isSuccess(true)
+                    .message("Lay review theo user va product thanh cong")
+                    .data(review.get())
+                    .build();
+        }
     }
 }

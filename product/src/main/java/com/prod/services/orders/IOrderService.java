@@ -21,6 +21,7 @@ public interface IOrderService {
     List<Order> getOrdersByUserId(int userId);
     List<Order> getOrdersByStatus(String orderStatus);
     List<Order> getOrderByStatusAndUserId(String status, int userId);
+    List<Order> getOrderExpired();
     List<Order> getOrdersByDate(LocalDateTime dateTime);
     List<Order> getOrdersByTotalGreaterThan(long min);
     List<Order> getOrdersByTotalLessThan(long max);
