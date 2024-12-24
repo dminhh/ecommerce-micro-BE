@@ -90,10 +90,15 @@ public class AuthController {
                     userDTO= (UserDTO) userInfo.getData();
 
                 }
-                if(userDTO!=null && !userDTO.isActive()){
+                if(userDTO==null ){
+                    dataOutput.setMessage("Dang nhap khong thanh cong");
+                    return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
+                }
+                if(!userDTO.isActive()){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
                 }
+                redisAccountService.pushTokenToRedis(JWT,account.get().getId());
                 AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);
@@ -203,6 +208,19 @@ public class AuthController {
         }
     }
 
+
+    @GetMapping("/logout")
+    public ResponseEntity<Object> logout(@RequestParam("accountId") int accountId) {
+        try {
+
+            redisAccountService.deleteToken(accountId+"");
+            return ControllerUtil.ok("Đăng xuất thành công");
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ControllerUtil.error("Lỗi server");
+        }
+    }
+
     /**
      * Chuc nang dang nhap
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
@@ -213,6 +231,10 @@ public class AuthController {
             String authHeader = request.getHeader("Authorization");
 //            SecurityContext context = SecurityContextHolder.getContext();
             String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
+            if(!authHeader.substring(7).equals(redisAccountService.getTokenFromRedis(Integer.parseInt(accountId)))) {
+                return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong, sai token");
+            }
+
             log.info("account, {}" , accountId);
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             AccountDTO respDTO = AccountDTO.builder().build();
@@ -241,6 +263,18 @@ public class AuthController {
                     userDTO= (UserDTO) userInfo.getData();
 
                 }
+                if(userDTO==null ){
+                    dataOutput.setMessage("Dang nhap khong thanh cong");
+                    return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
+                }
+                if(!userDTO.isActive()){
+                    dataOutput.setMessage("Dang nhap khong thanh cong");
+                    return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
+                }
+                String JWT = jwtTokenService.generateToken(account.get());
+
+//                assert userDTO != null;
+                redisAccountService.pushTokenToRedis(JWT,Integer.parseInt(accountId));
                 AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
                 return ControllerUtil.ok(accountDTO);
             } else {

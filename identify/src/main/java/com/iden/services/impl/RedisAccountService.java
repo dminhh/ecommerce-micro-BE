@@ -53,6 +53,29 @@ public class RedisAccountService implements IRedisAccountService {
             return null;
         }
     }
+
+    @Override
+    public void pushTokenToRedis(String token,int userId) {
+        try {
+            String key = "token_id:"+userId ;
+            redisService.save(key, token);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
+    @Override
+    public String getTokenFromRedis(int tokenId) {
+        try {
+
+            String key = "token_id:" + tokenId;
+            return redisService.get(key);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return null;
+        }
+    }
+
     @Override
     public Account updateAccountToRedis(Account account ) {
         try {
@@ -63,6 +86,16 @@ public class RedisAccountService implements IRedisAccountService {
         } catch (Exception e) {
             log.error(e.getMessage());
             return null;
+        }
+    }
+
+    @Override
+    public void deleteToken(String accountId) {
+        try {
+            String key = "token_id:" + accountId;
+            redisService.delete(key);
+        } catch (Exception e) {
+            log.error(e.getMessage());
         }
     }
 
