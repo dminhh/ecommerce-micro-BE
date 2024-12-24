@@ -101,6 +101,12 @@ public class OrderService extends ServicePage<Order> implements IOrderService {
     }
 
     @Override
+    public List<Order> getOrderExpired() {
+        //o day dang dat gia tri la now() - 48h = 2 ngay truoc
+        return orderRepository.findAll(byStatusExpired(LocalDateTime.now().minusHours(48)));
+    }
+
+    @Override
     public List<Order> getOrdersByDate(LocalDateTime dateTime) {
         return orderRepository.findAll(byOrderDate(dateTime));
     }

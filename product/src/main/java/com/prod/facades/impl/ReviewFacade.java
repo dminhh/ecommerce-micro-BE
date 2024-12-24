@@ -1,8 +1,6 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;

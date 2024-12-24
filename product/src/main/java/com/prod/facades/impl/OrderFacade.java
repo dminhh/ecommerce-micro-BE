@@ -13,13 +13,11 @@ import com.prod.facades.DTO.OrderProductDTO;
 import com.prod.facades.IOrderFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
-import com.prod.models.carts.Color_Size_Product;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.models.details.Quantity;
 import com.prod.models.orders.Bill;
 import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
-import com.prod.models.products.Review;
 import com.prod.services.carts.*;
 import com.prod.services.details.IQuantityService;
 import com.prod.services.orders.IBillService;
@@ -32,8 +30,7 @@ import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -139,7 +136,25 @@ public class OrderFacade implements IOrderFacade {
             orderService.deleteOrderById(order.getId());
         }
     }
-
+    //muon hot test thi doi rate nay la se thay thay doi lien
+    //gia tri dang nhap o day la 1 tieng chay lai ham 1 lan
+    @Scheduled(fixedRate = 3600000)
+    private void cleanUpExpiredOrders() {
+        //muon test khoang thoi gian thi vao ham nay
+        List<Order> orders = orderService.getOrderExpired();
+        if (!orders.isEmpty()){
+            for (Order order : orders){
+                orderService.cancelOrder(order);
+                List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(order.getId());
+                if (!orderProducts.isEmpty()){
+                    for (Order_Product order_product : orderProducts){
+                        Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(order_product.getId());
+                        cancelOrderProduct(smallQuantity, order_product.getQuantity());
+                    }
+                }
+            }
+        }
+    }
     @Override
     public BillDTO updateBill(BillDTO billDTO) {
         Optional<Bill> bill = billService.getBillById(billDTO.getId());
@@ -237,25 +252,29 @@ public class OrderFacade implements IOrderFacade {
             } else {
                 for (OrderProductDTO dto1 : dto.getValue().getProducts()) {
                     Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(dto1.getCsp_id());
-                    if (smallQuantity.isPresent()) {
-                        smallQuantity.get().setQuantity(smallQuantity.get().getQuantity() + dto1.getQuantity());
-                        smallQuantity.get().setSold(smallQuantity.get().getSold() - dto1.getQuantity());
-                        smallQuantity.get().setUpdate_at(LocalDateTime.now());
-                        smallQuantityService.create(smallQuantity.get());
-                        Optional<Quantity> quantity = quantityService.getQuantityById(smallQuantity.get().getQuantity_id());
-                        if (quantity.isPresent()) {
-                            quantity.get().setQuantity(quantity.get().getQuantity() + dto1.getQuantity());
-                            quantity.get().setSold(quantity.get().getSold() - dto1.getQuantity());
-                            quantity.get().setUpdate_at(LocalDateTime.now());
-                            quantityService.createQuantity(quantity.get());
-                        }
-                    }
+                    cancelOrderProduct(smallQuantity, dto1.getQuantity());
                 }
                 return dto.getValue();
             }
         } else {
             log.error("Khong tim thay don hang");
             return null;
+        }
+    }
+
+    private void cancelOrderProduct(Optional<Small_Quantity> smallQuantity, int quantity2) {
+        if (smallQuantity.isPresent()) {
+            smallQuantity.get().setQuantity(smallQuantity.get().getQuantity() + quantity2);
+            smallQuantity.get().setSold(smallQuantity.get().getSold() - quantity2);
+            smallQuantity.get().setUpdate_at(LocalDateTime.now());
+            smallQuantityService.create(smallQuantity.get());
+            Optional<Quantity> quantity = quantityService.getQuantityById(smallQuantity.get().getQuantity_id());
+            if (quantity.isPresent()) {
+                quantity.get().setQuantity(quantity.get().getQuantity() + quantity2);
+                quantity.get().setSold(quantity.get().getSold() - quantity2);
+                quantity.get().setUpdate_at(LocalDateTime.now());
+                quantityService.createQuantity(quantity.get());
+            }
         }
     }
 
