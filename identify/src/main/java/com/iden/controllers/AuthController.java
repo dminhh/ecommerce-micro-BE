@@ -236,6 +236,7 @@ public class AuthController {
             }
 
             log.info("account, {}" , accountId);
+            ResponseLoginDTO responseLoginDTO=  ResponseLoginDTO.builder().build();
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             AccountDTO respDTO = AccountDTO.builder().build();
             Optional<Account> account = accountService.getAccountById(Integer.parseInt(accountId));
@@ -276,7 +277,12 @@ public class AuthController {
 //                assert userDTO != null;
                 redisAccountService.pushTokenToRedis(JWT,Integer.parseInt(accountId));
                 AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
-                return ControllerUtil.ok(accountDTO);
+                dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
+                responseLoginDTO.setToken(JWT);
+                responseLoginDTO.setAccount(accountDTO);
+
+//                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                return ControllerUtil.ok(responseLoginDTO);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
                 return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
