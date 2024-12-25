@@ -341,7 +341,7 @@ public class UserController extends Controller<UserDTO> {
                 );
             }
 
-            Optional<User> user = userService.getUserByAccountId(id);
+            Optional<User> user = userService.getUserById(id);
             if(user.isPresent()) {
                 user.get().setActive(isActive);
                 userService.changeUser(user.get());
