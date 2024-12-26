@@ -329,14 +329,16 @@ public class UserController extends Controller<UserDTO> {
     @GetMapping("/delete-user/{id}")
     public ResponseEntity<ResponseObject<User>> deleteUser(HttpServletRequest request, @PathVariable int id,@RequestParam boolean isActive) {
         try {
-            SecurityContext context = SecurityContextHolder.getContext();
-            String accountId = context.getAuthentication().getName();
-            log.info("account, {}" , accountId);
-            if(!"1".equals(accountId)) {
+//            SecurityContext context = SecurityContextHolder.getContext();
+//            String accountId = context.getAuthentication().getName();
+//            log.info("account, {}" , accountId);
+//            if(!"1".equals(accountId)) {
+            AccountDTO accountDTO = getAccount(request);
+            if (!accountDTO.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<User>builder()
                                 .data(null)
-                                .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
+                                .message("Bạn không có quyền, vui lòng đăng nhập tài khoản ADMIN")
                                 .build()
                 );
             }

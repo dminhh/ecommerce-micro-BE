@@ -16,6 +16,8 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -210,10 +212,14 @@ public class AuthController {
 
 
     @GetMapping("/logout")
-    public ResponseEntity<Object> logout(@RequestParam("accountId") int accountId) {
+    public ResponseEntity<Object> logout(
+//            @RequestParam("accountId") int accountId
+            HttpServletRequest request
+            ) {
         try {
-
-            redisAccountService.deleteToken(accountId+"");
+            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = context.getAuthentication().getName();
+            redisAccountService.deleteToken(accountId);
             return ControllerUtil.ok("Đăng xuất thành công");
         } catch (Exception e) {
             log.error(e.getMessage());
