@@ -2,7 +2,10 @@ package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
 import com.prod.JPARepositories.batchs.ProductDataRepository;
+import com.prod.RAG.model.RagDTO;
 import com.prod.batch.DTO.ProductData;
+import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IBatchFacade;
 import com.prod.models.ENUM.Type_Image;
 import com.prod.models.carts.Color;
@@ -28,7 +31,9 @@ import com.prod.services.products.ILabelService;
 import com.prod.services.products.IProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -93,7 +98,7 @@ public class BatchFacade implements IBatchFacade {
         createSeason();
         createColors();
         createSize();
-        createLabel(categories);
+//        createLabel(categories);
         dataStr.keySet().stream()
                 .filter(product.keySet()::contains)
                 .forEach(e -> processChain(dataStr.get(e), product.get(e)));
@@ -119,16 +124,15 @@ public class BatchFacade implements IBatchFacade {
             //category
             Optional<Category> category = categoryService.getCategoryByCode(productData.get().getCategoryCode());
             createDetail(category.get(), season, quantity, product.get());
-            sig.add(category.get().getName());
             sig.add(season.getName());
             sig.add(season.getYear());
             //color size
-            Map<List<String>, List<Color_Size_Product>> csp = createSizeColorProduct(sig, productId, quantity, category.get());
+            Map<List<String>, List<Color_Size_Product>> csp = createSizeColorProduct(sig, productId, category.get(), quantity, product.get().getTitle());
             csp.forEach((k, v) -> sig.addAll(k));
             //label
             //update sig product
             Set<String> signature = new LinkedHashSet<>();
-            for (String s : sig){
+            for (String s : sig) {
                 String[] split = s.split(" ");
                 if (split.length == 1) {
                     signature.add(s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase());
@@ -238,7 +242,7 @@ public class BatchFacade implements IBatchFacade {
 
     private String getColorCode(String name) {
         switch (name) {
-            case  "Đỏ hoa cương" -> {
+            case "Đỏ hoa cương" -> {
                 return "F94144";
             }
             case "Cam" -> {
@@ -287,7 +291,7 @@ public class BatchFacade implements IBatchFacade {
         );
     }
 
-    private Map<List<String>, List<Color_Size_Product>> createSizeColorProduct(List<String> sig, int productId, Quantity quantity, Category category) {
+    private Map<List<String>, List<Color_Size_Product>> createSizeColorProduct(List<String> sig, int productId, Category category, Quantity quantity, String title) {
         Random random = new Random();
         Map<List<String>, List<Color_Size_Product>> res = new HashMap<>();
         List<Color_Size_Product> csp = new ArrayList<>();
@@ -310,7 +314,7 @@ public class BatchFacade implements IBatchFacade {
         }
         res.put(sigBuilder, csp);
         createSmallQuantity(csp, quantity);
-        sig.addAll(createLabelProduct(category, productId, sig));
+        sig.addAll(createLabelProduct(category, productId, title, sig));
         return res;
     }
 
@@ -370,38 +374,80 @@ public class BatchFacade implements IBatchFacade {
         );
     }
 
-    private void createLabel(List<Category> categories) {
-        Set<String> code = categories.stream().map(Category::getCode).collect(Collectors.toSet());
-        Set<String> labelStr = new HashSet<>();
-        code.forEach(c -> {
-            String[] name = getCategoryName(c).split(" ");
-            Collections.addAll(labelStr, name);
-        });
-        labelStr.forEach(c -> {
-            labelService.createLabel(
-                    Label.builder()
-                            .name(c)
-                            .code(c.toUpperCase())
-                            .build()
-            );
-        });
-    }
-
-    private Set<String> createLabelProduct(Category category, int productId, List<String> sig) {
-        String[] cateCode = getCategoryName(category.getCode()).split(" ");
+    private Set<String> createLabelProduct(Category category, int productId, String title, List<String> sig) {
+        String[] cateCode = getLabel(title);
+        if (cateCode == null) {
+            cateCode = category.getName().toUpperCase().split(" ");
+        }
         Set<String> sigBuilder = new HashSet<>(sig);
         for (String s : cateCode) {
-            Optional<Label> label = labelService.getLabelByName(s);
-            if(label.isPresent()) {
-                sigBuilder.add(label.get().getName());
-                labelProductService.createLabelProduct(
-                        Label_Product.builder()
-                                .label_id(label.get().getId())
-                                .product_id(productId)
-                                .build()
-                );
+            Label label;
+            Optional<Label> _label = labelService.getLabelByName(s);
+            if (_label.isPresent()) {
+                label = _label.get();
+            } else {
+                log.error("Tao moi nhan " + s);
+                label = labelService.createLabel(
+                                Label.builder()
+                                        .name(s)
+                                        .code(s.toUpperCase())
+                                        .build()
+                        );
             }
+            sigBuilder.add(label.getName());
+            labelProductService.createLabelProduct(
+                    Label_Product.builder()
+                            .label_id(label.getId())
+                            .product_id(productId)
+                            .build()
+            );
+
         }
         return sigBuilder;
+    }
+
+    private String[] getLabel(String title) {
+        try {
+            // Tạo RestTemplate
+            RestTemplate restTemplate = new RestTemplate();
+
+            // Tạo request body
+            Map<String, String> requestBody = Map.of("title", title);
+
+            // Cấu hình headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
+
+            // Gửi POST request tới Flask
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    "http://localhost:5000/label",
+                    HttpMethod.POST,
+                    entity,
+                    Map.class
+            );
+
+            // Xử lý kết quả trả về
+            if (response.getStatusCode() == HttpStatus.OK) {
+                Map<String, Object> responseBody = response.getBody();
+                if (requestBody.get("title") != null) {
+                    assert responseBody != null;
+                    List<String> rawLabels = (List<String>) responseBody.get("labels");
+
+                    // Chuẩn hóa nhãn: loại bỏ khoảng trắng thừa
+                    return rawLabels.stream()
+                            .map(String::trim)  // Loại bỏ khoảng trắng thừa
+                            .distinct()         // Loại bỏ nhãn trùng lặp
+                            .map(label -> Character.toUpperCase(label.charAt(0)) + label.substring(1))
+                            .toArray(String[]::new);
+                }
+            }
+            return null;
+
+        } catch (Exception e) {
+            log.error("Lỗi khi gọi Flask API: " + e.getMessage() + "\nVoi san pham " + title);
+            return null;
+        }
     }
 }

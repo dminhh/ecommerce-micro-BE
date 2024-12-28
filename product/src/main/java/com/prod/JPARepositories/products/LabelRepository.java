@@ -14,7 +14,7 @@ public interface LabelRepository extends JpaRepository<Label, Integer>,
     interface Specs {
         static Specification<Label> byName(String name) {
             return (root, query, criteriaBuilder)
-                    -> criteriaBuilder.equal(root.get("name"), name);
+                    -> criteriaBuilder.equal(criteriaBuilder.upper(root.get("name")), name.toUpperCase());
         }
         static Specification<Label> byNameLike(String name) {
             return (root, query, criteriaBuilder)
