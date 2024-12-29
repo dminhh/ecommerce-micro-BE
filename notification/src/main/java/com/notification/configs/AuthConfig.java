@@ -29,7 +29,8 @@ public class AuthConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/swagger-ui/**",
-                                "/api/notifications/**"
+                                "/api/notifications/**",
+                                "/ws-notifications/**"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 @Data
 @Component
-@Builder
 public class ReqUserDTO {
     private String user_name;
     private String email;

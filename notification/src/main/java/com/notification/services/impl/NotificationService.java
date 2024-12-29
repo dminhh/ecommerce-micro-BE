@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,8 @@ public class NotificationService implements INotificationService {
 //    @Autowired
 //    private RedisTemplate<String, Object> redisTemplate;
     @Autowired
+    private SimpMessagingTemplate messagingTemplate; // Gửi thông báo qua WebSocket
+    @Autowired
     private IRedisService redisService;
     @Autowired
     private ObjectMapper objectMapper;
@@ -40,9 +43,10 @@ public class NotificationService implements INotificationService {
         String userKey = REDIS_KEY_PREFIX + userId;
 
         // Thêm thông báo vào danh sách của người dùng
-//        redisTemplate.opsForList().rightPush(userKey, notification);
+        // redisTemplate.opsForList().rightPush(userKey, notification);
         try {
             redisService.saveNotification(userKey,notification);
+            messagingTemplate.convertAndSend("/topic/notifications/"+userId , notification);
         }
         catch (Exception e){
             log.error(e.getMessage());

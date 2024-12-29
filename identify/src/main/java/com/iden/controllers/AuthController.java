@@ -217,8 +217,9 @@ public class AuthController {
             HttpServletRequest request
             ) {
         try {
-            SecurityContext context = SecurityContextHolder.getContext();
-            String accountId = context.getAuthentication().getName();
+            String authHeader = request.getHeader("Authorization");
+//            SecurityContext context = SecurityContextHolder.getContext();
+            String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
             redisAccountService.deleteToken(accountId);
             return ControllerUtil.ok("Đăng xuất thành công");
         } catch (Exception e) {
