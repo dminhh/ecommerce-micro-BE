@@ -9,4 +9,6 @@ import org.springframework.web.bind.annotation.*;
 public interface OrderFeign {
     @GetMapping("/api/order/paid?id={id}")
     ResponseEntity<Object> paySusses( @PathVariable("id") int id);
+//    @GetMapping("/api/order/change-status??id={id}")//http://localhost:7081/api/order/change-status?id=53
+//    ResponseEntity<Object> changeOrder( @PathVariable("id") int id);
 }

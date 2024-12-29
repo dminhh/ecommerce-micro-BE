@@ -39,6 +39,7 @@ public class VnPayController {
             try {
                 String orderId = request.getParameter("vnp_TxnRef");
                 Object rsp= orderFeign.paySusses(Integer.parseInt(orderId));
+//                Object rsp2= orderFeign.changeOrder(Integer.parseInt(orderId));
 //            return ResponseEntity.badRequest().body( ResponseObject.<PaymentDTO.VNPayResponse>builder()
 //                    .isSuccess(true)
 //                    .data(null )
