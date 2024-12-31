@@ -48,6 +48,10 @@ public class BatchFacade implements IBatchFacade {
             "Đỏ hoa cương", "Cam", "Cam cà rốt", "Nghệ", "Xanh lá", "Xanh rêu", "Xám xanh"
     );
     private static final String code = "0123456789";
+
+    private static final int REQUEST_LIMIT = 11;  // Giới hạn 15 requests/phút
+    private static final long SLEEP_TIME = 70000; // Thời gian chờ 60 giây (1 phút)
+
     @Autowired
     private IDetailService detailService;
     @Autowired
@@ -94,14 +98,41 @@ public class BatchFacade implements IBatchFacade {
             );
         }
         List<Category> categories = createCategories(datas);
-//        List<Overview> overviews =createDetail();
         createSeason();
         createColors();
         createSize();
-//        createLabel(categories);
-        dataStr.keySet().stream()
-                .filter(product.keySet()::contains)
-                .forEach(e -> processChain(dataStr.get(e), product.get(e)));
+//        dataStr.keySet().stream()
+//                .filter(product.keySet()::contains)
+//                .forEach(e -> processChain(dataStr.get(e), product.get(e)));
+
+
+        // Chia nhỏ danh sách thành các nhóm có tối đa 15 yêu cầu mỗi phút
+        List<String> productKeys = new ArrayList<>(dataStr.keySet());
+        int totalProducts = productKeys.size();
+        int numberOfBatches = (totalProducts + REQUEST_LIMIT - 1) / REQUEST_LIMIT; // Số lượng nhóm
+        // Xử lý theo từng nhóm, mỗi nhóm tối đa 15 yêu cầu
+        for (int i = 0; i < numberOfBatches; i++) {
+            // Tính phạm vi cho từng nhóm
+            int start = i * REQUEST_LIMIT;
+            int end = Math.min(start + REQUEST_LIMIT, totalProducts);
+
+            List<String> batch = productKeys.subList(start, end);
+            log.info("Processing batch " + (i + 1) + ": Start " + start + ", End " + end + " (Total: " + batch.size() + " items)");
+            // Xử lý từng bản ghi trong nhóm
+            for(String e : batch)
+                processChain(dataStr.get(e), product.get(e));
+
+            // Chờ 1 phút sau mỗi nhóm (để không vượt quá giới hạn 15 requests/phút)
+            if (i < numberOfBatches - 1) {  // Không chờ sau nhóm cuối
+                try {
+                    log.info("HE THONG CHUAN BI CHAY TIEP");
+                    Thread.sleep(SLEEP_TIME); // Tạm dừng 60 giây (1 phút)
+                } catch (InterruptedException ex) {
+                    log.error(ex.getMessage());
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
         return ResponseObject.<String>builder()
                 .isSuccess(true)
                 .data(null)
@@ -381,18 +412,20 @@ public class BatchFacade implements IBatchFacade {
         }
         Set<String> sigBuilder = new HashSet<>(sig);
         for (String s : cateCode) {
+            s = s.replace("\\[\\]", "");
+            s = s.substring(0,1).toUpperCase() + s.substring(1).toLowerCase();
             Label label;
             Optional<Label> _label = labelService.getLabelByName(s);
             if (_label.isPresent()) {
                 label = _label.get();
             } else {
-                log.error("Tao moi nhan " + s);
+                log.info("Tao moi nhan " + s);
                 label = labelService.createLabel(
-                                Label.builder()
-                                        .name(s)
-                                        .code(s.toUpperCase())
-                                        .build()
-                        );
+                        Label.builder()
+                                .name(s)
+                                .code(s.toUpperCase())
+                                .build()
+                );
             }
             sigBuilder.add(label.getName());
             labelProductService.createLabelProduct(
@@ -433,13 +466,13 @@ public class BatchFacade implements IBatchFacade {
                 Map<String, Object> responseBody = response.getBody();
                 if (requestBody.get("title") != null) {
                     assert responseBody != null;
-                    List<String> rawLabels = (List<String>) responseBody.get("labels");
-
+                    List<String> rawLabels = (List<String>)
+                            responseBody.get("labels");
+                    log.info("Nhan duoc cac nhan: " + rawLabels);
                     // Chuẩn hóa nhãn: loại bỏ khoảng trắng thừa
                     return rawLabels.stream()
-                            .map(String::trim)  // Loại bỏ khoảng trắng thừa
-                            .distinct()         // Loại bỏ nhãn trùng lặp
-                            .map(label -> Character.toUpperCase(label.charAt(0)) + label.substring(1))
+                            .map(String::trim)
+                            .filter(label -> !label.isEmpty()) // Loại bỏ nhãn rỗng
                             .toArray(String[]::new);
                 }
             }
