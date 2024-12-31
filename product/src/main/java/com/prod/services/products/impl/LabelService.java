@@ -4,6 +4,7 @@ import com.prod.JPARepositories.products.LabelRepository;
 import com.prod.models.products.Label;
 import com.prod.services.ServicePage;
 import com.prod.services.products.ILabelService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static com.prod.JPARepositories.products.LabelRepository.Specs.*;
+@Slf4j
 @Service
 public class LabelService extends ServicePage<Label> implements ILabelService {
     @Autowired
@@ -46,7 +48,12 @@ public class LabelService extends ServicePage<Label> implements ILabelService {
 
     @Override
     public Optional<Label> getLabelByName(String labelName) {
-        return labelRepository.findOne(byName(labelName));
+        try {
+            return labelRepository.findOne(byName(labelName));
+        } catch (Exception e) {
+            log.error("Loi voi san pham " + labelName);
+            return Optional.empty();
+        }
     }
 
     @Override

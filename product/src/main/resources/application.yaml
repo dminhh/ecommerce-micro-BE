@@ -10,7 +10,7 @@ spring:
     database-platform:
       org.hibernate.dialect.MySQLDialect
     show-sql:
-      true
+      false
 
   datasource:
     driver-class-name:
