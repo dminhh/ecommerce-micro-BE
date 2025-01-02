@@ -37,9 +37,11 @@ public interface AddressMapper {
     @Mapping(source = "district.id", target = "district_code") // Ánh xạ ID của District
     @Mapping(source = "ward.id", target = "ward_code") // Ánh xạ ID của Ward
     @Mapping(source = "id", target = "id") // Ánh xạ ID của Ward
+    @Mapping(source = "default", target = "isDefault")
     AddressResponseDTO addressToAddressDTO(Address address);
 
 
     // Phương thức ánh xạ List<Address> thành List<AddressDTO>
+
     List<AddressResponseDTO> addressListToAddressDTOList(List<Address> addresses);
 }

@@ -1,6 +1,19 @@
 server:
   port: 7081
 spring:
+  elasticsearch:
+    uris: http://localhost:9200
+    username: elastic
+    password: changeme
+#  data:
+#    elasticsearch:
+#      client:
+#        rest:
+#          uris: "http://localhost:9200"  # Địa chỉ Elasticsearch
+#          username: "elastic"         # Tên người dùng Elasticsearch
+#          password: "changeme"      # Mật khẩu Elasticsearch
+#      repositories:
+#        enabled: true
   jpa:
     hibernate:
       naming:

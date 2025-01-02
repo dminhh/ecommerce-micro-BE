@@ -56,7 +56,8 @@ public class AuthConfig {
                                 //review
                                 "/api/review/byProductId",
                                 "/api/review/get",
-                                "/api/order/paid"
+                                "/api/order/paid",
+                                "/api/product-elk/**"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

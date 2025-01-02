@@ -8,6 +8,7 @@ import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
 import com.prod.filters.JwtTokenService;
 import com.prod.services.caches.IRedisProdService;
+import com.prod.services.elk.impl.ElkProductService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,9 @@ import java.util.List;
 public class CartController extends Controller<CartDTO> {
     @Autowired
     private ICartFacade cartFacade;
+
+    @Autowired
+    private ElkProductService elkProductService;
 
     @GetMapping("/getCart")
     public ResponseEntity<ResponseObject<Page<CartDTO>>> getCart(@RequestParam(defaultValue = "1") int page,
@@ -69,6 +73,12 @@ public class CartController extends Controller<CartDTO> {
                                 .build()
                 );
             } else {
+                try{
+                    for (CartProductDTO productDTO : cartProductDTO) {
+                        String id=productDTO.getProductId()+"";
+                        elkProductService.updateScore(id,0.5);
+                    }
+                }catch(Exception e){}
                 return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId(), page, size));
             }
         } catch (Exception e) {
