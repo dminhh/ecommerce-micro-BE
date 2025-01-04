@@ -9,10 +9,13 @@ import com.prod.chains.getProducts.*;
 import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IProductFacade;
 import com.prod.models.details.Detail;
+import com.prod.models.elk.ESProducts;
 import com.prod.models.products.*;
 import com.prod.services.details.*;
+import com.prod.services.elk.IESProductService;
 import com.prod.services.products.*;
 import com.prod.services.carts.*;
+import com.prod.utils.ConvertESToProductDTO;
 import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,15 +38,7 @@ public class ProductFacade implements IProductFacade {
     @Autowired
     private ILabelProductService labelProductService;
     @Autowired
-    private ISaleProductService saleProductService;
-    @Autowired
-    private ISaleService saleService;
-    @Autowired
     private IImageService imageService;
-    @Autowired
-    private IOverviewService overviewService;
-    @Autowired
-    private IReviewService reviewService;
     @Autowired
     private ISeasonService seasonService;
     @Autowired
@@ -62,7 +57,10 @@ public class ProductFacade implements IProductFacade {
     private IQuantityService quantityService;
     @Autowired
     private ConvertListPage<ProductDTO> convertListPage;
-
+    @Autowired
+    private IESProductService esService;
+    @Autowired
+    private ConvertESToProductDTO esToProductDTO;
 
     @Override
     public ResponseObject<ProductDTO> createProduct(ProductDTO product) {
@@ -97,6 +95,15 @@ public class ProductFacade implements IProductFacade {
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
+                try {
+                    ESProducts esProducts = esToProductDTO.getES(dataDTO.getValue());
+                    esProducts.setScore(1000);
+                    esProducts.setCreateAt(new Date());
+                    esProducts.setUpdateAt(new Date());
+                    esService.createProduct(esProducts);
+                } catch (Exception e){
+                    log.error(e.getMessage());
+                }
                 return ResponseObject.<ProductDTO>builder()
                         .data(product)
                         .isSuccess(true)
@@ -147,6 +154,11 @@ public class ProductFacade implements IProductFacade {
                             .build());
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
+                try {
+                    esService.updateProduct(productDTO.getProductId() + "", esToProductDTO.getES(dataDTO.getValue()));
+                } catch (Exception e){
+                    log.error(e.getMessage());
+                }
                 return ResponseObject.<ProductDTO>builder()
                         .data(productDTO)
                         .isSuccess(true)
@@ -306,7 +318,8 @@ public class ProductFacade implements IProductFacade {
     @Override
     public ResponseObject<Page<ProductDTO>> findProduct(String key, int category, int season, List<Integer> labels, int page, int size, String sortField, String sortDirection) {
         List<Product> products;
-        if (Objects.equals(key, "null")) products = productService.getProductsByPage(page, size, sortField, sortDirection).getContent();
+        if (Objects.equals(key, "null"))
+            products = productService.getProductsByPage(page, size, sortField, sortDirection).getContent();
         else {
             List<String> keys = new ArrayList<>();
             if (category != 0) {

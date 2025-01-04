@@ -1,11 +1,12 @@
 package com.prod.services.elk.impl;
 
-import com.prod.JPARepositories.elk.ElkProductRepository;
-import com.prod.models.elk.ElkProducts;
-import com.prod.services.elk.IElkProductService;
+import com.prod.JPARepositories.elk.ESProductRepository;
+import com.prod.models.elk.ESProducts;
+import com.prod.services.elk.IESProductService;
 import lombok.AllArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,20 +15,23 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @AllArgsConstructor
-public class ElkProductService implements IElkProductService {
-    private static final Logger log = LoggerFactory.getLogger(ElkProductService.class);
-    private final ElkProductRepository elkProductRepository;
+@Primary
+public class ESProductService implements IESProductService {
+    @Autowired
+    private ESProductRepository elkProductRepository;
 
     @Override
-    public Page<ElkProducts> getSortedProducts(int page, int size) {
+    public Page<ESProducts> getSortedProducts(int page, int size) {
         // Tạo đối tượng Pageable với số trang và kích thước trang
         Pageable pageable = PageRequest.of(page, size);
         return elkProductRepository.findAllByOrderByScoreDescUpdateAtDesc(pageable);
     }
+
     @Override
-    public ElkProducts createProduct(ElkProducts product) {
+    public ESProducts createProduct(ESProducts product) {
         if (elkProductRepository.existsByDbId(product.getDbId())) {
             return null;
         }
@@ -35,24 +39,26 @@ public class ElkProductService implements IElkProductService {
         // Nếu sản phẩm chưa tồn tại, thì lưu vào Elasticsearch
         return elkProductRepository.save(product);
     }
+
     @Override
-    public boolean createListProduct(List<ElkProducts> products) {
+    public boolean createListProduct(List<ESProducts> products) {
         try {
             elkProductRepository.saveAll(products);
             return true;
-        }catch (Exception e) {
+        } catch (Exception e) {
             return false;
         }
     }
 
     @Override
-    public ElkProducts updateProduct(String dbId, ElkProducts updatedProduct) {
+    public ESProducts updateProduct(String dbId, ESProducts updatedProduct) {
+    //dbId la product id trong db
 
         try {
-            Optional<ElkProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
+            Optional<ESProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
 
             if (existingProductOptional.isPresent()) {
-                ElkProducts existingProduct = existingProductOptional.get();
+                ESProducts existingProduct = existingProductOptional.get();
 
                 // Cập nhật các trường cần thiết từ updatedProduct
                 existingProduct.setTitle(updatedProduct.getTitle());
@@ -68,31 +74,31 @@ public class ElkProductService implements IElkProductService {
             } else {
                 return null;
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return null;
         }
     }
 
     @Override
-    public ElkProducts findProductByDbId(String dbId) {
+    public ESProducts findProductByDbId(String dbId) {
         try {
-            Optional<ElkProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
+            Optional<ESProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
 
             return existingProductOptional.orElse(null);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return null;
         }
     }
 
     @Override
-    public ElkProducts updateScore(String dbId, double scoreChange) {
+    public ESProducts updateScore(String dbId, double scoreChange) {
         try {
-            Optional<ElkProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
+            Optional<ESProducts> existingProductOptional = elkProductRepository.findByDbId(dbId);
 
             if (existingProductOptional.isPresent()) {
-                ElkProducts existingProduct = existingProductOptional.get();
+                ESProducts existingProduct = existingProductOptional.get();
 
                 // Cập nhật điểm sản phẩm
                 double newScore = existingProduct.getScore() + scoreChange;
@@ -103,7 +109,7 @@ public class ElkProductService implements IElkProductService {
             } else {
                 return null;
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(e.getMessage());
             return null;
         }
