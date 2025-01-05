@@ -21,6 +21,7 @@ public class Order_Product {
     private int order_id;
     private int csp_id;
     private int quantity;
+    @Transient
     private long total; // gia tri cua 1 san pham voi nhieu so luong
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();

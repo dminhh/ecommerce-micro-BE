@@ -1,14 +1,13 @@
 package com.payment.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.payment.DTO.PaymentDTO;
+import com.payment.entity.Payment;
 import com.payment.service.OrderFeign;
 import com.payment.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,9 +21,9 @@ public class VnPayController {
     private final PaymentService paymentService;
     private final OrderFeign orderFeign;
     @GetMapping("/vn-pay")
-    public ResponseEntity<ResponseObject<PaymentDTO.VNPayResponse>> pay(HttpServletRequest request) {
-        PaymentDTO.VNPayResponse paymentResponse = paymentService.createVnPayPayment(request);
-        ResponseObject<PaymentDTO.VNPayResponse> responseObject = ResponseObject.<PaymentDTO.VNPayResponse>builder()
+    public ResponseEntity<ResponseObject<Payment.VNPayResponse>> pay(HttpServletRequest request) {
+        Payment.VNPayResponse paymentResponse = paymentService.createVnPayPayment(request);
+        ResponseObject<Payment.VNPayResponse> responseObject = ResponseObject.<Payment.VNPayResponse>builder()
                 .isSuccess(true)
                 .data(paymentResponse)
                 .message("Thanh toán thành công!")

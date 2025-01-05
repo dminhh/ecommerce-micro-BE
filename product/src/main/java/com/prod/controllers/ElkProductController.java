@@ -1,6 +1,7 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
+import com.common.controllers.ControllerUtil;
 import com.prod.facades.DTO.ImageDTO;
 import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IProductFacade;
@@ -9,6 +10,7 @@ import com.prod.services.elk.impl.ElkProductService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,9 +30,9 @@ public class ElkProductController {
     private final ElkProductService elkProductService;
     private final IProductFacade productFacade;
     @GetMapping("/sorted")
-    public Page<ElkProducts> getSortedProducts(@RequestParam("page") int page, @RequestParam("size") int size) {
-
-        return elkProductService.getSortedProducts(page, size);
+    public ResponseEntity<Object>  getSortedProducts(@RequestParam("page") int page, @RequestParam("size") int size) {
+return ControllerUtil.ok(elkProductService.getSortedProducts(page, size));
+//        return elkProductService.getSortedProducts(page, size);
     }
     @GetMapping("/insert")
     public boolean insert() {

@@ -1,11 +1,11 @@
-package com.payment.DTO;
+package com.payment.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-public class PaymentDTO {
+public class Payment {
     @Data
     @Builder
     @AllArgsConstructor

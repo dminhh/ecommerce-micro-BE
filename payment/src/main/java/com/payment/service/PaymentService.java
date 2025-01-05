@@ -1,25 +1,23 @@
 package com.payment.service;
 
-import com.payment.DTO.PaymentDTO;
+import com.payment.entity.Payment;
 import com.payment.configs.VNPAYConfig;
 import com.payment.utils.VNPayUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
-import java.util.HashMap;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
     private final VNPAYConfig vnPayConfig;
-    public PaymentDTO.VNPayResponse createVnPayPayment(HttpServletRequest request) {
+    public Payment.VNPayResponse createVnPayPayment(HttpServletRequest request) {
         try {
 
 //            String decryptedAmount = decryptAmount(request.getParameter("amount"), "toilamotchillguysieucapcutedethuongsieucap");
@@ -29,7 +27,7 @@ public class PaymentService {
             String orderId = request.getParameter("orderId");
             // Kiểm tra nếu mã đơn hàng không có trong request thì trả về lỗi
             if (orderId == null || orderId.isEmpty()) {
-                return PaymentDTO.VNPayResponse.builder()
+                return Payment.VNPayResponse.builder()
                         .code("error")
                         .message("Mã đơn hàng không hợp lệ")
                         .build();
@@ -47,12 +45,12 @@ public class PaymentService {
             String vnpSecureHash = VNPayUtil.hmacSHA512(vnPayConfig.getSecretKey(), hashData);
             queryUrl += "&vnp_SecureHash=" + vnpSecureHash;
             String paymentUrl = vnPayConfig.getVnp_PayUrl() + "?" + queryUrl;
-            return PaymentDTO.VNPayResponse.builder()
+            return Payment.VNPayResponse.builder()
                     .code("ok")
                     .message("success")
                     .paymentUrl(paymentUrl).build();
         } catch (Exception e) {
-            return PaymentDTO.VNPayResponse.builder()
+            return Payment.VNPayResponse.builder()
                     .code("error")
                     .message("Sai mã")
                     .build();
