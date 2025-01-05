@@ -1,6 +1,7 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
+import com.common.controllers.ControllerUtil;
 import com.prod.facades.DTO.ImageDTO;
 import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IProductFacade;
@@ -11,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,9 +36,9 @@ public class ESProductController {
     private ConvertESToProductDTO esToProductDTO;
 
     @GetMapping("/sorted")
-    public Page<ESProducts> getSortedProducts(@RequestParam("page") int page, @RequestParam("size") int size) {
-
-        return iesProductService.getSortedProducts(page, size);
+    public ResponseEntity<Object> getSortedProducts(@RequestParam("page") int page, @RequestParam("size") int size) {
+        return ControllerUtil.ok(iesProductService.getSortedProducts(page, size));
+//        return elkProductService.getSortedProducts(page, size);
     }
 
     @GetMapping("/insert")
