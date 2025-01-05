@@ -16,7 +16,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ElkProducts {
+public class ESProducts {
 
     @Id
     private String id;

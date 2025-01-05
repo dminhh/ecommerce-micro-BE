@@ -6,9 +6,7 @@ import com.prod.DTO.UserDTO;
 import com.prod.facades.DTO.CartDTO;
 import com.prod.facades.DTO.CartProductDTO;
 import com.prod.facades.ICartFacade;
-import com.prod.filters.JwtTokenService;
-import com.prod.services.caches.IRedisProdService;
-import com.prod.services.elk.impl.ElkProductService;
+import com.prod.services.elk.impl.ESProductService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +24,7 @@ public class CartController extends Controller<CartDTO> {
     private ICartFacade cartFacade;
 
     @Autowired
-    private ElkProductService elkProductService;
+    private ESProductService esProductService;
 
     @GetMapping("/getCart")
     public ResponseEntity<ResponseObject<Page<CartDTO>>> getCart(@RequestParam(defaultValue = "1") int page,
@@ -63,7 +61,7 @@ public class CartController extends Controller<CartDTO> {
     public ResponseEntity<ResponseObject<Page<CartDTO>>> updateCart(@RequestParam(defaultValue = "1") int page,
                                                                     @RequestParam(defaultValue = "10") int size,
                                                                     @RequestBody List<CartProductDTO> cartProductDTO,
-                                                                           HttpServletRequest request) {
+                                                                    HttpServletRequest request) {
         try {
             UserDTO userDTO = getUser(request);
             if (userDTO == null) {
@@ -73,12 +71,14 @@ public class CartController extends Controller<CartDTO> {
                                 .build()
                 );
             } else {
-                try{
+                try {
                     for (CartProductDTO productDTO : cartProductDTO) {
-                        String id=productDTO.getProductId()+"";
-                        elkProductService.updateScore(id,0.5);
+                        String id = productDTO.getProductId() + "";
+                        esProductService.updateScore(id, 3);
                     }
-                }catch(Exception e){}
+                } catch (Exception ignored) {
+                    log.error(ignored.getMessage());
+                }
                 return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId(), page, size));
             }
         } catch (Exception e) {

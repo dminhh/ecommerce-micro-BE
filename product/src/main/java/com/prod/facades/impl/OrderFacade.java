@@ -6,13 +6,11 @@ import com.prod.chains.createOrder.*;
 import com.prod.chains.getOrders.CheckIfReviewed;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.chains.getOrders.GetUserDetail;
-import com.prod.facades.DTO.BillDTO;
-import com.prod.facades.DTO.CSPCartDTO;
-import com.prod.facades.DTO.OrderDTO;
-import com.prod.facades.DTO.OrderProductDTO;
+import com.prod.facades.DTO.*;
 import com.prod.facades.IOrderFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
+import com.prod.models.carts.Color_Size_Product;
 import com.prod.models.carts.Small_Quantity;
 import com.prod.models.details.Quantity;
 import com.prod.models.orders.Bill;
@@ -20,12 +18,14 @@ import com.prod.models.orders.Order;
 import com.prod.models.orders.Order_Product;
 import com.prod.services.carts.*;
 import com.prod.services.details.IQuantityService;
+import com.prod.services.elk.impl.ESProductService;
 import com.prod.services.orders.IBillService;
 import com.prod.services.orders.IOrderProductService;
 import com.prod.services.orders.IOrderService;
 import com.prod.services.products.IImageService;
 import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
+import com.prod.utils.ConvertESToProductDTO;
 import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +67,10 @@ public class OrderFacade implements IOrderFacade {
     private ICartService cartService;
     @Autowired
     private IQuantityService quantityService;
+    @Autowired
+    private ESProductService esProductService;
+    @Autowired
+    private ConvertESToProductDTO es;
 
     @Override
     public void createOrder(OrderDTO orderDTO) {
@@ -150,9 +154,20 @@ public class OrderFacade implements IOrderFacade {
                     for (Order_Product order_product : orderProducts){
                         Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(order_product.getId());
                         cancelOrderProduct(smallQuantity, order_product.getQuantity());
+                        changeScore(order_product.getCsp_id());
                     }
                 }
             }
+        }
+    }
+    private void changeScore(int cspId) {
+        Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(cspId);
+        try {
+            if (csp.isPresent()){
+                esProductService.updateScore(csp.get().getProduct_id() + "", -15);
+            }
+        } catch (Exception e){
+            log.error(e.getMessage());
         }
     }
     @Override
@@ -233,6 +248,15 @@ public class OrderFacade implements IOrderFacade {
                 log.error(dto.getMessage());
                 return null;
             } else {
+                try{
+                    if (dto.getValue().getStatus().equals(Order_Status.GIAO_HANG_THANH_CONG.toString())) {
+                        for (OrderProductDTO d : dto.getValue().getProducts()){
+                            esProductService.updateScore(d.getProduct_id() + "", 10);
+                        }
+                    }
+                } catch (Exception e){
+                    log.error(e.getMessage());
+                }
                 return dto.getValue();
             }
         } else {
@@ -253,6 +277,7 @@ public class OrderFacade implements IOrderFacade {
                 for (OrderProductDTO dto1 : dto.getValue().getProducts()) {
                     Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(dto1.getCsp_id());
                     cancelOrderProduct(smallQuantity, dto1.getQuantity());
+                    changeScore(dto1.getCsp_id());
                 }
                 return dto.getValue();
             }

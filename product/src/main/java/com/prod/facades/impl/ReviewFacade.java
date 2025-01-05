@@ -5,9 +5,11 @@ import com.prod.facades.DTO.ReviewDTO;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
 import com.prod.services.caches.IRedisProdService;
+import com.prod.services.elk.IESProductService;
 import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
 import com.prod.utils.ConvertListPage;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class ReviewFacade implements IReviewFacade {
     @Autowired
@@ -26,7 +29,7 @@ public class ReviewFacade implements IReviewFacade {
     @Autowired
     private IProductService productService;
     @Autowired
-    private IRedisProdService redisProdService;
+    private IESProductService service;
 
     @Override
     public ResponseObject<Review> createReview(ReviewDTO review, int userId, String name) {
@@ -38,6 +41,11 @@ public class ReviewFacade implements IReviewFacade {
                 .content(Objects.equals(review.getContent(), "") ? "" : review.getContent())
                 .build());
         productService.updateProductWithReviews(review.getProduct_id(), newReview);
+        try {
+            service.updateScore(newReview.getProduct_id() + "", Math.ceil(review.getValue()));
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
         return ResponseObject.<Review>builder()
                 .message("Tao review thanh cong")
                 .isSuccess(true)
