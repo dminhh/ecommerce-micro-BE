@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.OverviewDTO;
+import com.prod.facades.data.OverviewInfo;
 import com.prod.facades.IOverviewFacade;
 import com.prod.models.products.Overview;
 import com.prod.services.products.IOverviewService;
@@ -21,7 +21,7 @@ public class OverviewFacade implements IOverviewFacade {
     private ConvertListPage<Overview> convertListPage;
 
     @Override
-    public ResponseObject<Overview> createOverview(OverviewDTO overview) {
+    public ResponseObject<Overview> createOverview(OverviewInfo overview) {
         Overview _overview = overviewService.createOverview(
                 Overview.builder()
                         .product_id(overview.getProduct_id())
@@ -36,7 +36,7 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<Overview> getOverview(OverviewDTO overview) {
+    public ResponseObject<Overview> getOverview(OverviewInfo overview) {
         Optional<Overview> _overview = overviewService.getOverviewById(overview.getId());
         if (_overview.isEmpty())
             return ResponseObject.<Overview>builder()
@@ -50,9 +50,9 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewDTO overviewDTO, int page, int size, String field, String direct) {
+    public ResponseObject<Page<Overview>> getAllOverviewsByProductId(OverviewInfo overviewInfo, int page, int size, String field, String direct) {
         List<Overview> overviews = overviewService.getPageOverviewsByProductId(
-                overviewDTO.getProduct_id(), page, size, field, direct
+                overviewInfo.getProduct_id(), page, size, field, direct
         ).getContent();
         if (overviews.isEmpty()) {
             return ResponseObject.<Page<Overview>>builder()
@@ -66,9 +66,9 @@ public class OverviewFacade implements IOverviewFacade {
     }
 
     @Override
-    public ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewDTO overviewDTO, int page, int size, String field, String direct) {
+    public ResponseObject<Page<Overview>> getAllOverviewsByUserId(OverviewInfo overviewInfo, int page, int size, String field, String direct) {
         List<Overview> overviews = overviewService.getPageOverviewsByUserId(
-                overviewDTO.getUser_id(), page, size, field, direct
+                overviewInfo.getUser_id(), page, size, field, direct
         ).getContent();
         if (overviews.isEmpty()) {
             return ResponseObject.<Page<Overview>>builder()

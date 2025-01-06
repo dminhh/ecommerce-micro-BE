@@ -2,8 +2,8 @@ package com.prod.chains.updateCart;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.CartDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.CartInfo;
 import com.prod.models.carts.Color;
 import com.prod.services.carts.IColorService;
 import lombok.AllArgsConstructor;
@@ -13,19 +13,19 @@ import java.util.Optional;
 
 @Component
 @AllArgsConstructor
-public class CheckIfColorExist implements ChainHandler<CartDTO> {
+public class CheckIfColorExist implements ChainHandler<CartInfo> {
     private final IColorService colorService;
     @Override
-    public Chain<CartDTO> handle(ChainDataDTO<CartDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()){
-            Optional<Color> color = colorService.getColorById(chainDataDTO.getValue().getColorId());
+    public Chain<CartInfo> handle(ChainData<CartInfo> chainData) {
+        if (chainData.isSuccess()){
+            Optional<Color> color = colorService.getColorById(chainData.getValue().getColorId());
             if (color.isPresent()){
-                CartDTO dto = chainDataDTO.getValue();
+                CartInfo dto = chainData.getValue();
                 dto.setColors(color.get().getValue());
                 dto.setCode(color.get().getCode());
-                chainDataDTO.setValue(dto).setSuccess(true);
+                chainData.setValue(dto).setSuccess(true);
             } else {
-                chainDataDTO.setMessage("Khong tim thay mau").setSuccess(false);
+                chainData.setMessage("Khong tim thay mau").setSuccess(false);
             }
         }
         return new Chain<>(this);

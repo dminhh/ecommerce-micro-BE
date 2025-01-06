@@ -1,7 +1,7 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
+import com.prod.redis.AccountRedis;
 import com.prod.batch.jobs.JobProduct;
 import com.prod.facades.IBatchFacade;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,9 +33,9 @@ public class BatchController extends Controller<String> {
     @GetMapping("/product")
     public ResponseEntity<ResponseObject<String>> insertProduct(HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")){
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")){
                 Map<String, JobParameter<?>> map = new HashMap<>();
                 map.put("time", new JobParameter(System.currentTimeMillis(), JobParameter.class));
                 JobParameters parameters = new JobParameters(map);
@@ -57,9 +57,9 @@ public class BatchController extends Controller<String> {
     @GetMapping("/detail")
     public ResponseEntity<ResponseObject<String>> insertDetail(HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")){
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")){
                 return ResponseEntity.ok().body(
                         batchFacade.insertDetail()
                 );

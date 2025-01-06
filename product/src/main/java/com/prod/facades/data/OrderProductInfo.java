@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrderProductDTO {
+public class OrderProductInfo {
     //cart
     @JsonProperty("csp_id")
     private int csp_id;

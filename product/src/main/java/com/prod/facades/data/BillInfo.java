@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,14 +12,14 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class BillDTO {
+public class BillInfo {
     private int id;
     private String phone;
     private String address;
     private String user;
     private String bill_status;
     private int order_id;
-    private List<OrderProductDTO> products;
+    private List<OrderProductInfo> products;
     private long total;
     private String order_status;
     private LocalDateTime dateTime;

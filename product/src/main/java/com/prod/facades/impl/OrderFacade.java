@@ -1,12 +1,12 @@
 package com.prod.facades.impl;
 
 import com.prod.chains.Chain;
-import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.chains.data.ChainData;
 import com.prod.chains.createOrder.*;
 import com.prod.chains.getOrders.CheckIfReviewed;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.chains.getOrders.GetUserDetail;
-import com.prod.facades.DTO.*;
+import com.prod.facades.data.*;
 import com.prod.facades.IOrderFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.ENUM.Order_Status;
@@ -73,30 +73,30 @@ public class OrderFacade implements IOrderFacade {
     private ConvertESToProductDTO es;
 
     @Override
-    public void createOrder(OrderDTO orderDTO) {
+    public void createOrder(OrderInfo orderInfo) {
         Order order = orderService.createOrder(
                 Order.builder()
-                        .user_id(orderDTO.getUser_id())
+                        .user_id(orderInfo.getUser_id())
                         .create_at(LocalDateTime.now())
                         .update_at(LocalDateTime.now())
                         .date(LocalDateTime.now())
                         .build()
         );
         //create order product
-        for (OrderProductDTO dto : orderDTO.getProducts()) {
-            ChainDataDTO<CSPCartDTO> data = ChainDataDTO.<CSPCartDTO>builder()
-                    .value(CSPCartDTO.builder()
+        for (OrderProductInfo dto : orderInfo.getProducts()) {
+            ChainData<CSPCartInfo> data = ChainData.<CSPCartInfo>builder()
+                    .value(CSPCartInfo.builder()
                             .quantity(dto.getQuantity())
                             .csp_id(dto.getCsp_id())
                             .order_id(order.getId())
                             .build())
-                    .phone(orderDTO.getPhone())
-                    .address(orderDTO.getAddress_name())
-                    .userName(orderDTO.getUser_name())
-                    .userEmail(orderDTO.getUser_email())
-                    .userId(orderDTO.getUser_id())
+                    .phone(orderInfo.getPhone())
+                    .address(orderInfo.getAddress_name())
+                    .userName(orderInfo.getUser_name())
+                    .userEmail(orderInfo.getUser_email())
+                    .userId(orderInfo.getUser_id())
                     .build();
-            Chain<CSPCartDTO> chain = new Chain<CSPCartDTO>()
+            Chain<CSPCartInfo> chain = new Chain<CSPCartInfo>()
                     .add(new GetCartByUserId(cartService))
                     .add(new GetCSPById(cspService))
                     .add(GetColorSizeByCSP.builder()
@@ -130,9 +130,9 @@ public class OrderFacade implements IOrderFacade {
             orderService.createOrder(order);
             billService.createBill(
                     Bill.builder()
-                            .address(orderDTO.getAddress_name())
-                            .phone(orderDTO.getPhone())
-                            .user(orderDTO.getUser_name())
+                            .address(orderInfo.getAddress_name())
+                            .phone(orderInfo.getPhone())
+                            .user(orderInfo.getUser_name())
                             .order_id(order.getId())
                             .build()
             );
@@ -171,13 +171,13 @@ public class OrderFacade implements IOrderFacade {
         }
     }
     @Override
-    public BillDTO updateBill(BillDTO billDTO) {
-        Optional<Bill> bill = billService.getBillById(billDTO.getId());
+    public BillInfo updateBill(BillInfo billInfo) {
+        Optional<Bill> bill = billService.getBillById(billInfo.getId());
         if (bill.isPresent()) {
             bill.get().setUpdate_at(LocalDateTime.now());
-            bill.get().setPhone(billDTO.getPhone());
-            bill.get().setAddress(billDTO.getAddress());
-            bill.get().setUser(billDTO.getUser());
+            bill.get().setPhone(billInfo.getPhone());
+            bill.get().setAddress(billInfo.getAddress());
+            bill.get().setUser(billInfo.getUser());
             Bill nBill = billService.createBill(bill.get());
             Optional<Order> order = orderService.getOrderById(bill.get().getOrder_id());
             if (order.isPresent()) {
@@ -189,43 +189,43 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<OrderDTO> getOrdersByUserId(int userId, int page, int limit) {
+    public Page<OrderInfo> getOrdersByUserId(int userId, int page, int limit) {
         List<Order> orders = orderService.getOrdersByUserId(userId);
-        List<OrderDTO> res = new ArrayList<>();
+        List<OrderInfo> res = new ArrayList<>();
         for (Order order : orders) {
             Optional<Bill> bill = billService.getBillByOrderId(order.getId());
             if (bill.isPresent()) {
-                ChainDataDTO<OrderDTO> chainDataDTO = getOrderDTO(
+                ChainData<OrderInfo> chainData = getOrderDTO(
                         orderService.getOrderById(bill.get().getOrder_id()).get()
                 );
-                if (chainDataDTO.isSuccess()) {
-                    res.add(chainDataDTO.getValue());
+                if (chainData.isSuccess()) {
+                    res.add(chainData.getValue());
                 } else {
-                    log.error(chainDataDTO.getMessage());
+                    log.error(chainData.getMessage());
                 }
             }
         }
-        ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
+        ConvertListPage<OrderInfo> convertListPage = new ConvertListPage<>();
         return convertListPage.listToPage(res, page, limit);
     }
 
     @Override
-    public Page<BillDTO> getBillsByUserId(int userId, int page, int limit) {
+    public Page<BillInfo> getBillsByUserId(int userId, int page, int limit) {
         List<Order> orders = orderService.getOrdersByUserId(userId);
-        List<BillDTO> res = new ArrayList<>();
+        List<BillInfo> res = new ArrayList<>();
         for (Order order : orders) {
             Optional<Bill> bill = billService.getBillByOrderId(order.getId());
             if (bill.isPresent()) {
                 res.add(getBillDTO(order, bill.get()));
             }
         }
-        ConvertListPage<BillDTO> convertListPage = new ConvertListPage<>();
+        ConvertListPage<BillInfo> convertListPage = new ConvertListPage<>();
         return convertListPage.listToPage(res, page, limit);
     }
 
-    private BillDTO getBillDTO(Order order, Bill bill) {
-        ChainDataDTO<OrderDTO> orderDTO = getOrderDTO(order);
-        return BillDTO.builder()
+    private BillInfo getBillDTO(Order order, Bill bill) {
+        ChainData<OrderInfo> orderDTO = getOrderDTO(order);
+        return BillInfo.builder()
                 .order_id(order.getId())
                 .user(bill.getUser())
                 .phone(bill.getPhone())
@@ -240,17 +240,17 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public OrderDTO changeStatus(int id) {
+    public OrderInfo changeStatus(int id) {
         Optional<Order> order = orderService.getOrderById(id);
         if (order.isPresent()) {
-            ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.updateStatus(order.get()));
+            ChainData<OrderInfo> dto = getOrderDTO(orderService.updateStatus(order.get()));
             if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
                 return null;
             } else {
                 try{
                     if (dto.getValue().getStatus().equals(Order_Status.GIAO_HANG_THANH_CONG.toString())) {
-                        for (OrderProductDTO d : dto.getValue().getProducts()){
+                        for (OrderProductInfo d : dto.getValue().getProducts()){
                             esProductService.updateScore(d.getProduct_id() + "", 10);
                         }
                     }
@@ -266,15 +266,15 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public OrderDTO cancelOrder(int id) {
+    public OrderInfo cancelOrder(int id) {
         Optional<Order> order = orderService.getOrderById(id);
         if (order.isPresent()) {
-            ChainDataDTO<OrderDTO> dto = getOrderDTO(orderService.cancelOrder(order.get()));
+            ChainData<OrderInfo> dto = getOrderDTO(orderService.cancelOrder(order.get()));
             if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
                 return null;
             } else {
-                for (OrderProductDTO dto1 : dto.getValue().getProducts()) {
+                for (OrderProductInfo dto1 : dto.getValue().getProducts()) {
                     Optional<Small_Quantity> smallQuantity = smallQuantityService.getByCSProductId(dto1.getCsp_id());
                     cancelOrderProduct(smallQuantity, dto1.getQuantity());
                     changeScore(dto1.getCsp_id());
@@ -304,22 +304,22 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<OrderDTO> getAllOrders(int page, int limit) {
+    public Page<OrderInfo> getAllOrders(int page, int limit) {
         List<Order> orders = orderService.getPageOrders(page, limit).getContent();
         return getAllOrderDTO(orders, page, limit);
     }
 
-    private Page<OrderDTO> getAllOrderDTO(List<Order> orders, int page, int limit) {
-        ConvertListPage<OrderDTO> convertListPage = new ConvertListPage<>();
-        List<OrderDTO> res = new ArrayList<>();
+    private Page<OrderInfo> getAllOrderDTO(List<Order> orders, int page, int limit) {
+        ConvertListPage<OrderInfo> convertListPage = new ConvertListPage<>();
+        List<OrderInfo> res = new ArrayList<>();
         for (Order order : orders) {
             //setup user
             //setup order
-            ChainDataDTO<OrderDTO> dto = getOrderDTO(order);
+            ChainData<OrderInfo> dto = getOrderDTO(order);
             if (!dto.isSuccess()) {
                 log.error(dto.getMessage());
             } else {
-                List<OrderProductDTO> products = dto.getValue().getProducts();
+                List<OrderProductInfo> products = dto.getValue().getProducts();
                 dto.getValue().setTotal(getTotal(products));
                 res.add(dto.getValue());
             }
@@ -327,10 +327,10 @@ public class OrderFacade implements IOrderFacade {
         return convertListPage.listToPage(res, page, limit);
     }
 
-    private ChainDataDTO<OrderDTO> getOrderDTO(Order order) {
-        List<OrderProductDTO> orderProductDTOS = setupListOrderProductDTO(order.getId());
-        ChainDataDTO<OrderDTO> dto = ChainDataDTO.<OrderDTO>builder()
-                .value(OrderDTO.builder()
+    private ChainData<OrderInfo> getOrderDTO(Order order) {
+        List<OrderProductInfo> orderProductInfos = setupListOrderProductDTO(order.getId());
+        ChainData<OrderInfo> dto = ChainData.<OrderInfo>builder()
+                .value(OrderInfo.builder()
                         //order
                         .id(order.getId())
                         .status(order.getStatus())
@@ -338,12 +338,12 @@ public class OrderFacade implements IOrderFacade {
                         //user
                         .user_id(order.getUser_id())
                         //products
-                        .products(orderProductDTOS)
+                        .products(orderProductInfos)
                         .build())
                 //them email de thong bao
                 .userEmail(ECOMMERCE_EMAIL)
                 .build();
-        Chain<OrderDTO> chain = new Chain<OrderDTO>()
+        Chain<OrderInfo> chain = new Chain<OrderInfo>()
                 .add(GetProductByOrderProduct.builder()
                         //get order product
                         //get product
@@ -363,8 +363,8 @@ public class OrderFacade implements IOrderFacade {
         chain.execute(dto);
         long total = 0;
         if (dto.isSuccess()) {
-            for (OrderProductDTO orderProductDTO : orderProductDTOS) {
-                total += orderProductDTO.getQuantity() * orderProductDTO.getPrice();
+            for (OrderProductInfo orderProductInfo : orderProductInfos) {
+                total += orderProductInfo.getQuantity() * orderProductInfo.getPrice();
             }
             dto.getValue().setTotal(total);
         }
@@ -372,7 +372,7 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<OrderDTO> getAllOrdersByStatus(String status, int page, int limit) {
+    public Page<OrderInfo> getAllOrdersByStatus(String status, int page, int limit) {
         List<String> strings = Arrays.asList(
                 Order_Status.CHO_VAN_CHUYEN.toString(),
                 Order_Status.CHO_XAC_NHAN.toString(),
@@ -390,7 +390,7 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<OrderDTO> getAllOrdersByStatusAndUserId(String status, int user_id, int page, int limit) {
+    public Page<OrderInfo> getAllOrdersByStatusAndUserId(String status, int user_id, int page, int limit) {
         List<String> strings = Arrays.asList(
                 Order_Status.CHO_VAN_CHUYEN.toString(),
                 Order_Status.CHO_XAC_NHAN.toString(),
@@ -408,7 +408,7 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public BillDTO changeStatusBill(int id) {
+    public BillInfo changeStatusBill(int id) {
         Optional<Bill> bill = billService.getBillById(id);
         if (bill.isPresent()) {
             bill.get().setUpdate_at(LocalDateTime.now());
@@ -429,29 +429,29 @@ public class OrderFacade implements IOrderFacade {
     }
 
     @Override
-    public Page<BillDTO> getAllBills(String key, int page, int limit) {
+    public Page<BillInfo> getAllBills(String key, int page, int limit) {
         List<Bill> bills = billService.getBills(key, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 
     @Override
-    public Page<BillDTO> getAllBillsByStatus(String key, String status, int page, int limit) {
+    public Page<BillInfo> getAllBillsByStatus(String key, String status, int page, int limit) {
         status = status.toUpperCase();
         List<Bill> bills = billService.getBillsByStatusAndKey(key, status, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 
     @Override
-    public Page<BillDTO> getAllBillsByStatusAndUserId(String status, int user_id, int page, int limit) {
+    public Page<BillInfo> getAllBillsByStatusAndUserId(String status, int user_id, int page, int limit) {
         status = status.toUpperCase();
         List<Integer> orderIds = orderService.getOrdersByUserId(user_id).stream().map(Order::getId).toList();
         List<Bill> bills = billService.getBillsByStatusAndUserId(status, orderIds, page, limit);
         return getBillDTOsByBills(bills, page, limit);
     }
 
-    private Page<BillDTO> getBillDTOsByBills(List<Bill> bills, int page, int limit) {
-        ConvertListPage<BillDTO> convertListPage = new ConvertListPage<>();
-        List<BillDTO> res = new ArrayList<>();
+    private Page<BillInfo> getBillDTOsByBills(List<Bill> bills, int page, int limit) {
+        ConvertListPage<BillInfo> convertListPage = new ConvertListPage<>();
+        List<BillInfo> res = new ArrayList<>();
         for (Bill bill : bills) {
             res.add(getBillDTO(orderService.getOrderById(bill.getOrder_id()).get(), bill));
         }
@@ -461,23 +461,23 @@ public class OrderFacade implements IOrderFacade {
             return convertListPage.listToPage(res, page, limit);
     }
 
-    private List<OrderProductDTO> setupListOrderProductDTO(int id) {
+    private List<OrderProductInfo> setupListOrderProductDTO(int id) {
         List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
-        List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
+        List<OrderProductInfo> orderProductInfos = new ArrayList<>();
         orderProducts.forEach(orderProduct -> {
-            orderProductDTOS.add(
-                    OrderProductDTO.builder()
+            orderProductInfos.add(
+                    OrderProductInfo.builder()
                             .csp_id(orderProduct.getCsp_id())
                             .quantity(orderProduct.getQuantity())
                             .build()
             );
         });
-        return orderProductDTOS;
+        return orderProductInfos;
     }
 
-    private long getTotal(List<OrderProductDTO> orderProducts) {
+    private long getTotal(List<OrderProductInfo> orderProducts) {
         long res = 0;
-        for (OrderProductDTO op : orderProducts) {
+        for (OrderProductInfo op : orderProducts) {
             res += op.getPrice() * op.getQuantity();
         }
         return res;

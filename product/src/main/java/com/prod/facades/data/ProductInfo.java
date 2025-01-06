@@ -1,8 +1,6 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import com.prod.validators.LabelValid;
-import jakarta.persistence.Column;
-import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ProductDTO {
+public class ProductInfo {
     //product
     private int productId;
     private String title;
@@ -36,7 +34,7 @@ public class ProductDTO {
     private int season_id;
     private String season;
     //image
-    private List<ImageDTO> images;
+    private List<ImageInfo> images;
     //color size quantity
-    private List<ColorSizeQuantityDTO> csq;
+    private List<ColorSizeQuantityInfo> csq;
 }

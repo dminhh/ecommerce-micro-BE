@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.SizeDTO;
+import com.prod.facades.data.SizeInfo;
 import com.prod.facades.ISizeFacade;
 import com.prod.models.carts.Size;
 import com.prod.services.carts.ISizeService;
@@ -17,8 +17,8 @@ public class SizeFacade extends Facade<Size> implements ISizeFacade {
     @Autowired
     private ISizeService sizeService;
     @Override
-    public ResponseObject<Size> createSize(SizeDTO sizeDTO) {
-        Optional<Size> size = sizeService.getSizeByValue(sizeDTO.getValue());
+    public ResponseObject<Size> createSize(SizeInfo sizeInfo) {
+        Optional<Size> size = sizeService.getSizeByValue(sizeInfo.getValue());
         if (size.isPresent()) {
             return ResponseObject.<Size>builder()
                     .message("Da ton tai size")
@@ -27,7 +27,7 @@ public class SizeFacade extends Facade<Size> implements ISizeFacade {
                     .build();
         } else {
             Size newSize = sizeService.createSize(Size.builder()
-                    .value(sizeDTO.getValue())
+                    .value(sizeInfo.getValue())
                     .build());
             return ResponseObject.<Size>builder()
                     .message("Tao size thanh cong")
@@ -38,10 +38,10 @@ public class SizeFacade extends Facade<Size> implements ISizeFacade {
     }
 
     @Override
-    public ResponseObject<Size> updateSize(SizeDTO sizeDTO) {
-        Optional<Size> size = sizeService.getSizeById(sizeDTO.getId());
+    public ResponseObject<Size> updateSize(SizeInfo sizeInfo) {
+        Optional<Size> size = sizeService.getSizeById(sizeInfo.getId());
         if (size.isPresent()) {
-            size.get().setValue(sizeDTO.getValue());
+            size.get().setValue(sizeInfo.getValue());
             size.get().setUpdate_at(LocalDateTime.now());
             Size newSize = sizeService.createSize(size.get());
             return ResponseObject.<Size>builder()

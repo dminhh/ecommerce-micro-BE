@@ -1,6 +1,6 @@
 package com.prod.RAG.model;
 
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.facades.data.ProductInfo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,8 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class RagDTO {
+public class Ask {
     private String answer;
     @Builder.Default
-    private List<ProductDTO> products = null;
+    private List<ProductInfo> products = null;
 }

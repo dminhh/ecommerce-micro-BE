@@ -2,8 +2,8 @@ package com.prod.services.caches.impl;
 
 import com.common.utils.ConvertJson;
 
-import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.redis.UserRedis;
 import com.prod.models.products.Review;
 import com.prod.services.caches.IRedisProdService;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class RedisInfoService implements IRedisProdService {
     @Autowired
     private ConvertJson convertJson;
     @Override
-    public AccountDTO getAccount(int account_id) {
+    public AccountRedis getAccount(int account_id) {
         try {
             String key = "account_id:" + account_id;
             String value = redisService.get(key);
@@ -29,7 +29,7 @@ public class RedisInfoService implements IRedisProdService {
                 return null;
             } else {
                 log.info("Account {} found", account_id);
-                return convertJson.convertFromJson(value, AccountDTO.class);
+                return convertJson.convertFromJson(value, AccountRedis.class);
             }
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -38,7 +38,7 @@ public class RedisInfoService implements IRedisProdService {
     }
 
     @Override
-    public UserDTO getUserByAccount(int accountId) {
+    public UserRedis getUserByAccount(int accountId) {
         try {
             String key = "account_id:" + accountId + ":user";
             String value = redisService.get(key);
@@ -47,7 +47,7 @@ public class RedisInfoService implements IRedisProdService {
                 return null;
             } else {
                 log.info("User with account {} found", accountId);
-                return convertJson.convertFromJson(value, UserDTO.class);
+                return convertJson.convertFromJson(value, UserRedis.class);
             }
         } catch (Exception e) {
             log.error(e.getMessage());

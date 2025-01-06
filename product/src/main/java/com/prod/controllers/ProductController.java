@@ -1,11 +1,9 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.ProductInfo;
 import com.prod.facades.IProductFacade;
-import com.prod.filters.JwtTokenService;
-import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,17 +16,17 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/product")
-public class ProductController extends Controller<ProductDTO> {
+public class ProductController extends Controller<ProductInfo> {
     @Autowired
     private IProductFacade productFacade;
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<ProductDTO>> createProduct(@RequestBody ProductDTO productDTO, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<ProductInfo>> createProduct(@RequestBody ProductInfo productInfo, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
-                return ResponseEntity.ok().body(productFacade.createProduct(productDTO));
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
+                return ResponseEntity.ok().body(productFacade.createProduct(productInfo));
             } else {
                 return notOwner();
             }
@@ -38,13 +36,13 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<ProductDTO>> updateProduct(@RequestBody ProductDTO productDTO,
-                                                                    HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<ProductInfo>> updateProduct(@RequestBody ProductInfo productInfo,
+                                                                     HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
-                return ResponseEntity.ok().body(productFacade.updateProduct(productDTO));
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
+                return ResponseEntity.ok().body(productFacade.updateProduct(productInfo));
             } else {
                 return notOwner();
             }
@@ -54,13 +52,13 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProducts(@RequestParam(defaultValue = "1") int page,
-                                                                           @RequestParam(defaultValue = "10") int limit,
-                                                                           @RequestParam(defaultValue = "0") int category,
-                                                                           @RequestParam(defaultValue = "0") int season,
-                                                                           @RequestParam(defaultValue = "") List<Integer> label,
-                                                                           @RequestParam(defaultValue = "id") String sortField,
-                                                                           @RequestParam(defaultValue = "incr") String sortDirection) {
+    public ResponseEntity<ResponseObject<Page<ProductInfo>>> getAllProducts(@RequestParam(defaultValue = "1") int page,
+                                                                            @RequestParam(defaultValue = "10") int limit,
+                                                                            @RequestParam(defaultValue = "0") int category,
+                                                                            @RequestParam(defaultValue = "0") int season,
+                                                                            @RequestParam(defaultValue = "") List<Integer> label,
+                                                                            @RequestParam(defaultValue = "id") String sortField,
+                                                                            @RequestParam(defaultValue = "incr") String sortDirection) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProducts(page, limit, category, season, label, sortField, sortDirection)
@@ -72,11 +70,11 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @GetMapping("/byLabel")
-    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
-                                                                                  @RequestParam(defaultValue = "10") int limit,
-                                                                                  @RequestParam(defaultValue = "id") String sortField,
-                                                                                  @RequestParam(defaultValue = "incr") String sortDirection,
-                                                                                  @RequestParam int labelId) {
+    public ResponseEntity<ResponseObject<Page<ProductInfo>>> getAllProductsByLabel(@RequestParam(defaultValue = "1") int page,
+                                                                                   @RequestParam(defaultValue = "10") int limit,
+                                                                                   @RequestParam(defaultValue = "id") String sortField,
+                                                                                   @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                                   @RequestParam int labelId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductsByLabelId(labelId, page, limit, sortField, sortDirection)
@@ -88,11 +86,11 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @GetMapping("/bySeason")
-    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
-                                                                                     @RequestParam(defaultValue = "10") int limit,
-                                                                                     @RequestParam(defaultValue = "id") String sortField,
-                                                                                     @RequestParam(defaultValue = "incr") String sortDirection,
-                                                                                     @RequestParam int seasonId) {
+    public ResponseEntity<ResponseObject<Page<ProductInfo>>> getAllProductsBySeasonId(@RequestParam(defaultValue = "1") int page,
+                                                                                      @RequestParam(defaultValue = "10") int limit,
+                                                                                      @RequestParam(defaultValue = "id") String sortField,
+                                                                                      @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                                      @RequestParam int seasonId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductsBySeasonId(seasonId, page, limit, sortField, sortDirection)
@@ -104,11 +102,11 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @GetMapping("/byCategory")
-    public ResponseEntity<ResponseObject<Page<ProductDTO>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
-                                                                                       @RequestParam(defaultValue = "10") int limit,
-                                                                                       @RequestParam(defaultValue = "id") String sortField,
-                                                                                       @RequestParam(defaultValue = "incr") String sortDirection,
-                                                                                       @RequestParam(defaultValue = "0") int categoryId) {
+    public ResponseEntity<ResponseObject<Page<ProductInfo>>> getAllProductsByCategoryId(@RequestParam(defaultValue = "1") int page,
+                                                                                        @RequestParam(defaultValue = "10") int limit,
+                                                                                        @RequestParam(defaultValue = "id") String sortField,
+                                                                                        @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                                        @RequestParam(defaultValue = "0") int categoryId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductsByCategoryId(categoryId, page, limit, sortField, sortDirection)
@@ -120,7 +118,7 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<ProductDTO>> getProduct(@RequestParam int productId) {
+    public ResponseEntity<ResponseObject<ProductInfo>> getProduct(@RequestParam int productId) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.getProductById(productId)
@@ -130,14 +128,14 @@ public class ProductController extends Controller<ProductDTO> {
         }
     }
     @GetMapping("/find")
-    public ResponseEntity<ResponseObject<Page<ProductDTO>>> findProduct(@RequestParam(defaultValue = "1") int page,
-                                                                        @RequestParam(defaultValue = "10") int limit,
-                                                                        @RequestParam(defaultValue = "0") int category,
-                                                                        @RequestParam(defaultValue = "0") int season,
-                                                                        @RequestParam(defaultValue = "") List<Integer> label,
-                                                                        @RequestParam(defaultValue = "id") String sortField,
-                                                                        @RequestParam(defaultValue = "incr") String sortDirection,
-                                                                        @RequestParam(defaultValue = "null") String key) {
+    public ResponseEntity<ResponseObject<Page<ProductInfo>>> findProduct(@RequestParam(defaultValue = "1") int page,
+                                                                         @RequestParam(defaultValue = "10") int limit,
+                                                                         @RequestParam(defaultValue = "0") int category,
+                                                                         @RequestParam(defaultValue = "0") int season,
+                                                                         @RequestParam(defaultValue = "") List<Integer> label,
+                                                                         @RequestParam(defaultValue = "id") String sortField,
+                                                                         @RequestParam(defaultValue = "incr") String sortDirection,
+                                                                         @RequestParam(defaultValue = "null") String key) {
         try {
             return ResponseEntity.ok().body(
                     productFacade.findProduct(key, category, season, label, page, limit, sortField, sortDirection)
@@ -148,18 +146,18 @@ public class ProductController extends Controller<ProductDTO> {
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<ProductDTO>>> notOwners() {
+    public ResponseEntity<ResponseObject<List<ProductInfo>>> notOwners() {
         return null;
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<ProductDTO>>> serverErrors() {
+    public ResponseEntity<ResponseObject<List<ProductInfo>>> serverErrors() {
         return null;
     }
 
-    private ResponseEntity<ResponseObject<Page<ProductDTO>>> serverErrorP() {
+    private ResponseEntity<ResponseObject<Page<ProductInfo>>> serverErrorP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<Page<ProductDTO>>builder()
+                ResponseObject.<Page<ProductInfo>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );

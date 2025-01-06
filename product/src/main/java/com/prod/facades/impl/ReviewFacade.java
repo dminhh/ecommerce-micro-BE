@@ -1,10 +1,9 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.ReviewDTO;
+import com.prod.facades.data.ReviewInfo;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
-import com.prod.services.caches.IRedisProdService;
 import com.prod.services.elk.IESProductService;
 import com.prod.services.products.IProductService;
 import com.prod.services.products.IReviewService;
@@ -32,7 +31,7 @@ public class ReviewFacade implements IReviewFacade {
     private IESProductService service;
 
     @Override
-    public ResponseObject<Review> createReview(ReviewDTO review, int userId, String name) {
+    public ResponseObject<Review> createReview(ReviewInfo review, int userId, String name) {
         Review newReview = reviewService.createReview(Review.builder()
                 .product_id(review.getProduct_id())
                 .user_id(userId)
@@ -54,7 +53,7 @@ public class ReviewFacade implements IReviewFacade {
     }
 
     @Override
-    public ResponseObject<Review> updateReview(ReviewDTO review, int userId, String name) {
+    public ResponseObject<Review> updateReview(ReviewInfo review, int userId, String name) {
         Optional<Review> review1 = reviewService.getReviewByProductIdAndUserId(review.getProduct_id(), userId);
         if (review1.isPresent()) {
             review1.get().setUpdated_at(LocalDateTime.now());

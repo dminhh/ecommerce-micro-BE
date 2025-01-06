@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.UserDTO;
-import com.prod.facades.DTO.OverviewDTO;
+import com.prod.redis.UserRedis;
+import com.prod.facades.data.OverviewInfo;
 import com.prod.facades.IOverviewFacade;
 import com.prod.models.products.Overview;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,10 +38,10 @@ public class OverviewController extends Controller<Overview> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Overview>> createOverview(@RequestBody OverviewDTO data, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Overview>> createOverview(@RequestBody OverviewInfo data, HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) return userNotFound();
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) return userNotFound();
             return ResponseEntity.ok().body(
                     overviewFacade.createOverview(data)
             );
@@ -51,7 +51,7 @@ public class OverviewController extends Controller<Overview> {
     }
 
     @GetMapping("/get")
-    public ResponseEntity<ResponseObject<Overview>> getOverviewsById(@RequestBody OverviewDTO data, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Overview>> getOverviewsById(@RequestBody OverviewInfo data, HttpServletRequest request) {
         try {
             return ResponseEntity.ok().body(
                     overviewFacade.getOverview(data)
@@ -68,15 +68,15 @@ public class OverviewController extends Controller<Overview> {
                                                                                   @RequestParam(defaultValue = "incr") String sortDirect,
                                                                                   HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null)
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null)
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<Page<Overview>>builder()
                                 .message(NOT_FOUND_USER)
                                 .build()
                 );
-            OverviewDTO dto = OverviewDTO.builder()
-                    .user_id(userDTO.getId())
+            OverviewInfo dto = OverviewInfo.builder()
+                    .user_id(userRedis.getId())
                     .build();
             return ResponseEntity.ok().body(
                     overviewFacade.getAllOverviewsByUserId(dto, page, limit, sortField, sortDirect)
@@ -100,7 +100,7 @@ public class OverviewController extends Controller<Overview> {
         try {
             return ResponseEntity.ok().body(
                     overviewFacade.getAllOverviewsByProductId(
-                            OverviewDTO.builder().product_id(id).build(),
+                            OverviewInfo.builder().product_id(id).build(),
                             page, limit, sortField, sortDirect)
             );
         } catch (Exception e) {

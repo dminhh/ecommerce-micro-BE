@@ -2,8 +2,8 @@ package com.prod.chains.createOrder;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.CSPCartDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.CSPCartInfo;
 import com.prod.models.ENUM.Type_Image;
 import com.prod.models.products.Image;
 import com.prod.models.products.Product;
@@ -18,24 +18,24 @@ import java.util.Optional;
 @Component
 @AllArgsConstructor
 @Builder
-public class GetProductById implements ChainHandler<CSPCartDTO> {
+public class GetProductById implements ChainHandler<CSPCartInfo> {
     private final IProductService productService;
     private final IImageService imageService;
     @Override
-    public Chain<CSPCartDTO> handle(ChainDataDTO<CSPCartDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()){
-            CSPCartDTO dto = chainDataDTO.getValue();
+    public Chain<CSPCartInfo> handle(ChainData<CSPCartInfo> chainData) {
+        if (chainData.isSuccess()){
+            CSPCartInfo dto = chainData.getValue();
             Optional<Product> product = productService.getProductById(dto.getProduct_id());
             if (product.isPresent()){
                 Optional<Image> image = imageService.getImageByProdIdAndType(product.get().getId(), Type_Image.ANH_NEN);
                 dto.setPrice(product.get().getPrice());
                 dto.setName(product.get().getTitle());
                 image.ifPresent(i -> dto.setImage(i.getSrc()));
-                chainDataDTO
+                chainData
                         .setValue(dto)
                         .setSuccess(true);
             } else {
-                chainDataDTO
+                chainData
                         .setMessage("Khong tim thay san pham")
                         .setSuccess(false);
             }

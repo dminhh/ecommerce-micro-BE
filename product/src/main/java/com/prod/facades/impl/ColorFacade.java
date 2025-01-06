@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.ColorDTO;
+import com.prod.facades.data.ColorInfo;
 import com.prod.facades.IColorFacade;
 import com.prod.models.carts.Color;
 import com.prod.services.carts.IColorService;
@@ -19,8 +19,8 @@ public class ColorFacade extends Facade<Color> implements IColorFacade {
     @Autowired
     private IColorService colorService;
     @Override
-    public ResponseObject<Color> createColor(ColorDTO colorDTO) {
-        Optional<Color> color = colorService.getColorByCode(colorDTO.getCode());
+    public ResponseObject<Color> createColor(ColorInfo colorInfo) {
+        Optional<Color> color = colorService.getColorByCode(colorInfo.getCode());
         if (color.isPresent()) {
             return ResponseObject.<Color>builder()
                     .data(color.get())
@@ -29,8 +29,8 @@ public class ColorFacade extends Facade<Color> implements IColorFacade {
                     .build();
         }
         Color color1 = colorService.createColor(Color.builder()
-                .code(colorDTO.getCode())
-                .value(colorDTO.getValue())
+                .code(colorInfo.getCode())
+                .value(colorInfo.getValue())
                 .build());
         return ResponseObject.<Color>builder()
                 .data(color1)
@@ -40,11 +40,11 @@ public class ColorFacade extends Facade<Color> implements IColorFacade {
     }
 
     @Override
-    public ResponseObject<Color> updateColor(ColorDTO colorDTO) {
-        Optional<Color> color = colorService.getColorById(colorDTO.getId());
+    public ResponseObject<Color> updateColor(ColorInfo colorInfo) {
+        Optional<Color> color = colorService.getColorById(colorInfo.getId());
         if (color.isPresent()) {
-            color.get().setCode(colorDTO.getCode());
-            color.get().setValue(colorDTO.getValue());
+            color.get().setCode(colorInfo.getCode());
+            color.get().setValue(colorInfo.getValue());
             color.get().setUpdate_at(LocalDateTime.now());
             colorService.createColor(color.get());
             return ResponseObject.<Color>builder()

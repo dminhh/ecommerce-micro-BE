@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.prod.validators.ProductInOrder;
@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class OrderDTO {
+public class OrderInfo {
     @JsonProperty("id")
     private int id;
     //user
@@ -31,7 +31,7 @@ public class OrderDTO {
     //products
     @JsonProperty("products")
     @ProductInOrder
-    private List<OrderProductDTO> products;
+    private List<OrderProductInfo> products;
     @JsonProperty("total")
     private long total;
     //order

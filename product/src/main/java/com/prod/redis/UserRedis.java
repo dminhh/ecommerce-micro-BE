@@ -1,4 +1,4 @@
-package com.prod.DTO;
+package com.prod.redis;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class UserDTO {
+public class UserRedis {
     @Id
     private int id;
     private String full_name;

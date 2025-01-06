@@ -1,19 +1,16 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-public class LabelDTO {
+public class SeasonInfo {
     private int id;
-    @NotNull
     private String name;
+    private String year;
 }

@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,17 +9,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class CartDTO {
-    private int cspId;
-    private String size;
-    private String colors;
-    private String code;
-    private String product;
-    private long price;
+public class CartProductInfo {
     private int quantity;
     private int productId;
     private int colorId;
     private int sizeId;
-    private String imageSrc;
-    private int cart_product_id;
 }

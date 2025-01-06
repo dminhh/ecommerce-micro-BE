@@ -1,6 +1,6 @@
 package com.prod.batch.DTO;
 
-import com.prod.facades.DTO.ImageDTO;
+import com.prod.facades.data.ImageInfo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,5 +18,5 @@ public class ProductDataDTO {
     private String description;
     private String category;
     private String season;
-    private List<ImageDTO> images;
+    private List<ImageInfo> images;
 }

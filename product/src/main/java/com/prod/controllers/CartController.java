@@ -1,10 +1,10 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
-import com.prod.facades.DTO.CartDTO;
-import com.prod.facades.DTO.CartProductDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.redis.UserRedis;
+import com.prod.facades.data.CartInfo;
+import com.prod.facades.data.CartProductInfo;
 import com.prod.facades.ICartFacade;
 import com.prod.services.elk.impl.ESProductService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,7 +19,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/cart")
-public class CartController extends Controller<CartDTO> {
+public class CartController extends Controller<CartInfo> {
     @Autowired
     private ICartFacade cartFacade;
 
@@ -27,20 +27,20 @@ public class CartController extends Controller<CartDTO> {
     private ESProductService esProductService;
 
     @GetMapping("/getCart")
-    public ResponseEntity<ResponseObject<Page<CartDTO>>> getCart(@RequestParam(defaultValue = "1") int page,
-                                                                 @RequestParam(defaultValue = "10") int size,
-                                                                 HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<CartInfo>>> getCart(@RequestParam(defaultValue = "1") int page,
+                                                                  @RequestParam(defaultValue = "10") int size,
+                                                                  HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            AccountDTO accountDTO = getAccount(request);
-            if (userDTO == null) {
+            UserRedis userRedis = getUser(request);
+            AccountRedis accountRedis = getAccount(request);
+            if (userRedis == null) {
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<Page<CartDTO>>builder()
+                        ResponseObject.<Page<CartInfo>>builder()
                                 .message(NOT_FOUND_USER)
                                 .build()
                 );
             } else {
-                ResponseObject<Page<CartDTO>> res = cartFacade.getCartByUserId(userDTO.getId(), accountDTO, page, size);
+                ResponseObject<Page<CartInfo>> res = cartFacade.getCartByUserId(userRedis.getId(), accountRedis, page, size);
                 return ResponseEntity.ok().body(res);
             }
         } catch (Exception e) {
@@ -49,37 +49,37 @@ public class CartController extends Controller<CartDTO> {
         }
     }
 
-    private ResponseEntity<ResponseObject<Page<CartDTO>>> serverErrorsP() {
+    private ResponseEntity<ResponseObject<Page<CartInfo>>> serverErrorsP() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<Page<CartDTO>>builder()
+                ResponseObject.<Page<CartInfo>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Page<CartDTO>>> updateCart(@RequestParam(defaultValue = "1") int page,
-                                                                    @RequestParam(defaultValue = "10") int size,
-                                                                    @RequestBody List<CartProductDTO> cartProductDTO,
-                                                                    HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<CartInfo>>> updateCart(@RequestParam(defaultValue = "1") int page,
+                                                                     @RequestParam(defaultValue = "10") int size,
+                                                                     @RequestBody List<CartProductInfo> cartProductInfo,
+                                                                     HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) {
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) {
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<Page<CartDTO>>builder()
+                        ResponseObject.<Page<CartInfo>>builder()
                                 .message(NOT_FOUND_USER)
                                 .build()
                 );
             } else {
                 try {
-                    for (CartProductDTO productDTO : cartProductDTO) {
+                    for (CartProductInfo productDTO : cartProductInfo) {
                         String id = productDTO.getProductId() + "";
                         esProductService.updateScore(id, 3);
                     }
                 } catch (Exception ignored) {
                     log.error(ignored.getMessage());
                 }
-                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductDTO, userDTO.getId(), page, size));
+                return ResponseEntity.ok().body(cartFacade.updateCartByUserId(cartProductInfo, userRedis.getId(), page, size));
             }
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -88,22 +88,22 @@ public class CartController extends Controller<CartDTO> {
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<CartDTO>>> notOwners() {
+    public ResponseEntity<ResponseObject<List<CartInfo>>> notOwners() {
         return null;
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<CartDTO>>> serverErrors() {
+    public ResponseEntity<ResponseObject<List<CartInfo>>> serverErrors() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<CartDTO>>builder()
+                ResponseObject.<List<CartInfo>>builder()
                         .message(SERVER_ERROR)
                         .build()
         );
     }
 
-    private ResponseEntity<ResponseObject<List<CartDTO>>> notFoundUser() {
+    private ResponseEntity<ResponseObject<List<CartInfo>>> notFoundUser() {
         return ResponseEntity.badRequest().body(
-                ResponseObject.<List<CartDTO>>builder()
+                ResponseObject.<List<CartInfo>>builder()
                         .message(NOT_FOUND_USER)
                         .build()
         );

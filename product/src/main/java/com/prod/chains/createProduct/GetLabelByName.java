@@ -2,8 +2,8 @@ package com.prod.chains.createProduct;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Label;
 import com.prod.models.products.Label_Product;
 import com.prod.services.products.ILabelProductService;
@@ -19,28 +19,28 @@ import java.util.Optional;
 @Component
 @AllArgsConstructor
 @Builder
-public class GetLabelByName implements ChainHandler<ProductDTO> {
+public class GetLabelByName implements ChainHandler<ProductInfo> {
     private final ILabelService labelService;
     private final ILabelProductService labelProductService;
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            ProductDTO dto = chainDataDTO.getValue();
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()) {
+            ProductInfo dto = chainData.getValue();
             List<Label_Product> labelProducts = labelProductService.getLabelProductsByProductId(
-                    chainDataDTO.getValue().getProductId()
+                    chainData.getValue().getProductId()
             );
-            List<Label> labels = getLabelByName(chainDataDTO.getValue().getLabel());
+            List<Label> labels = getLabelByName(chainData.getValue().getLabel());
             if (labelProducts.isEmpty()) {
-                List<String> labelsName = createListLabel(labels, chainDataDTO.getValue().getProductId());
+                List<String> labelsName = createListLabel(labels, chainData.getValue().getProductId());
                 dto.setLabel(labelsName);
-                chainDataDTO.setValue(dto).setSuccess(true);
+                chainData.setValue(dto).setSuccess(true);
             } else {
                 for (Label_Product labelProduct : labelProducts) {
                     labelProductService.deleteLabelProduct(labelProduct.getId());
                 }
-                List<String> labelsName = createListLabel(labels, chainDataDTO.getValue().getProductId());
+                List<String> labelsName = createListLabel(labels, chainData.getValue().getProductId());
                 dto.setLabel(labelsName);
-                chainDataDTO.setValue(dto).setSuccess(true);
+                chainData.setValue(dto).setSuccess(true);
             }
         }
         return new Chain<>(this);

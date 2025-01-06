@@ -1,7 +1,7 @@
 package com.prod.kafka.listeners;
 
 import com.common.utils.ConvertJson;
-import com.prod.facades.DTO.OrderDTO;
+import com.prod.facades.data.OrderInfo;
 import com.prod.facades.IOrderFacade;
 import com.prod.kafka.consumers.MessageConsumer;
 import lombok.extern.slf4j.Slf4j;
@@ -34,8 +34,8 @@ public class OrderListener {
             String value = record.value();
             if (Objects.equals(key, "create-order")) {
                 log.info("Received message: {} - {}", key, value);
-                OrderDTO orderDTO = convertJson.convertFromJson(value, OrderDTO.class);
-                orderFacade.createOrder(orderDTO);
+                OrderInfo orderInfo = convertJson.convertFromJson(value, OrderInfo.class);
+                orderFacade.createOrder(orderInfo);
             }
             ack.acknowledge();
         } catch (Exception e) {

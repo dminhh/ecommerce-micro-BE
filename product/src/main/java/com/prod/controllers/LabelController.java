@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.LabelDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.LabelInfo;
 import com.prod.facades.ILabelFacade;
 import com.prod.models.products.Label;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,11 +22,11 @@ public class LabelController extends Controller<Label> {
     private ILabelFacade labelFacade;
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Label>> createObject(@RequestBody LabelDTO label, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Label>> createObject(@RequestBody LabelInfo label, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.createLabel(label)
                 );
@@ -39,11 +39,11 @@ public class LabelController extends Controller<Label> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Label>> updateObject(@RequestBody LabelDTO label, HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Label>> updateObject(@RequestBody LabelInfo label, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.updateLabel(label)
                 );
@@ -76,9 +76,9 @@ public class LabelController extends Controller<Label> {
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<Label>> getObjectById(@RequestParam int id, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         labelFacade.getLabel(id)
                 );

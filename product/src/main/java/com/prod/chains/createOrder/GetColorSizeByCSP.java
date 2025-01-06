@@ -2,8 +2,8 @@ package com.prod.chains.createOrder;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.CSPCartDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.CSPCartInfo;
 import com.prod.models.carts.Color;
 import com.prod.models.carts.Color_Size_Product;
 import com.prod.models.carts.Size;
@@ -19,15 +19,15 @@ import java.util.Optional;
 @Component
 @AllArgsConstructor
 @Builder
-public class GetColorSizeByCSP implements ChainHandler<CSPCartDTO> {
+public class GetColorSizeByCSP implements ChainHandler<CSPCartInfo> {
     private final IColorSizeProductService cspService;
     private final IColorService colorService;
     private final ISizeService sizeService;
 
     @Override
-    public Chain<CSPCartDTO> handle(ChainDataDTO<CSPCartDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            CSPCartDTO dto = chainDataDTO.getValue();
+    public Chain<CSPCartInfo> handle(ChainData<CSPCartInfo> chainData) {
+        if (chainData.isSuccess()) {
+            CSPCartInfo dto = chainData.getValue();
             Optional<Color_Size_Product> csp = cspService.getColorSizeProductById(
                     dto.getCsp_id()
             );
@@ -37,9 +37,9 @@ public class GetColorSizeByCSP implements ChainHandler<CSPCartDTO> {
                 if (color.isPresent() && size.isPresent()) {
                     dto.setColor(color.get().getValue());
                     dto.setSize(size.get().getValue());
-                    chainDataDTO.setSuccess(true);
+                    chainData.setSuccess(true);
                 } else {
-                    chainDataDTO.setMessage("Khong tim thay kich thuoc va mau").setSuccess(false);
+                    chainData.setMessage("Khong tim thay kich thuoc va mau").setSuccess(false);
                 }
 
             }

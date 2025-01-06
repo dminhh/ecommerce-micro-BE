@@ -1,9 +1,9 @@
 package com.prod.RAG.services;
 
-import com.prod.RAG.model.RagDTO;
+import com.prod.RAG.model.Ask;
 import org.springframework.stereotype.Service;
 
 @Service
 public interface IFlaskService {
-    RagDTO getAnswerFromFlask(String question);
+    Ask getAnswerFromFlask(String question);
 }

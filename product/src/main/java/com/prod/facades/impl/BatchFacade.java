@@ -2,10 +2,7 @@ package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
 import com.prod.JPARepositories.batchs.ProductDataRepository;
-import com.prod.RAG.model.RagDTO;
 import com.prod.batch.DTO.ProductData;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ProductDTO;
 import com.prod.facades.IBatchFacade;
 import com.prod.models.ENUM.Type_Image;
 import com.prod.models.carts.Color;
@@ -37,7 +34,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
