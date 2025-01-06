@@ -2,8 +2,8 @@ package com.prod.chains.getProducts;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Product;
 import com.prod.services.products.IProductService;
 import lombok.AllArgsConstructor;
@@ -16,13 +16,13 @@ import java.util.*;
 @Component
 @AllArgsConstructor
 @Builder
-public class CreateSignature implements ChainHandler<ProductDTO> {
+public class CreateSignature implements ChainHandler<ProductInfo> {
     private final IProductService productService;
 
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            ProductDTO dto = chainDataDTO.getValue();
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()) {
+            ProductInfo dto = chainData.getValue();
             List<String> sig = new ArrayList<>();
             Optional<Product> product = productService.getProductById(dto.getProductId());
             if (product.isPresent()) {
@@ -33,13 +33,13 @@ public class CreateSignature implements ChainHandler<ProductDTO> {
         return null;
     }
 
-    private void initSignature(ProductDTO productDTO, List<String> sig) {
-        sig.addAll(List.of(productDTO.getSeason().split(" ")));
-        sig.addAll(List.of(productDTO.getCategoryName().split(" ")));
-        sig.addAll(productDTO.getLabel());
+    private void initSignature(ProductInfo productInfo, List<String> sig) {
+        sig.addAll(List.of(productInfo.getSeason().split(" ")));
+        sig.addAll(List.of(productInfo.getCategoryName().split(" ")));
+        sig.addAll(productInfo.getLabel());
     }
 
-    private void getSignature(ProductDTO dto, List<String> sig, Product product) {
+    private void getSignature(ProductInfo dto, List<String> sig, Product product) {
         Set<String> set = new LinkedHashSet<>();
         for (String s : sig) {
             set.add(s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase());

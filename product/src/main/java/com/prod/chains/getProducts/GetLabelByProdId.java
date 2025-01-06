@@ -2,8 +2,8 @@ package com.prod.chains.getProducts;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Label;
 import com.prod.models.products.Label_Product;
 import com.prod.services.products.ILabelProductService;
@@ -19,15 +19,15 @@ import java.util.Optional;
 @Component
 @AllArgsConstructor
 @Builder
-public class GetLabelByProdId implements ChainHandler<ProductDTO> {
+public class GetLabelByProdId implements ChainHandler<ProductInfo> {
     private final ILabelService labelService;
     private final ILabelProductService labelProductService;
 
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()) {
             List<Label_Product> _label = labelProductService.getLabelProductsByProductId(
-                    chainDataDTO.getValue().getProductId()
+                    chainData.getValue().getProductId()
             );
             if (!_label.isEmpty()) {
                 List<String> label = new ArrayList<>();
@@ -35,19 +35,19 @@ public class GetLabelByProdId implements ChainHandler<ProductDTO> {
                     Optional<Label> labelOptional = labelService.getLabelById(label_product.getLabel_id());
                     labelOptional.ifPresent(value -> label.add(value.getName()));
                 }
-                ProductDTO dto = chainDataDTO.getValue();
+                ProductInfo dto = chainData.getValue();
                 changeData(dto, label);
-                chainDataDTO
+                chainData
                         .setValue(dto)
                         .setSuccess(true);
-            } else chainDataDTO
+            } else chainData
                     .setMessage("Khong tim thay label")
                     .setSuccess(false);
         }
         return new Chain<>(this);
     }
 
-    public void changeData(ProductDTO dto, List<String> labels) {
+    public void changeData(ProductInfo dto, List<String> labels) {
         dto.setLabel(labels);
     }
 }

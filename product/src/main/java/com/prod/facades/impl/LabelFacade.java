@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.LabelDTO;
+import com.prod.facades.data.LabelInfo;
 import com.prod.facades.ILabelFacade;
 import com.prod.models.products.Label;
 import com.prod.services.products.ILabelService;
@@ -21,7 +21,7 @@ public class LabelFacade implements ILabelFacade {
     private ConvertListPage<Label> convertListPage;
 
     @Override
-    public ResponseObject<Label> createLabel(LabelDTO label) {
+    public ResponseObject<Label> createLabel(LabelInfo label) {
         Optional<Label> _label = labelService.getLabelByName(label.getName());
         if (_label.isPresent()) {
             return ResponseObject.<Label>builder()
@@ -106,7 +106,7 @@ public class LabelFacade implements ILabelFacade {
 //    }
 
     @Override
-    public ResponseObject<Label> updateLabel(LabelDTO label) {
+    public ResponseObject<Label> updateLabel(LabelInfo label) {
         Optional<Label> _label = labelService.getLabelById(label.getId());
         if (_label.isPresent()) {
             _label.get().setName(label.getName());

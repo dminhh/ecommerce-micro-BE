@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.SizeDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.SizeInfo;
 import com.prod.facades.ISizeFacade;
 import com.prod.models.carts.Size;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,14 +35,14 @@ public class SizeController extends Controller<Size> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Size>> createSize(@RequestBody SizeDTO sizeDTO,
+    public ResponseEntity<ResponseObject<Size>> createSize(@RequestBody SizeInfo sizeInfo,
                                                            HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        sizeFacade.createSize(sizeDTO)
+                        sizeFacade.createSize(sizeInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -51,14 +51,14 @@ public class SizeController extends Controller<Size> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Size>> updateSize(@RequestBody SizeDTO sizeDTO,
+    public ResponseEntity<ResponseObject<Size>> updateSize(@RequestBody SizeInfo sizeInfo,
                                                            HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        sizeFacade.updateSize(sizeDTO)
+                        sizeFacade.updateSize(sizeInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -70,9 +70,9 @@ public class SizeController extends Controller<Size> {
     public ResponseEntity<ResponseObject<Size>> getSizeById(@RequestParam int id,
                                                             HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         sizeFacade.getSizeById(id)
                 );

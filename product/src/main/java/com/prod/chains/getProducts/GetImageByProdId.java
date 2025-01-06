@@ -2,9 +2,9 @@ package com.prod.chains.getProducts;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ImageDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ImageInfo;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Image;
 import com.prod.services.products.IImageService;
 import lombok.AllArgsConstructor;
@@ -15,35 +15,35 @@ import java.util.List;
 
 @Component
 @AllArgsConstructor
-public class GetImageByProdId implements ChainHandler<ProductDTO> {
+public class GetImageByProdId implements ChainHandler<ProductInfo> {
     private final IImageService imageService;
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()){
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()){
             List<Image> images = imageService.getImagesByProductId(
-                    chainDataDTO.getValue().getProductId()
+                    chainData.getValue().getProductId()
             );
             if (!images.isEmpty()){
-                ProductDTO dto = chainDataDTO.getValue();
+                ProductInfo dto = chainData.getValue();
                 changeData(dto, images);
-                chainDataDTO.setValue(dto)
+                chainData.setValue(dto)
                         .setSuccess(true);
             } else {
-                chainDataDTO.setMessage("Khong tim thay danh sach anh cua san pham")
+                chainData.setMessage("Khong tim thay danh sach anh cua san pham")
                         .setSuccess(false);
             }
         }
         return new Chain<>(this);
     }
-    private void changeData(ProductDTO productDTO, List<Image> images){
-        List<ImageDTO> imageDTOS = new ArrayList<>();
+    private void changeData(ProductInfo productInfo, List<Image> images){
+        List<ImageInfo> imageInfos = new ArrayList<>();
         images.forEach(image -> {
-            imageDTOS.add(ImageDTO.builder()
+            imageInfos.add(ImageInfo.builder()
                             .url(image.getSrc())
                             .name(image.getName())
                             .typeImage(image.getType())
                     .build());
         });
-        productDTO.setImages(imageDTOS);
+        productInfo.setImages(imageInfos);
     }
 }

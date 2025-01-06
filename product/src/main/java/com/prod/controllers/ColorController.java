@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.ColorDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.ColorInfo;
 import com.prod.facades.IColorFacade;
 import com.prod.models.carts.Color;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,14 +35,14 @@ public class ColorController extends Controller<Color> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Color>> createOrder(@RequestBody ColorDTO colorDTO,
+    public ResponseEntity<ResponseObject<Color>> createOrder(@RequestBody ColorInfo colorInfo,
                                                              HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        colorFacade.createColor(colorDTO)
+                        colorFacade.createColor(colorInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -51,14 +51,14 @@ public class ColorController extends Controller<Color> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Color>> updateColor(@RequestBody ColorDTO colorDTO,
+    public ResponseEntity<ResponseObject<Color>> updateColor(@RequestBody ColorInfo colorInfo,
                                                              HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        colorFacade.updateColor(colorDTO)
+                        colorFacade.updateColor(colorInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -69,9 +69,9 @@ public class ColorController extends Controller<Color> {
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<Color>> getColor(@RequestParam int id, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         colorFacade.getColorById(id)
                 );

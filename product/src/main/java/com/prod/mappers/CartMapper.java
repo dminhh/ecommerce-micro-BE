@@ -1,8 +1,6 @@
 package com.prod.mappers;
 
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.CartProductDTO;
-import com.prod.models.products.Product;
+import com.prod.facades.data.CartProductInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -10,5 +8,5 @@ import org.mapstruct.factory.Mappers;
 public interface CartMapper {
     CartMapper INSTANCE = Mappers.getMapper(CartMapper.class);
 
-    CartProductDTO getCPDTO(CartProductDTO dataDTO);
+    CartProductInfo getCPDTO(CartProductInfo dataDTO);
 }

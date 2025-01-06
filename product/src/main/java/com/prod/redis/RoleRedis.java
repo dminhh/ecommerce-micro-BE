@@ -1,7 +1,6 @@
-package com.prod.DTO;
+package com.prod.redis;
 
 import lombok.*;
-import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -12,7 +11,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Component
-public class RoleDTO {
+public class RoleRedis {
     private int id;
     private String name;
     @Builder.Default

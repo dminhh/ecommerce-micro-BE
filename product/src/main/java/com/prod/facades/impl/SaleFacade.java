@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.SaleDTO;
+import com.prod.facades.data.SaleInfo;
 import com.prod.facades.ISaleFacade;
 import com.prod.models.products.Sale;
 import com.prod.models.products.Sale_Product;
@@ -27,18 +27,18 @@ public class SaleFacade implements ISaleFacade {
     @Autowired
     private ConvertListPage<Sale> convertListPage;
     @Override
-    public ResponseObject<Sale> createSale(SaleDTO saleDTO) {
+    public ResponseObject<Sale> createSale(SaleInfo saleInfo) {
         Sale sale = Sale.builder()
-                .season_id(saleDTO.getSeason_id())
-                .value(saleDTO.getValue())
-                .start(saleDTO.getStart())
-                .end(saleDTO.getEnd())
+                .season_id(saleInfo.getSeason_id())
+                .value(saleInfo.getValue())
+                .start(saleInfo.getStart())
+                .end(saleInfo.getEnd())
                 .build();
         Sale newSale = saleService.createSale(sale);
         Sale_Product saleProduct = Sale_Product.builder()
                 .saleId(newSale.getId())
                 .build();
-        if (saleDTO.getProduct_ids() != null) saleProduct.setProductId(getListProduct(saleDTO));
+        if (saleInfo.getProduct_ids() != null) saleProduct.setProductId(getListProduct(saleInfo));
         saleProductService.createSaleProduct(saleProduct);
         return ResponseObject.<Sale>builder()
                 .data(newSale)
@@ -48,18 +48,18 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Sale> updateSaleProduct(SaleDTO saleDTO) {
-        Optional<Sale> _sale = saleService.getSaleById(saleDTO.getId());
+    public ResponseObject<Sale> updateSaleProduct(SaleInfo saleInfo) {
+        Optional<Sale> _sale = saleService.getSaleById(saleInfo.getId());
         if (_sale.isPresent()) {
-            _sale.get().setValue(saleDTO.getValue());
-            _sale.get().setStart(saleDTO.getStart());
-            _sale.get().setEnd(saleDTO.getEnd());
-            _sale.get().setSeason_id(saleDTO.getSeason_id());
+            _sale.get().setValue(saleInfo.getValue());
+            _sale.get().setStart(saleInfo.getStart());
+            _sale.get().setEnd(saleInfo.getEnd());
+            _sale.get().setSeason_id(saleInfo.getSeason_id());
             _sale.get().setUpdate_at(LocalDateTime.now());
             Sale updateSale = saleService.createSale(_sale.get());
             Optional<Sale_Product> _saleProduct = saleProductService.getSaleProductsBySaleId(updateSale.getId());
             if (_saleProduct.isPresent()) {
-                _saleProduct.get().setProductId(getListProduct(saleDTO));
+                _saleProduct.get().setProductId(getListProduct(saleInfo));
                 _saleProduct.get().setUpdate_at(LocalDateTime.now());
                 saleProductService.createSaleProduct(_saleProduct.get());
             }
@@ -88,8 +88,8 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Page<Sale>> getAllSalesBySeasonId(SaleDTO saleDTO, int page, int size) {
-        List<Sale> sales = saleService.getSalesBySeasonId(saleDTO.getSeason_id());
+    public ResponseObject<Page<Sale>> getAllSalesBySeasonId(SaleInfo saleInfo, int page, int size) {
+        List<Sale> sales = saleService.getSalesBySeasonId(saleInfo.getSeason_id());
         if (sales.isEmpty()) {
             return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay chuong trinh sale trong mua")
@@ -130,8 +130,8 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Page<Sale>> getAllSalesBetweenDate(SaleDTO saleDTO, int page, int size) {
-        List<Sale> sales = saleService.getSalesByDateBetween(saleDTO.getStart(), saleDTO.getEnd());
+    public ResponseObject<Page<Sale>> getAllSalesBetweenDate(SaleInfo saleInfo, int page, int size) {
+        List<Sale> sales = saleService.getSalesByDateBetween(saleInfo.getStart(), saleInfo.getEnd());
         if (sales.isEmpty()) {
             return ResponseObject.<Page<Sale>>builder()
                     .message("Khong tim thay cac chuong trinh sale trong khoang thoi gian")
@@ -158,9 +158,9 @@ public class SaleFacade implements ISaleFacade {
     }
 
     @Override
-    public ResponseObject<Sale> deleteSaleById(SaleDTO saleDTO) {
-        saleService.deleteSaleById(saleDTO.getId());
-        boolean res = saleService.getSaleById(saleDTO.getId()).isEmpty();
+    public ResponseObject<Sale> deleteSaleById(SaleInfo saleInfo) {
+        saleService.deleteSaleById(saleInfo.getId());
+        boolean res = saleService.getSaleById(saleInfo.getId()).isEmpty();
         if (res){
             return ResponseObject.<Sale>builder()
                     .message("Xoa chuong trinh sale thanh cong")
@@ -170,12 +170,12 @@ public class SaleFacade implements ISaleFacade {
                 .message("Khong the xoa chuong trinh sale")
                 .build();
     }
-    private String getListProduct(SaleDTO saleDTO) {
+    private String getListProduct(SaleInfo saleInfo) {
         StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < saleDTO.getProduct_ids().size() - 1; i++) {
-            stringBuilder.append(saleDTO.getProduct_ids().get(i)).append(",");
+        for (int i = 0; i < saleInfo.getProduct_ids().size() - 1; i++) {
+            stringBuilder.append(saleInfo.getProduct_ids().get(i)).append(",");
         }
-        stringBuilder.append(saleDTO.getProduct_ids().get(saleDTO.getProduct_ids().size() - 1));
+        stringBuilder.append(saleInfo.getProduct_ids().get(saleInfo.getProduct_ids().size() - 1));
         return stringBuilder.toString();
     }
     private List<Integer> getStringProduct(String product_id) {

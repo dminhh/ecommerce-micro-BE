@@ -1,14 +1,14 @@
 package com.prod.facades.impl;
 
 import com.prod.chains.Chain;
-import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.chains.data.ChainData;
 import com.prod.chains.getOrders.CheckIfReviewed;
 import com.prod.chains.getOrders.GetProductByOrderProduct;
 import com.prod.chains.getOrders.GetUserDetail;
-import com.prod.facades.DTO.BillDTO;
-import com.prod.facades.DTO.OrderDTO;
-import com.prod.facades.DTO.OrderProductDTO;
-import com.prod.facades.DTO.StatisticDTO;
+import com.prod.facades.data.BillInfo;
+import com.prod.facades.data.OrderInfo;
+import com.prod.facades.data.OrderProductInfo;
+import com.prod.facades.data.StatisticInfo;
 import com.prod.facades.IStatisticsFacade;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.orders.Bill;
@@ -54,8 +54,8 @@ public class StatisticsFacade implements IStatisticsFacade {
     private IOrderService orderService;
 
     @Override
-    public Page<StatisticDTO> getAllStatistics(int page, int size, LocalDateTime start, LocalDateTime end) {
-        ConvertListPage<StatisticDTO> convertListPage = new ConvertListPage<>();
+    public Page<StatisticInfo> getAllStatistics(int page, int size, LocalDateTime start, LocalDateTime end) {
+        ConvertListPage<StatisticInfo> convertListPage = new ConvertListPage<>();
         // Lấy danh sách hóa đơn trong khoảng thời gian
         List<Bill> bills = billService.getBillsByStartAndEndDate(start, end);
 
@@ -67,7 +67,7 @@ public class StatisticsFacade implements IStatisticsFacade {
                 })); // user_id của hóa đơn
 
         // Tính toán thống kê cho từng user
-        List<StatisticDTO> statistics = groupedByUser.entrySet().stream()
+        List<StatisticInfo> statistics = groupedByUser.entrySet().stream()
                 .map(entry -> {
                     int userId = entry.getKey();
                     List<Bill> userBills = entry.getValue();
@@ -87,8 +87,8 @@ public class StatisticsFacade implements IStatisticsFacade {
                         }
 
                         // Tính số sản phẩm
-                        List<OrderProductDTO> orderProducts = setupListOrderProductDTO(bill.getOrder_id());
-                        for (OrderProductDTO product : orderProducts) {
+                        List<OrderProductInfo> orderProducts = setupListOrderProductDTO(bill.getOrder_id());
+                        for (OrderProductInfo product : orderProducts) {
                             if (bill.getStatus() == Bill_Status.CHUA_THANH_TOAN) {
                                 productInCart += product.getQuantity();
                             } else {
@@ -96,17 +96,17 @@ public class StatisticsFacade implements IStatisticsFacade {
                             }
                         }
                     }
-                    List<BillDTO> sortedBills = Objects.requireNonNull(getBillDTOsByBills(userBills))
+                    List<BillInfo> sortedBills = Objects.requireNonNull(getBillDTOsByBills(userBills))
                             .stream()
-                            .sorted(Comparator.comparingLong(BillDTO::getTotal).reversed()) // Sắp xếp giảm dần theo tổng
+                            .sorted(Comparator.comparingLong(BillInfo::getTotal).reversed()) // Sắp xếp giảm dần theo tổng
                             .toList();
                     // Tổng số tiền theo người dùng
                     long total = 0;
-                    for (BillDTO bill : sortedBills) {
+                    for (BillInfo bill : sortedBills) {
                         total += bill.getTotal();
                     }
                     // Tạo DTO
-                    return StatisticDTO.builder()
+                    return StatisticInfo.builder()
                             .start(start)
                             .end(end)
                             .userId(userId)
@@ -125,18 +125,18 @@ public class StatisticsFacade implements IStatisticsFacade {
         return convertListPage.listToPage(statistics, page, size);
     }
 
-    private List<BillDTO> getBillDTOsByBills(List<Bill> bills) {
-        List<BillDTO> res = new ArrayList<>();
+    private List<BillInfo> getBillDTOsByBills(List<Bill> bills) {
+        List<BillInfo> res = new ArrayList<>();
         for (Bill bill : bills) {
             res.add(getBillDTO(orderService.getOrderById(bill.getOrder_id()).get(), bill));
         }
         return res;
     }
 
-    private ChainDataDTO<OrderDTO> getOrderDTO(Order order) {
-        List<OrderProductDTO> orderProductDTOS = setupListOrderProductDTO(order.getId());
-        ChainDataDTO<OrderDTO> dto = ChainDataDTO.<OrderDTO>builder()
-                .value(OrderDTO.builder()
+    private ChainData<OrderInfo> getOrderDTO(Order order) {
+        List<OrderProductInfo> orderProductInfos = setupListOrderProductDTO(order.getId());
+        ChainData<OrderInfo> dto = ChainData.<OrderInfo>builder()
+                .value(OrderInfo.builder()
                         //order
                         .id(order.getId())
                         .status(order.getStatus())
@@ -144,10 +144,10 @@ public class StatisticsFacade implements IStatisticsFacade {
                         //user
                         .user_id(order.getUser_id())
                         //products
-                        .products(orderProductDTOS)
+                        .products(orderProductInfos)
                         .build())
                 .build();
-        Chain<OrderDTO> chain = new Chain<OrderDTO>()
+        Chain<OrderInfo> chain = new Chain<OrderInfo>()
                 .add(GetProductByOrderProduct.builder()
                         //get order product
                         //get product
@@ -167,17 +167,17 @@ public class StatisticsFacade implements IStatisticsFacade {
         chain.execute(dto);
         long total = 0;
         if (dto.isSuccess()) {
-            for (OrderProductDTO orderProductDTO : orderProductDTOS) {
-                total += orderProductDTO.getQuantity() * orderProductDTO.getPrice();
+            for (OrderProductInfo orderProductInfo : orderProductInfos) {
+                total += orderProductInfo.getQuantity() * orderProductInfo.getPrice();
             }
             dto.getValue().setTotal(total);
         }
         return dto;
     }
 
-    private BillDTO getBillDTO(Order order, Bill bill) {
-        ChainDataDTO<OrderDTO> orderDTO = getOrderDTO(order);
-        return BillDTO.builder()
+    private BillInfo getBillDTO(Order order, Bill bill) {
+        ChainData<OrderInfo> orderDTO = getOrderDTO(order);
+        return BillInfo.builder()
                 .order_id(order.getId())
                 .user(bill.getUser())
                 .phone(bill.getPhone())
@@ -191,17 +191,17 @@ public class StatisticsFacade implements IStatisticsFacade {
                 .build();
     }
 
-    private List<OrderProductDTO> setupListOrderProductDTO(int id) {
+    private List<OrderProductInfo> setupListOrderProductDTO(int id) {
         List<Order_Product> orderProducts = orderProductService.getOrderProductsByOrderId(id);
-        List<OrderProductDTO> orderProductDTOS = new ArrayList<>();
+        List<OrderProductInfo> orderProductInfos = new ArrayList<>();
         orderProducts.forEach(orderProduct -> {
-            orderProductDTOS.add(
-                    OrderProductDTO.builder()
+            orderProductInfos.add(
+                    OrderProductInfo.builder()
                             .csp_id(orderProduct.getCsp_id())
                             .quantity(orderProduct.getQuantity())
                             .build()
             );
         });
-        return orderProductDTOS;
+        return orderProductInfos;
     }
 }

@@ -2,9 +2,9 @@ package com.prod.chains.getOrders;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.OrderDTO;
-import com.prod.facades.DTO.OrderProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.OrderInfo;
+import com.prod.facades.data.OrderProductInfo;
 import com.prod.models.ENUM.Bill_Status;
 import com.prod.models.orders.Bill;
 import com.prod.models.products.Review;
@@ -22,15 +22,15 @@ import java.util.stream.Collectors;
 @Component
 @AllArgsConstructor
 @Builder
-public class CheckIfReviewed implements ChainHandler<OrderDTO> {
+public class CheckIfReviewed implements ChainHandler<OrderInfo> {
     private final IReviewService reviewService;
     private final IBillService billService;
 
     @Override
-    public Chain<OrderDTO> handle(ChainDataDTO<OrderDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            OrderDTO dto = chainDataDTO.getValue();
-            Set<Integer> productIds = dto.getProducts().stream().map(OrderProductDTO::getProduct_id).collect(Collectors.toSet());
+    public Chain<OrderInfo> handle(ChainData<OrderInfo> chainData) {
+        if (chainData.isSuccess()) {
+            OrderInfo dto = chainData.getValue();
+            Set<Integer> productIds = dto.getProducts().stream().map(OrderProductInfo::getProduct_id).collect(Collectors.toSet());
             for (Integer productId : productIds) {
                 Optional<Review> review = reviewService.getReviewByProductIdAndUserId(productId, dto.getUser_id());
                 if (review.isPresent()) {
@@ -45,13 +45,13 @@ public class CheckIfReviewed implements ChainHandler<OrderDTO> {
                 if (bill.get().getStatus().equals(Bill_Status.DA_THANH_TOAN))
                     dto.setHave_paid(true);
             } else dto.setHave_paid(false);
-            chainDataDTO.setValue(dto).setSuccess(true);
+            chainData.setValue(dto).setSuccess(true);
         }
         return new Chain<>(this);
     }
 
-    private List<OrderProductDTO> changeStatus(List<OrderProductDTO> dtos, boolean status, int id) {
-        for (OrderProductDTO dto : dtos) {
+    private List<OrderProductInfo> changeStatus(List<OrderProductInfo> dtos, boolean status, int id) {
+        for (OrderProductInfo dto : dtos) {
             if (dto.getProduct_id() == id) {
                 dto.setFirst_review(status);
             }

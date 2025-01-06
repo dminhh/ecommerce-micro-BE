@@ -1,12 +1,11 @@
-package com.prod.chains.DTO;
+package com.prod.chains.data;
 
-import com.prod.models.ENUM.Order_Status;
 import lombok.Builder;
 import lombok.Data;
 
 @Data
 @Builder
-public class ChainDataDTO<T> {
+public class ChainData<T> {
     //chain
     private T value;
     private String message;
@@ -23,11 +22,11 @@ public class ChainDataDTO<T> {
     //cart
     private int cartId;
 
-    public ChainDataDTO<T> setMessage(String message) {
+    public ChainData<T> setMessage(String message) {
         this.message = message;
         return this;
     }
-    public ChainDataDTO<T> setValue(T value) {
+    public ChainData<T> setValue(T value) {
         this.value = value;
         return this;
     }

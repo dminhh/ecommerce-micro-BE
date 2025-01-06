@@ -1,9 +1,9 @@
 package com.prod.chains.checkQuantityProduct;
 
-import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.chains.data.ChainData;
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.facades.DTO.CartDTO;
+import com.prod.facades.data.CartInfo;
 import com.prod.models.carts.Size;
 import com.prod.services.carts.ISizeService;
 import lombok.AllArgsConstructor;
@@ -13,23 +13,23 @@ import java.util.Optional;
 
 @Component
 @AllArgsConstructor
-public class GetSizeById implements ChainHandler<CartDTO> {
+public class GetSizeById implements ChainHandler<CartInfo> {
     private final ISizeService sizeService;
     @Override
-    public Chain<CartDTO> handle(ChainDataDTO<CartDTO> chainDataDTO) {
-        if(!chainDataDTO.isSuccess()) {
+    public Chain<CartInfo> handle(ChainData<CartInfo> chainData) {
+        if(!chainData.isSuccess()) {
             return new Chain<>(this);
         }
-        int size_id = chainDataDTO.getValue().getSizeId();
+        int size_id = chainData.getValue().getSizeId();
         Optional<Size> size = sizeService.getSizeById(size_id);
         if (size.isPresent()) {
-            CartDTO dto = chainDataDTO.getValue();
+            CartInfo dto = chainData.getValue();
             dto.setSize(size.get().getValue());
-            chainDataDTO.setValue(dto).setSuccess(true);
+            chainData.setValue(dto).setSuccess(true);
             return new Chain<>(this);
         } else {
-            chainDataDTO.setMessage("Khong tim thay size san pham");
-            chainDataDTO.setSuccess(false);
+            chainData.setMessage("Khong tim thay size san pham");
+            chainData.setSuccess(false);
             return new Chain<>(this);
         }
     }

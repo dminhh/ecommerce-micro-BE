@@ -1,11 +1,9 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.ColorDTO;
-import com.prod.facades.DTO.SeasonDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.SeasonInfo;
 import com.prod.facades.ISeasonFacade;
-import com.prod.models.carts.Color;
 import com.prod.models.details.Season;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +12,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -46,14 +43,14 @@ public class SeasonController extends Controller<Season> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Season>> createSeason(@RequestBody SeasonDTO seasonDTO,
+    public ResponseEntity<ResponseObject<Season>> createSeason(@RequestBody SeasonInfo seasonInfo,
                                                                HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        seasonFacade.createSeason(seasonDTO)
+                        seasonFacade.createSeason(seasonInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -104,13 +101,13 @@ public class SeasonController extends Controller<Season> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Season>> updateColor(@RequestBody SeasonDTO seasonDTO,
+    public ResponseEntity<ResponseObject<Season>> updateColor(@RequestBody SeasonInfo seasonInfo,
                                                               HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
-                ResponseObject<Season> rsp =  seasonFacade.updateSeason(seasonDTO);
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
+                ResponseObject<Season> rsp =  seasonFacade.updateSeason(seasonInfo);
                 if(rsp.isSuccess()) {
                     return ResponseEntity.ok().body(
                             rsp

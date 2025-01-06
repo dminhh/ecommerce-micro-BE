@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.CategoryDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.CategoryInfo;
 import com.prod.facades.ICategoryFacade;
 import com.prod.models.details.Category;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,14 +22,14 @@ public class CategoryController extends Controller<Category> {
     private ICategoryFacade categoryFacade;
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Category>> createObject(@RequestBody CategoryDTO categoryDTO,
+    public ResponseEntity<ResponseObject<Category>> createObject(@RequestBody CategoryInfo categoryInfo,
                                                                  HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        categoryFacade.createCategory(categoryDTO)
+                        categoryFacade.createCategory(categoryInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -38,14 +38,14 @@ public class CategoryController extends Controller<Category> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Category>> updateObject(@RequestBody CategoryDTO categoryDTO,
+    public ResponseEntity<ResponseObject<Category>> updateObject(@RequestBody CategoryInfo categoryInfo,
                                                                  HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
-                        categoryFacade.updateCategory(categoryDTO)
+                        categoryFacade.updateCategory(categoryInfo)
                 );
             } else return notOwner();
         } catch (Exception e) {
@@ -126,9 +126,9 @@ public class CategoryController extends Controller<Category> {
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<Category>> getObjectById(@RequestParam int id, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.ok().body(categoryFacade.getCategoryById(id));
             } else return notOwner();
         } catch (Exception e) {

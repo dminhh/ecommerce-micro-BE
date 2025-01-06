@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,9 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class OverviewDTO {
+public class SizeInfo {
     private int id;
-    private String description;
-    private int product_id;
-    private int user_id;
+    private String value;
 }

@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.UserDTO;
-import com.prod.facades.DTO.ReviewDTO;
+import com.prod.redis.UserRedis;
+import com.prod.facades.data.ReviewInfo;
 import com.prod.facades.IReviewFacade;
 import com.prod.models.products.Review;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,26 +44,26 @@ public class ReviewController extends Controller<Review> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Review>> createReview(@RequestBody ReviewDTO data,
+    public ResponseEntity<ResponseObject<Review>> createReview(@RequestBody ReviewInfo data,
                                                                HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) return userNotFound();
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) return userNotFound();
             return ResponseEntity.ok().body(
-                    reviewFacade.createReview(data, userDTO.getId(), userDTO.getFull_name())
+                    reviewFacade.createReview(data, userRedis.getId(), userRedis.getFull_name())
             );
         } catch (Exception e) {
             return serverError(e);
         }
     }
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Review>> updateReview(@RequestBody ReviewDTO data,
+    public ResponseEntity<ResponseObject<Review>> updateReview(@RequestBody ReviewInfo data,
                                                                HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) return userNotFound();
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) return userNotFound();
             return ResponseEntity.ok().body(
-                    reviewFacade.updateReview(data, userDTO.getId(), userDTO.getFull_name())
+                    reviewFacade.updateReview(data, userRedis.getId(), userRedis.getFull_name())
             );
         } catch (Exception e) {
             return serverError(e);
@@ -105,8 +105,8 @@ public class ReviewController extends Controller<Review> {
                                                                               @RequestParam(defaultValue = "incr") String sortDirect,
                                                                               HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) return ResponseEntity.badRequest().body(
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) return ResponseEntity.badRequest().body(
                     ResponseObject.<Page<Review>>builder()
                             .message(NOT_FOUND_USER)
                             .build()
@@ -123,9 +123,9 @@ public class ReviewController extends Controller<Review> {
     public ResponseEntity<ResponseObject<Review>> getReviewByUserAndProduct(@RequestParam int productId,
                                                                             HttpServletRequest request) {
         try {
-            UserDTO userDTO = getUser(request);
-            if (userDTO == null) return userNotFound();
-            ResponseObject<Review> review = reviewFacade.getReviewByUserIdAndProductId(userDTO.getId(), productId);
+            UserRedis userRedis = getUser(request);
+            if (userRedis == null) return userNotFound();
+            ResponseObject<Review> review = reviewFacade.getReviewByUserIdAndProductId(userRedis.getId(), productId);
             if (review.isSuccess())
                 return ResponseEntity.ok().body(review);
             else return ResponseEntity.badRequest().body(review);

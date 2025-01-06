@@ -1,14 +1,13 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.DTO.UserDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.redis.UserRedis;
 import com.prod.filters.JwtTokenService;
 import com.prod.services.caches.IRedisProdService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
@@ -35,12 +34,12 @@ public abstract class Controller<T> {
         );
     }
 
-    public AccountDTO getAccount(HttpServletRequest request) {
+    public AccountRedis getAccount(HttpServletRequest request) {
         int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getAccount(account_id);
     }
 
-    public UserDTO getUser(HttpServletRequest request) {
+    public UserRedis getUser(HttpServletRequest request) {
         int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getUserByAccount(account_id);
     }

@@ -1,7 +1,7 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.CategoryDTO;
+import com.prod.facades.data.CategoryInfo;
 import com.prod.facades.ICategoryFacade;
 import com.prod.models.details.Category;
 import com.prod.services.details.ICategoryService;
@@ -24,9 +24,9 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     private ConvertListPage<Category> convertListPage;
 
     @Override
-    public ResponseObject<Category> createCategory(CategoryDTO categoryDTO) {
+    public ResponseObject<Category> createCategory(CategoryInfo categoryInfo) {
         try {
-            Optional<Category> _category = categoryService.getCategoryByName(categoryDTO.getName());
+            Optional<Category> _category = categoryService.getCategoryByName(categoryInfo.getName());
             if (_category.isPresent()) {
                 return ResponseObject.<Category>builder()
                         .data(_category.get())
@@ -35,7 +35,7 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
                         .build();
             } else {
                 Category category = Category.builder()
-                        .name(categoryDTO.getName())
+                        .name(categoryInfo.getName())
                         .build();
                 return ResponseObject.<Category>builder()
                         .data(categoryService.createCategory(category))
@@ -50,14 +50,14 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     }
 
     @Override
-    public ResponseObject<Category> updateCategory(CategoryDTO categoryDTO) {
+    public ResponseObject<Category> updateCategory(CategoryInfo categoryInfo) {
         try {
-            Optional<Category> _category = categoryService.getCategoryById(categoryDTO.getId());
+            Optional<Category> _category = categoryService.getCategoryById(categoryInfo.getId());
             if (_category.isPresent()) {
                 Category category = _category.get();
                 category.setUpdate_at(LocalDateTime.now());
-                category.setName(categoryDTO.getName());
-                category.set_active(categoryDTO.isActive());
+                category.setName(categoryInfo.getName());
+                category.set_active(categoryInfo.isActive());
                 return ResponseObject.<Category>builder()
                         .data(categoryService.createCategory(category))
                         .isSuccess(true)
@@ -73,14 +73,14 @@ public class CategoryFacade extends Facade<Category> implements ICategoryFacade 
     }
 
     @Override
-    public ResponseObject<Boolean> deleteCategory(CategoryDTO categoryDTO) {
+    public ResponseObject<Boolean> deleteCategory(CategoryInfo categoryInfo) {
         try {
             Optional<Category> _category = categoryService.getCategoryById(
-                    categoryDTO.getId()
+                    categoryInfo.getId()
             );
             if (_category.isPresent()) {
                 categoryService.deleteCategory(_category.get());
-                boolean res = categoryService.getCategoryById(categoryDTO.getId()).isPresent();
+                boolean res = categoryService.getCategoryById(categoryInfo.getId()).isPresent();
                 return ResponseObject.<Boolean>builder()
                         .data(res)
                         .isSuccess(res)

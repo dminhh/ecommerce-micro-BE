@@ -1,6 +1,6 @@
 package com.prod.chains;
 
-import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.chains.data.ChainData;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +20,7 @@ public class Chain<T> {
         chainHandlers.add(chainHandler);
         return this;
     }
-    public void execute(ChainDataDTO<T> chainDataDTO) {
-        chainHandlers.forEach(c -> c.handle(chainDataDTO));
+    public void execute(ChainData<T> chainData) {
+        chainHandlers.forEach(c -> c.handle(chainData));
     }
 }

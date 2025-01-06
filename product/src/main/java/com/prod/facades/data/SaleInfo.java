@@ -1,4 +1,4 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class SaleDTO {
+public class SaleInfo {
     private int id;
     private int season_id;
     private float value;

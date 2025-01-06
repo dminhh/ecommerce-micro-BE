@@ -2,8 +2,8 @@ package com.prod.chains.createProduct;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.details.Detail;
 import com.prod.models.details.Quantity;
 import com.prod.models.products.Product;
@@ -20,36 +20,36 @@ import java.util.Optional;
 @Component
 @AllArgsConstructor
 @Builder
-public class UpdateProduct extends AbstractProduct implements ChainHandler<ProductDTO> {
+public class UpdateProduct extends AbstractProduct implements ChainHandler<ProductInfo> {
     private final IProductService productService;
     private final IDetailService detailService;
     private final IQuantityService quantityService;
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()){
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()){
             Optional<Product> _product = productService.getProductById(
-                    chainDataDTO.getValue().getProductId()
+                    chainData.getValue().getProductId()
             );
             if (_product.isEmpty())
-                chainDataDTO.setMessage("Khong tim thay san pham")
+                chainData.setMessage("Khong tim thay san pham")
                         .setSuccess(false);
             else {
-                ProductDTO dto = chainDataDTO.getValue();
+                ProductInfo dto = chainData.getValue();
                 updateProduct(dto, _product.get());
                 Optional<Detail> detail = detailService.getDetailByProductId(_product.get().getId());
                 if (detail.isPresent()) {
                     Optional<Quantity> quantity = quantityService.getQuantityById(detail.get().getQuantity_id());
                     if (quantity.isPresent()) {
-                        Quantity update = changeData(chainDataDTO.getValue(), detail.get(), quantity.get());
+                        Quantity update = changeData(chainData.getValue(), detail.get(), quantity.get());
                         dto.setSold(update.getSold());
                         dto.setQuantity(update.getQuantity());
-                        chainDataDTO.setValue(dto).setSuccess(true);
+                        chainData.setValue(dto).setSuccess(true);
                     } else {
-                        chainDataDTO.setMessage("Khong tim thay so luong san pham trong kho")
+                        chainData.setMessage("Khong tim thay so luong san pham trong kho")
                                 .setSuccess(false);
                     }
                 } else {
-                    chainDataDTO.setMessage("Khong tim thay chi tiet san pham")
+                    chainData.setMessage("Khong tim thay chi tiet san pham")
                             .setSuccess(false);
                 }
             }
@@ -57,7 +57,7 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
         return new Chain<>(this);
     }
 
-    private Quantity changeData(ProductDTO dto, Detail detail, Quantity quantity){
+    private Quantity changeData(ProductInfo dto, Detail detail, Quantity quantity){
         detail.setSeason_id(dto.getSeason_id());
         detail.setCategory_id(dto.getCategory());
         quantity.setQuantity(getTotalQuantity(dto));
@@ -65,7 +65,7 @@ public class UpdateProduct extends AbstractProduct implements ChainHandler<Produ
         detailService.createDetail(detail);
         return quantityService.createQuantity(quantity);
     }
-    private void updateProduct(ProductDTO dto, Product product){
+    private void updateProduct(ProductInfo dto, Product product){
         product.setId(dto.getProductId());
         product.setTitle(dto.getTitle());
         product.setDescription(dto.getDescription());

@@ -1,9 +1,8 @@
 package com.prod.facades.impl;
 
 import com.common.DTO.ResponseObject;
-import com.prod.facades.DTO.SeasonDTO;
+import com.prod.facades.data.SeasonInfo;
 import com.prod.facades.ISeasonFacade;
-import com.prod.models.carts.Color;
 import com.prod.models.details.Season;
 import com.prod.services.details.ISeasonService;
 import com.prod.utils.ConvertListPage;
@@ -22,8 +21,8 @@ public class SeasonFacade implements ISeasonFacade {
     @Autowired
     private ConvertListPage<Season> convertListPage;
     @Override
-    public ResponseObject<Season> createSeason(SeasonDTO seasonDTO) {
-        Optional<Season> season = seasonService.getSeasonByNameAndYear(seasonDTO.getName(), seasonDTO.getYear());
+    public ResponseObject<Season> createSeason(SeasonInfo seasonInfo) {
+        Optional<Season> season = seasonService.getSeasonByNameAndYear(seasonInfo.getName(), seasonInfo.getYear());
         if (season.isPresent()) {
             return ResponseObject.<Season>builder()
                     .message("Mua da ton tai")
@@ -32,8 +31,8 @@ public class SeasonFacade implements ISeasonFacade {
                     .build();
         } else {
             Season newSeason = Season.builder()
-                    .name(seasonDTO.getName())
-                    .year(seasonDTO.getYear())
+                    .name(seasonInfo.getName())
+                    .year(seasonInfo.getYear())
                     .build();
             return ResponseObject.<Season>builder()
                     .data(seasonService.createSeason(newSeason))
@@ -44,11 +43,11 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Season> updateSeason(SeasonDTO seasonDTO) {
-        Optional<Season> season = seasonService.getSeasonById(seasonDTO.getId());
+    public ResponseObject<Season> updateSeason(SeasonInfo seasonInfo) {
+        Optional<Season> season = seasonService.getSeasonById(seasonInfo.getId());
         if (season.isPresent()) {
-            season.get().setName(seasonDTO.getName());
-            season.get().setYear(seasonDTO.getYear());
+            season.get().setName(seasonInfo.getName());
+            season.get().setYear(seasonInfo.getYear());
             season.get().setUpdate_at(LocalDateTime.now());
             seasonService.createSeason(season.get());
             return ResponseObject.<Season>builder()
@@ -109,9 +108,9 @@ public class SeasonFacade implements ISeasonFacade {
     }
 
     @Override
-    public ResponseObject<Boolean> deleteSeason(SeasonDTO seasonDTO) {
-        seasonService.deleteSeasonById(seasonDTO.getId());
-        boolean res = seasonService.getSeasonById(seasonDTO.getId()).isPresent();
+    public ResponseObject<Boolean> deleteSeason(SeasonInfo seasonInfo) {
+        seasonService.deleteSeasonById(seasonInfo.getId());
+        boolean res = seasonService.getSeasonById(seasonInfo.getId()).isPresent();
         return ResponseObject.<Boolean>builder()
                 .isSuccess(res)
                 .message("Da thuc hien xoa season")

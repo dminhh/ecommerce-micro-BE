@@ -1,11 +1,11 @@
 package com.prod.RAG.services.impl;
 
-import com.prod.RAG.model.RagDTO;
+import com.prod.RAG.model.Ask;
 import com.prod.RAG.services.IFlaskService;
 import com.prod.chains.Chain;
-import com.prod.chains.DTO.ChainDataDTO;
+import com.prod.chains.data.ChainData;
 import com.prod.chains.getProducts.*;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Product;
 import com.prod.services.carts.IColorService;
 import com.prod.services.carts.IColorSizeProductService;
@@ -16,11 +16,9 @@ import com.prod.services.details.IDetailService;
 import com.prod.services.details.IQuantityService;
 import com.prod.services.details.ISeasonService;
 import com.prod.services.products.*;
-import com.prod.utils.ConvertListPage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -59,7 +57,7 @@ public class FlaskService implements IFlaskService {
     private static final String FLASK_URL = "http://localhost:5000/query";
 
     @Override
-    public RagDTO getAnswerFromFlask(String question) {
+    public Ask getAnswerFromFlask(String question) {
         try {
             // Tạo RestTemplate
             RestTemplate restTemplate = new RestTemplate();
@@ -84,28 +82,28 @@ public class FlaskService implements IFlaskService {
             // Xử lý kết quả trả về
             if (response.getStatusCode() == HttpStatus.OK) {
                 Map<String, Object> responseBody = response.getBody();
-                List<ProductDTO> products = new ArrayList<>();
+                List<ProductInfo> products = new ArrayList<>();
                 for (Integer id : (ArrayList<Integer>) responseBody.get("results")) {
-                    ChainDataDTO<ProductDTO> dto = getProductDTO(productService.getProductById(id).get());
+                    ChainData<ProductInfo> dto = getProductDTO(productService.getProductById(id).get());
                     if (dto.isSuccess()) products.add(dto.getValue());
                 }
-                return RagDTO.builder()
+                return Ask.builder()
                         .answer((String) responseBody.get("answer"))
                         .products(products)
                         .build();
 
             }
 
-            return RagDTO.builder().answer("Không nhận được câu trả lời từ Flask.").build();
+            return Ask.builder().answer("Không nhận được câu trả lời từ Flask.").build();
         } catch (Exception e) {
             System.err.println("Lỗi khi gọi Flask API: " + e.getMessage());
-            return RagDTO.builder().answer("Lỗi khi kết nối tới Flask.").build();
+            return Ask.builder().answer("Lỗi khi kết nối tới Flask.").build();
         }
     }
 
-    private ChainDataDTO<ProductDTO> getProductDTO(Product product) {
-        ChainDataDTO<ProductDTO> chainDataDTO = setUpProduct(product);
-        Chain<ProductDTO> chain = new Chain<ProductDTO>()
+    private ChainData<ProductInfo> getProductDTO(Product product) {
+        ChainData<ProductInfo> chainData = setUpProduct(product);
+        Chain<ProductInfo> chain = new Chain<ProductInfo>()
                 .add(GetColorSizeQuantityByProdId.builder()
                         .colorService(colorService)
                         .sizeService(sizeService)
@@ -130,14 +128,14 @@ public class FlaskService implements IFlaskService {
                 .add(CreateSignature.builder()
                         .productService(productService)
                         .build());
-        chain.execute(chainDataDTO);
-        if (!chainDataDTO.isSuccess()) log.error(chainDataDTO.getMessage() + "/n" + chainDataDTO.getValue());
-        return chainDataDTO;
+        chain.execute(chainData);
+        if (!chainData.isSuccess()) log.error(chainData.getMessage() + "/n" + chainData.getValue());
+        return chainData;
     }
 
-    private ChainDataDTO<ProductDTO> setUpProduct(Product product) {
-        return ChainDataDTO.<ProductDTO>builder()
-                .value(ProductDTO.builder()
+    private ChainData<ProductInfo> setUpProduct(Product product) {
+        return ChainData.<ProductInfo>builder()
+                .value(ProductInfo.builder()
                         .productId(product.getId())
                         .title(product.getTitle())
                         .price(product.getPrice())

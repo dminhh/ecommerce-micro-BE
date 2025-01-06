@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.SaleDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.SaleInfo;
 import com.prod.facades.ISaleFacade;
 import com.prod.models.products.Sale;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,12 +42,12 @@ public class SaleController extends Controller<Sale> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Sale>> createObject(@RequestBody SaleDTO data,
+    public ResponseEntity<ResponseObject<Sale>> createObject(@RequestBody SaleInfo data,
                                                              HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.createSale(data)
                 );
@@ -58,12 +58,12 @@ public class SaleController extends Controller<Sale> {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<ResponseObject<Sale>> updateObject(@RequestBody SaleDTO data,
+    public ResponseEntity<ResponseObject<Sale>> updateObject(@RequestBody SaleInfo data,
                                                              HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.updateSaleProduct(data)
                 );
@@ -92,9 +92,9 @@ public class SaleController extends Controller<Sale> {
     @GetMapping("/get")
     public ResponseEntity<ResponseObject<Sale>> getObjectById(@RequestParam int id, HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null) return accountNotFound();
-            if (accountDTO.getRole().toString().equals("ADMIN")) {
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null) return accountNotFound();
+            if (accountRedis.getRole().toString().equals("ADMIN")) {
                 return ResponseEntity.ok().body(
                         saleFacade.getSaleById(id)
                 );
@@ -109,10 +109,10 @@ public class SaleController extends Controller<Sale> {
                                                                             @RequestParam(defaultValue = "10") int limit,
                                                                             @RequestParam(defaultValue = "id") String sortField,
                                                                             @RequestParam(defaultValue = "incr") String sortDirect,
-                                                                            @RequestBody SaleDTO saleDTO) {
+                                                                            @RequestBody SaleInfo saleInfo) {
         try {
                 return ResponseEntity.ok().body(
-                        saleFacade.getAllSalesBySeasonId(saleDTO, page, limit)
+                        saleFacade.getAllSalesBySeasonId(saleInfo, page, limit)
                 );
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -153,10 +153,10 @@ public class SaleController extends Controller<Sale> {
                                                                              @RequestParam(defaultValue = "10") int limit,
                                                                              @RequestParam(defaultValue = "id") String sortField,
                                                                              @RequestParam(defaultValue = "incr") String sortDirect,
-                                                                             @RequestBody SaleDTO saleDTO){
+                                                                             @RequestBody SaleInfo saleInfo){
         try {
             return ResponseEntity.ok().body(
-                    saleFacade.getAllSalesBetweenDate(saleDTO, page, limit)
+                    saleFacade.getAllSalesBetweenDate(saleInfo, page, limit)
             );
         } catch (Exception e) {
             log.error(e.getMessage());

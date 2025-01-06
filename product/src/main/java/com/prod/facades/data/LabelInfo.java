@@ -1,5 +1,6 @@
-package com.prod.facades.DTO;
+package com.prod.facades.data;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,9 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class CartProductDTO {
-    private int quantity;
-    private int productId;
-    private int colorId;
-    private int sizeId;
+public class LabelInfo {
+    private int id;
+    @NotNull
+    private String name;
 }

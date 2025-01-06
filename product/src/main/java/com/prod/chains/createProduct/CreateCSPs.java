@@ -2,9 +2,9 @@ package com.prod.chains.createProduct;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ColorSizeQuantityDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ColorSizeQuantityInfo;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.carts.Color;
 import com.prod.models.carts.Color_Size_Product;
 import com.prod.models.carts.Size;
@@ -29,7 +29,7 @@ import java.util.*;
 @Component
 @AllArgsConstructor
 @Builder
-public class CreateCSPs implements ChainHandler<ProductDTO> {
+public class CreateCSPs implements ChainHandler<ProductInfo> {
     private final IColorService colorService;
     private final ISizeService sizeService;
     private final ISmallQuantityService smallQuantityService;
@@ -39,13 +39,13 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
     private final IProductService productService;
 
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            ProductDTO productDTO3 = chainDataDTO.getValue();
-            List<ColorSizeQuantityDTO> colorSizeQuantityDTOS = new ArrayList<>();
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()) {
+            ProductInfo productInfo3 = chainData.getValue();
+            List<ColorSizeQuantityInfo> colorSizeQuantityInfos = new ArrayList<>();
             List<String> list = new ArrayList<>();
-            initSig(productDTO3, list);
-            for (ColorSizeQuantityDTO csquanDTO : chainDataDTO.getValue().getCsq()) {
+            initSig(productInfo3, list);
+            for (ColorSizeQuantityInfo csquanDTO : chainData.getValue().getCsq()) {
                 Color color = createColorIfDoesntExist(csquanDTO.getCode(), csquanDTO.getColor());
                 Size size = createSizeIfDoesntExist(csquanDTO.getSize());
                 list.add(color.getValue());
@@ -54,7 +54,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                         Color_Size_Product.builder()
                                 .size_id(size.getId())
                                 .color_id(color.getId())
-                                .product_id(chainDataDTO.getValue().getProductId())
+                                .product_id(chainData.getValue().getProductId())
                                 .build()
                 );
                 Small_Quantity s_quantity = createSmallQuantityIfDoesntExist(
@@ -62,8 +62,8 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                         csp.getId(),
                         csp.getProduct_id());
 
-                colorSizeQuantityDTOS.add(
-                        ColorSizeQuantityDTO.builder()
+                colorSizeQuantityInfos.add(
+                        ColorSizeQuantityInfo.builder()
                                 .color(color.getValue())
                                 .color_id(color.getId())
                                 .size(size.getValue())
@@ -73,14 +73,14 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
                                 .build()
                 );
             }
-            updateSig(productDTO3, list);
-            productDTO3.setCsq(colorSizeQuantityDTOS);
-            chainDataDTO.setValue(productDTO3).setSuccess(true);
+            updateSig(productInfo3, list);
+            productInfo3.setCsq(colorSizeQuantityInfos);
+            chainData.setValue(productInfo3).setSuccess(true);
         }
         return new Chain<>(this);
     }
 
-    private void updateSig(ProductDTO dto, List<String> list) {
+    private void updateSig(ProductInfo dto, List<String> list) {
         Set<String> set = new HashSet<>();
         for (String s : list) {
             set.add(s.substring(0,1).toUpperCase() + s.substring(1).toLowerCase());
@@ -94,7 +94,7 @@ public class CreateCSPs implements ChainHandler<ProductDTO> {
         }
     }
 
-    private void initSig(ProductDTO dto, List<String> list) {
+    private void initSig(ProductInfo dto, List<String> list) {
         list.addAll(List.of(dto.getSeason().split(" ")));
         list.addAll(List.of(dto.getCategoryName().split(" ")));
         list.addAll(dto.getLabel());

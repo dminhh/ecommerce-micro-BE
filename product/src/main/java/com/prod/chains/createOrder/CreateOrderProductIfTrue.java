@@ -2,9 +2,8 @@ package com.prod.chains.createOrder;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.CSPCartDTO;
-import com.prod.models.carts.Cart_Product;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.CSPCartInfo;
 import com.prod.models.orders.Order_Product;
 import com.prod.services.carts.ICartProductService;
 import com.prod.services.orders.IOrderProductService;
@@ -12,19 +11,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-
 @Component
 @AllArgsConstructor
 @Builder
-public class CreateOrderProductIfTrue implements ChainHandler<CSPCartDTO> {
+public class CreateOrderProductIfTrue implements ChainHandler<CSPCartInfo> {
     private final IOrderProductService orderProductService;
     private final ICartProductService cartProductService;
 
     @Override
-    public Chain<CSPCartDTO> handle(ChainDataDTO<CSPCartDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            CSPCartDTO dto = chainDataDTO.getValue();
+    public Chain<CSPCartInfo> handle(ChainData<CSPCartInfo> chainData) {
+        if (chainData.isSuccess()) {
+            CSPCartInfo dto = chainData.getValue();
             Order_Product newOrderProduct = orderProductService.createOrderProduct(
                     Order_Product.builder()
                             .order_id(dto.getOrder_id())

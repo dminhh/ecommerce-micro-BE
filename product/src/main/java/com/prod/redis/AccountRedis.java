@@ -1,4 +1,4 @@
-package com.prod.DTO;
+package com.prod.redis;
 
 import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
@@ -18,13 +18,13 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Component
-public class AccountDTO implements UserDetails {
+public class AccountRedis implements UserDetails {
     private int id;
     private String username;
     private String password;
     private String email;
     @ManyToOne
-    private RoleDTO role;
+    private RoleRedis role;
     @Builder.Default
     private LocalDateTime created_at = LocalDateTime.now();
     @Builder.Default

@@ -1,8 +1,8 @@
 package com.prod.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.prod.DTO.AccountDTO;
-import com.prod.facades.DTO.StatisticDTO;
+import com.prod.redis.AccountRedis;
+import com.prod.facades.data.StatisticInfo;
 import com.prod.facades.IStatisticsFacade;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -24,51 +24,51 @@ import java.util.Objects;
 @Slf4j
 @RestController
 @RequestMapping("/api/statistic")
-public class StatisticsController extends Controller<StatisticDTO> {
+public class StatisticsController extends Controller<StatisticInfo> {
     @Autowired
     private IStatisticsFacade statisticsFacade;
 
     @Override
-    public ResponseEntity<ResponseObject<List<StatisticDTO>>> notOwners() {
+    public ResponseEntity<ResponseObject<List<StatisticInfo>>> notOwners() {
         return null;
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<StatisticDTO>>> serverErrors() {
+    public ResponseEntity<ResponseObject<List<StatisticInfo>>> serverErrors() {
         return null;
     }
 
     @GetMapping("/inRange")
-    public ResponseEntity<ResponseObject<Page<StatisticDTO>>> inRange(@RequestParam(defaultValue = "1") int page,
-                                                                      @RequestParam(defaultValue = "10") int size,
-                                                                      @RequestParam(defaultValue = "null") String start,
-                                                                      @RequestParam(defaultValue = "null") String end,
-                                                                      HttpServletRequest request) {
+    public ResponseEntity<ResponseObject<Page<StatisticInfo>>> inRange(@RequestParam(defaultValue = "1") int page,
+                                                                       @RequestParam(defaultValue = "10") int size,
+                                                                       @RequestParam(defaultValue = "null") String start,
+                                                                       @RequestParam(defaultValue = "null") String end,
+                                                                       HttpServletRequest request) {
         try {
-            AccountDTO accountDTO = getAccount(request);
-            if (accountDTO == null)
+            AccountRedis accountRedis = getAccount(request);
+            if (accountRedis == null)
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<Page<StatisticDTO>>builder()
+                        ResponseObject.<Page<StatisticInfo>>builder()
                                 .message(NOT_FOUND_ACCOUNT)
                                 .build()
                 );
-            if (!accountDTO.getRole().getName().equals("ADMIN"))
+            if (!accountRedis.getRole().getName().equals("ADMIN"))
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<Page<StatisticDTO>>builder()
+                        ResponseObject.<Page<StatisticInfo>>builder()
                                 .message(NOT_OWNER)
                                 .build()
                 );
             LocalDateTime[] date = getStartAndEnd(start, end);
-            Page<StatisticDTO> dtos = statisticsFacade.getAllStatistics(page, size, date[0], date[1]);
+            Page<StatisticInfo> dtos = statisticsFacade.getAllStatistics(page, size, date[0], date[1]);
             if (dtos.isEmpty()){
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<Page<StatisticDTO>>builder()
+                        ResponseObject.<Page<StatisticInfo>>builder()
                                 .message("Khong tim thay hoa don nao trong khoang " + date[0] + " den " + date[1])
                                 .build()
                 );
             } else
                 return ResponseEntity.ok().body(
-                        ResponseObject.<Page<StatisticDTO>>builder()
+                        ResponseObject.<Page<StatisticInfo>>builder()
                                 .data(dtos)
                                 .message("Da tim thay cac hoa don trong khoang " + date[0] + " den " + date[1])
                                 .isSuccess(true)
@@ -77,7 +77,7 @@ public class StatisticsController extends Controller<StatisticDTO> {
         } catch (Exception e) {
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<Page<StatisticDTO>>builder()
+                    ResponseObject.<Page<StatisticInfo>>builder()
                             .message(SERVER_ERROR)
                             .build()
             );

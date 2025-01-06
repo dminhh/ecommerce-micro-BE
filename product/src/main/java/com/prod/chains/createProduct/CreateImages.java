@@ -2,38 +2,37 @@ package com.prod.chains.createProduct;
 
 import com.prod.chains.Chain;
 import com.prod.chains.ChainHandler;
-import com.prod.chains.DTO.ChainDataDTO;
-import com.prod.facades.DTO.ImageDTO;
-import com.prod.facades.DTO.ProductDTO;
+import com.prod.chains.data.ChainData;
+import com.prod.facades.data.ImageInfo;
+import com.prod.facades.data.ProductInfo;
 import com.prod.models.products.Image;
 import com.prod.services.products.IImageService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
 @AllArgsConstructor
-public class CreateImages implements ChainHandler<ProductDTO> {
+public class CreateImages implements ChainHandler<ProductInfo> {
     private final IImageService imageService;
 
     @Override
-    public Chain<ProductDTO> handle(ChainDataDTO<ProductDTO> chainDataDTO) {
-        if (chainDataDTO.isSuccess()) {
-            ProductDTO dto = chainDataDTO.getValue();
+    public Chain<ProductInfo> handle(ChainData<ProductInfo> chainData) {
+        if (chainData.isSuccess()) {
+            ProductInfo dto = chainData.getValue();
             List<Image> images = imageService.getImagesByProductId(dto.getProductId());
-            List<ImageDTO> res = new ArrayList<>();
+            List<ImageInfo> res = new ArrayList<>();
             if (!images.isEmpty()) {
                 imageService.deleteImageByProductId(dto.getProductId());
             }
-            chainDataDTO.getValue().getImages().forEach(
+            chainData.getValue().getImages().forEach(
                     i -> {
                         res.add(createImage(i, dto.getProductId()));
                     }
             );
-            chainDataDTO.setSuccess(true);
+            chainData.setSuccess(true);
 //            else {
 //                for (Image image : images) {
 //                    for (ImageDTO imageDTO : dto.getImages()) {
@@ -50,16 +49,16 @@ public class CreateImages implements ChainHandler<ProductDTO> {
 //            }
             if (!res.isEmpty()) {
                 dto.setImages(res);
-                chainDataDTO.setValue(dto).setSuccess(true);
+                chainData.setValue(dto).setSuccess(true);
             } else {
-                chainDataDTO.setMessage("Khong the them hinh anh, danh sach trong")
+                chainData.setMessage("Khong the them hinh anh, danh sach trong")
                         .setSuccess(false);
             }
         }
         return new Chain<>(this);
     }
 
-    private ImageDTO createImage(ImageDTO dto, int productId){
+    private ImageInfo createImage(ImageInfo dto, int productId){
         Image newImage = imageService.createImage(
                 Image.builder()
                         .name(dto.getName())
@@ -68,7 +67,7 @@ public class CreateImages implements ChainHandler<ProductDTO> {
                         .product_id(productId)
                         .build()
         );
-        return ImageDTO.builder()
+        return ImageInfo.builder()
                 .url(newImage.getSrc())
                 .name(newImage.getName())
                 .typeImage(newImage.getType())
