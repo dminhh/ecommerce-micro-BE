@@ -1,4 +1,4 @@
-package com.iden.DTO;
+package com.iden.data;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;

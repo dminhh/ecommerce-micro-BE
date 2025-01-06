@@ -2,7 +2,7 @@ package com.infor.controllers;
 
 import com.common.DTO.ResponseObject;
 import com.common.utils.ConvertJson;
-import com.infor.DTO.*;
+import com.infor.data.*;
 import com.infor.filters.JwtTokenService;
 import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
@@ -15,9 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,7 +23,7 @@ import java.util.Optional;
 @Slf4j
 @RestController
 @RequestMapping("/api/info/user")
-public class UserController extends Controller<UserDTO> {
+public class UserController extends Controller<UserResp> {
     @Autowired
     private IUserService userService;
     @Autowired
@@ -64,7 +62,7 @@ public class UserController extends Controller<UserDTO> {
 
     }
     @PostMapping("/create")
-    public ResponseEntity<ResponseObject<Object>> createInfo(@RequestBody ReqUserDTO request) {
+    public ResponseEntity<ResponseObject<Object>> createInfo(@RequestBody ReqUser request) {
         try {
 
             ResponseObject<Object> dataOutput = ResponseObject.builder().build();
@@ -135,7 +133,7 @@ public class UserController extends Controller<UserDTO> {
     @PostMapping("/change/info")
     public ResponseEntity<ResponseObject<User>> changeUserInfo(
             HttpServletRequest request,
-            @RequestBody InfoInputDTO input
+            @RequestBody InfoInput input
     ) {
         try {
             SecurityContext context = SecurityContextHolder.getContext();
@@ -200,7 +198,7 @@ public class UserController extends Controller<UserDTO> {
     }
 
     @GetMapping("/getAll")
-    public ResponseEntity<ResponseObject<UserListDTO>> getAllUser(
+    public ResponseEntity<ResponseObject<UserList>> getAllUser(
             HttpServletRequest request,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int limit,
@@ -210,20 +208,20 @@ public class UserController extends Controller<UserDTO> {
 //            SecurityContext context = SecurityContextHolder.getContext();
 //            String accountId = context.getAuthentication().getName();
 //            log.info("account, {}" , accountId);
-            AccountDTO accountDTO = getAccount(request);
+            AccountResponse accountResponse = getAccount(request);
 //            if (accountDTO == null) return accountNotFound();
-            if (!accountDTO.getRole().getName().equals("ADMIN")) {
+            if (!accountResponse.getRole().getName().equals("ADMIN")) {
 //            if(!"1".equals(accountId)) {
                 return ResponseEntity.badRequest().body(
-                        ResponseObject.<UserListDTO>builder()
+                        ResponseObject.<UserList>builder()
                                 .data(null)
                                 .message("Bạn không có quyền xem, vui lòng đăng nhập tài khoản ADMIN")
                                 .build()
                 );
             }
-            UserListDTO users = userService.getAllUser(page,limit,key,isActive,accountDTO.getId());
+            UserList users = userService.getAllUser(page,limit,key,isActive, accountResponse.getId());
                 return ResponseEntity.ok().body(
-                        ResponseObject.<UserListDTO>builder()
+                        ResponseObject.<UserList>builder()
                                 .data(users)
                                 .isSuccess(true)
                                 .message("Lay thong tin thanh cong")
@@ -233,7 +231,7 @@ public class UserController extends Controller<UserDTO> {
         } catch (Exception e){
             log.error(e.getMessage());
             return ResponseEntity.badRequest().body(
-                    ResponseObject.<UserListDTO>builder()
+                    ResponseObject.<UserList>builder()
                             .message("Gap loi server")
                             .build()
             );
@@ -242,7 +240,7 @@ public class UserController extends Controller<UserDTO> {
     }
 
     @PostMapping("/change-password")
-    public ResponseEntity<ResponseObject<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangeUserDTO request) {
+    public ResponseEntity<ResponseObject<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangeUserReq request) {
         try {
             String authHeader = httpServletRequest.getHeader("Authorization");
             String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
@@ -284,7 +282,7 @@ public class UserController extends Controller<UserDTO> {
     public ResponseEntity<ResponseObject<Object>> changeAvatarInfo(
 //            @RequestParam("file") MultipartFile file
             HttpServletRequest httpServletRequest,
-            @RequestBody ChangeAvtDTO request
+            @RequestBody ChangeAvtReq request
             ) {
         try {
 //            = file.getOriginalFilename();
@@ -333,8 +331,8 @@ public class UserController extends Controller<UserDTO> {
 //            String accountId = context.getAuthentication().getName();
 //            log.info("account, {}" , accountId);
 //            if(!"1".equals(accountId)) {
-            AccountDTO accountDTO = getAccount(request);
-            if (!accountDTO.getRole().getName().equals("ADMIN")) {
+            AccountResponse accountResponse = getAccount(request);
+            if (!accountResponse.getRole().getName().equals("ADMIN")) {
                 return ResponseEntity.badRequest().body(
                         ResponseObject.<User>builder()
                                 .data(null)
@@ -371,12 +369,12 @@ public class UserController extends Controller<UserDTO> {
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<UserDTO>>> notOwners() {
+    public ResponseEntity<ResponseObject<List<UserResp>>> notOwners() {
         return null;
     }
 
     @Override
-    public ResponseEntity<ResponseObject<List<UserDTO>>> serverErrors() {
+    public ResponseEntity<ResponseObject<List<UserResp>>> serverErrors() {
         return null;
     }
 }

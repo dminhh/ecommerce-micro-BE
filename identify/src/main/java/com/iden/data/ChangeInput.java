@@ -1,4 +1,4 @@
-package com.iden.DTO;
+package com.iden.data;
 
 import com.iden.validators.ICharPassword;
 import com.iden.validators.ICharUsername;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class LoginInputDTO {
+public class ChangeInput {
     @ICharUsername
     private String username;
     @ICharPassword

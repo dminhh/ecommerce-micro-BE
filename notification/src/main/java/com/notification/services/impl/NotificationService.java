@@ -2,12 +2,11 @@ package com.notification.services.impl;
 
 import com.common.services.IRedisService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.notification.dto.NotificationDTO;
+import com.notification.data.Notification;
 import com.notification.services.INotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -37,7 +36,7 @@ public class NotificationService implements INotificationService {
     @Override
     public void saveNotification(String userId, String message) {
         String id = UUID.randomUUID().toString(); // Tạo ID thông báo
-        NotificationDTO notification = new NotificationDTO(id, message, String.valueOf(System.currentTimeMillis()));
+        Notification notification = new Notification(id, message, String.valueOf(System.currentTimeMillis()));
 
         // Key Redis của người dùng
         String userKey = REDIS_KEY_PREFIX + userId;
@@ -83,11 +82,11 @@ public class NotificationService implements INotificationService {
 //                redisTemplate.opsForList().range(userKey, 0, -1);
         ObjectMapper objectMapper = new ObjectMapper();
 
-        List<NotificationDTO> notifications = new ArrayList<>();
+        List<Notification> notifications = new ArrayList<>();
         for (String json : redisData) {
             try {
                 // Convert JSON string to Notification object
-                NotificationDTO notification = objectMapper.readValue(json, NotificationDTO.class);
+                Notification notification = objectMapper.readValue(json, Notification.class);
                 notifications.add(notification);
             } catch (Exception e) {
                 // Handle exception (e.g., log the error)
@@ -97,8 +96,8 @@ public class NotificationService implements INotificationService {
         // Tìm thông báo cần xóa
         if (notifications != null) {
             for (Object obj : notifications) {
-                if (obj instanceof NotificationDTO) {
-                    NotificationDTO notification = (NotificationDTO) obj;
+                if (obj instanceof Notification) {
+                    Notification notification = (Notification) obj;
 
                     if (notification.getId().equals(notificationId)) {
                         // Xóa thông báo cụ thể
@@ -135,11 +134,11 @@ public class NotificationService implements INotificationService {
         // Duyệt qua từng thông báo và kiểm tra thời gian
         for (String notificationJson : notifications) {
             // Chuyển chuỗi JSON thành đối tượng Notification
-            NotificationDTO notification = null;
-//                    objectMapper.readValue(notificationJson, NotificationDTO.class);
+            Notification notification = null;
+//                    objectMapper.readValue(notificationJson, Notification.class);
             try {
                 // Convert JSON string to Notification object
-                notification = objectMapper.readValue(notificationJson, NotificationDTO.class);
+                notification = objectMapper.readValue(notificationJson, Notification.class);
                 // Kiểm tra thời gian hết hạn (60 ngày)
                 long notificationTime = Long.parseLong(notification.getTimestamp());
                 if (currentTime - notificationTime > EXPIRATION_TIME) {

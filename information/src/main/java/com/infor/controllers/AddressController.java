@@ -1,9 +1,8 @@
 package com.infor.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.infor.DTO.AccountDTO;
-import com.infor.DTO.AddressDTO;
-import com.infor.DTO.AddressResponseDTO;
+import com.infor.data.AddressReq;
+import com.infor.data.AddressResponse;
 import com.infor.filters.JwtTokenService;
 import com.infor.mappers.AddressMapper;
 import com.infor.models.*;
@@ -43,7 +42,7 @@ public class AddressController {
 
     @PostMapping("/create")
     public ResponseEntity<ResponseObject<Address>> create(
-            @RequestBody AddressDTO address,
+            @RequestBody AddressReq address,
             HttpServletRequest request
     ) {
         try {
@@ -103,7 +102,7 @@ public class AddressController {
     @PostMapping("/update/{addressId}")
     public ResponseEntity<ResponseObject<Address>> update(
             @PathVariable("addressId") String addressId,
-            @RequestBody AddressDTO address,
+            @RequestBody AddressReq address,
             HttpServletRequest request
     ) {
         try {
@@ -172,13 +171,13 @@ public class AddressController {
 
 
     @GetMapping("/get-address/{userId}")
-    public ResponseEntity<ResponseObject<List<AddressResponseDTO>>> getAddress(
+    public ResponseEntity<ResponseObject<List<AddressResponse>>> getAddress(
             @PathVariable("userId") String userId
     ) {
         try {
             List<Address> addresses= addressService.getAddressByUser(Integer.parseInt(userId));
-            List<AddressResponseDTO> response= addressMapper.addressListToAddressDTOList(addresses);
-            return ResponseEntity.ok().body( ResponseObject.<List<AddressResponseDTO>>builder()
+            List<AddressResponse> response= addressMapper.addressListToAddressDTOList(addresses);
+            return ResponseEntity.ok().body( ResponseObject.<List<AddressResponse>>builder()
                     .data(response)
                     .isSuccess(true)
                     .message("oke")
@@ -187,7 +186,7 @@ public class AddressController {
         }
         catch (Exception e){
             log.error(e.getMessage());
-            return ResponseEntity.badRequest().body( ResponseObject.<List<AddressResponseDTO>>builder()
+            return ResponseEntity.badRequest().body( ResponseObject.<List<AddressResponse>>builder()
                     .data(null)
                     .isSuccess(false)
                     .message("Server error!")
@@ -514,7 +513,7 @@ public class AddressController {
 //    }
 //    @GetMapping("/update")
 //    public ResponseEntity<ResponseObject<Address>> update(
-//            @RequestBody AddressDTO aDTO,
+//            @RequestBody AddressReq aDTO,
 //            HttpServletRequest request
 //    ) {
 //        try {

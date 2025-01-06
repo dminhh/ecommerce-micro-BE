@@ -1,6 +1,5 @@
-package com.infor.DTO;
+package com.infor.data;
 
-import jakarta.annotation.Nullable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,14 +11,16 @@ import org.springframework.stereotype.Component;
 @AllArgsConstructor
 @NoArgsConstructor
 @Component
-public class AddressDTO {
+public class AddressResponse {
     private int id;
-    private String city_id;
-    private String district_id;
-    private String ward_id;
+    private String city_code;
+    private String district_code;
+    private String ward_code;
+    private String direction;
     private String street;
     private String consignee;
     private String user_id;
-    @Nullable
-    private String phone = "";
+    private String phone;
+    private boolean isDefault;
+
 }

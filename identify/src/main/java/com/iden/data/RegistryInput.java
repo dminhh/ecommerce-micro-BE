@@ -1,8 +1,6 @@
-package com.iden.DTO;
+package com.iden.data;
 
-import com.iden.validators.ICharEmail;
-import com.iden.validators.ICharPassword;
-import com.iden.validators.ICharUsername;
+import com.iden.validators.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,7 +10,12 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SendMailInputDTO {
+public class RegistryInput {
+    @ICharUsername
+    private String username;
+    @ICharPassword
+    private String password;
     @ICharEmail
     private String email;
+    private String role;
 }

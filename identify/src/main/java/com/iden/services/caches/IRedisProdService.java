@@ -1,12 +1,12 @@
 package com.iden.services.caches;
 
 
-import com.iden.DTO.AccountDTO;
-import com.iden.DTO.UserDTO;
+import com.iden.data.AccountResponse;
+import com.iden.data.UserReq;
 import org.springframework.stereotype.Service;
 
 @Service
 public interface IRedisProdService {
-    AccountDTO getAccount(int accountId);
-    UserDTO getUserByAccount(int accountId);
+    AccountResponse getAccount(int accountId);
+    UserReq getUserByAccount(int accountId);
 }

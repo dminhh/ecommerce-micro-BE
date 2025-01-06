@@ -1,16 +1,16 @@
-package com.notification.dto;
+package com.notification.data;
 
 import java.io.Serializable;
 
-public class NotificationDTO implements Serializable {
+public class Notification implements Serializable {
     private String id;
     private String message;
     private String timestamp;
 
     // Constructors
-    public NotificationDTO() {}
+    public Notification() {}
 
-    public NotificationDTO(String id, String message, String timestamp) {
+    public Notification(String id, String message, String timestamp) {
         this.id = id;
         this.message = message;
         this.timestamp = timestamp;

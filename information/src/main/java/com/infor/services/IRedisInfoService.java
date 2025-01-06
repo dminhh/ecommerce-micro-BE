@@ -1,14 +1,14 @@
 package com.infor.services;
 
-import com.infor.DTO.AccountDTO;
-import com.infor.DTO.UserDTO;
+import com.infor.data.AccountResponse;
+import com.infor.data.UserResp;
 import com.infor.models.User;
 import org.springframework.stereotype.Service;
 
 @Service
 public interface IRedisInfoService {
-    AccountDTO getAccount(int account_id);
+    AccountResponse getAccount(int account_id);
     void pushUserToRedis(User user);
     void updateUserToRedis(User user);
-    UserDTO getUserByAccount(int accountId);
+    UserResp getUserByAccount(int accountId);
 }

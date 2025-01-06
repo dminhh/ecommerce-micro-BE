@@ -1,12 +1,11 @@
-package com.iden.DTO;
+package com.infor.data;
 
-import lombok.Builder;
 import lombok.Data;
 import org.springframework.stereotype.Component;
 
 @Data
 @Component
-public class ReqUserDTO {
+public class ReqUser {
     private String user_name;
     private String email;
     private String full_name;

@@ -1,9 +1,8 @@
 package com.iden.configs;
 
-import com.iden.DTO.InitialUserDTO;
+import com.iden.data.InitialUser;
 import com.iden.models.Account;
 import com.iden.models.ENUM.ERole;
-import com.iden.models.Role;
 import com.iden.repositories.IAccountRepository;
 import com.iden.repositories.IRoleRepository;
 import com.iden.services.IUserClient;
@@ -11,14 +10,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.HashSet;
 
 import static com.iden.repositories.IAccountRepository.Specs.byUsername;
 
@@ -49,13 +44,13 @@ public class ApplicationInitConfig {
                         .role(roleRepository.findByName(ERole.ADMIN.name()).orElse(null))
                         .build();
                 Account account = accountRepository.save(initAccont);
-                InitialUserDTO initialUserDTO= InitialUserDTO.builder()
+                InitialUser initialUser = InitialUser.builder()
                         .is_active(true)
                         .user_name("admin")
                         .email("dinhnguyen250802@gmail.com")
                         .account_id(account.getId()+"")
                         .build();
-                userClient.initialUser(initialUserDTO);
+                userClient.initialUser(initialUser);
 
                 log.warn("admin user has been create with default, please change it!");
             }

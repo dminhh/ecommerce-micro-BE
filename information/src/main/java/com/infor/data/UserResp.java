@@ -1,4 +1,4 @@
-package com.infor.DTO;
+package com.infor.data;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class UserDTO {
+public class UserResp {
     @Id
     private int id;
     private String full_name;

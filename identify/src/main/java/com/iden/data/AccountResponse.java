@@ -1,4 +1,4 @@
-package com.iden.DTO;
+package com.iden.data;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -8,7 +8,10 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class MyAccountDTO {
-    String token;
-    AccountDTO account;
+public class AccountResponse {
+    int id;
+    String username;
+    String email;
+    RoleName role;
+    UserReq user;
 }

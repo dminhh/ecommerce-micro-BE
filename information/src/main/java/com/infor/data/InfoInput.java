@@ -1,4 +1,4 @@
-package com.infor.DTO;
+package com.infor.data;
 
 import com.infor.validators.IValidName;
 import com.infor.validators.IValidPhoneCharacter;
@@ -7,12 +7,9 @@ import org.springframework.stereotype.Component;
 
 @Data
 @Component
-public class ReqUserDTO {
-    private String user_name;
-    private String email;
+public class InfoInput {
+    @IValidName
     private String full_name;
+    @IValidPhoneCharacter
     private String phone;
-    private String avt;
-    private boolean is_active;
-    private String account_id;
 }

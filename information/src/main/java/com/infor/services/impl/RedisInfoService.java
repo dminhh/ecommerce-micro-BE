@@ -2,8 +2,8 @@ package com.infor.services.impl;
 
 import com.common.utils.ConvertJson;
 
-import com.infor.DTO.AccountDTO;
-import com.infor.DTO.UserDTO;
+import com.infor.data.AccountResponse;
+import com.infor.data.UserResp;
 import com.infor.models.User;
 import com.infor.services.IRedisInfoService;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class RedisInfoService implements IRedisInfoService {
     @Autowired
     private ConvertJson convertJson;
     @Override
-    public AccountDTO getAccount(int account_id) {
+    public AccountResponse getAccount(int account_id) {
         try {
             String key = "account_id:" + account_id;
             String value = redisService.get(key);
@@ -29,7 +29,7 @@ public class RedisInfoService implements IRedisInfoService {
                 return null;
             } else {
                 log.info("Account {} found", account_id);
-                return convertJson.convertFromJson(value, AccountDTO.class);
+                return convertJson.convertFromJson(value, AccountResponse.class);
             }
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -61,7 +61,7 @@ public class RedisInfoService implements IRedisInfoService {
     }
 
     @Override
-    public UserDTO getUserByAccount(int accountId) {
+    public UserResp getUserByAccount(int accountId) {
         try {
             String key = "account_id:" + accountId + ":user";
             String value = redisService.get(key);
@@ -70,7 +70,7 @@ public class RedisInfoService implements IRedisInfoService {
                 return null;
             } else {
                 log.info("User with account {} found", accountId);
-                return convertJson.convertFromJson(value, UserDTO.class);
+                return convertJson.convertFromJson(value, UserResp.class);
             }
         } catch (Exception e) {
             log.error(e.getMessage());

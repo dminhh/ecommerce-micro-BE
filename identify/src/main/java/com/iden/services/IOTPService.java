@@ -1,10 +1,8 @@
 package com.iden.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.iden.DTO.OTP;
+import com.iden.data.OTP;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 
 @Service

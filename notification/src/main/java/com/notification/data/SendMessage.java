@@ -1,4 +1,4 @@
-package com.notification.dto;
+package com.notification.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

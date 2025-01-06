@@ -2,14 +2,13 @@ package com.notification.controllers;
 
 import com.common.controllers.ControllerUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.notification.dto.NotificationDTO;
-import com.notification.dto.SendMessage;
+import com.notification.data.Notification;
+import com.notification.data.SendMessage;
 import com.notification.services.impl.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -46,11 +45,11 @@ public class NotificationController {
             List<String> redisData=notificationService.getAllNotificationsPageable(userId,page,limit);
             ObjectMapper objectMapper = new ObjectMapper();
 
-            List<NotificationDTO> notifications = new ArrayList<>();
+            List<Notification> notifications = new ArrayList<>();
             for (String json : redisData) {
                 try {
                     // Convert JSON string to Notification object
-                    NotificationDTO notification = objectMapper.readValue(json, NotificationDTO.class);
+                    Notification notification = objectMapper.readValue(json, Notification.class);
                     notifications.add(notification);
                 } catch (Exception e) {
                     // Handle exception (e.g., log the error)

@@ -1,4 +1,4 @@
-package com.infor.DTO;
+package com.infor.data;
 
 import com.infor.models.User;
 import lombok.*;
@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class UserListDTO {
+public class UserList {
     private long total;
     private long totalPage;
     private List<User> users;

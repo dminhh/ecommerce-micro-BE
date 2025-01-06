@@ -1,6 +1,5 @@
-package com.infor.DTO;
+package com.infor.data;
 
-import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
@@ -14,7 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Component
-public class RoleDTO {
+public class RoleResp {
     int id;
     String name;
     @Builder.Default

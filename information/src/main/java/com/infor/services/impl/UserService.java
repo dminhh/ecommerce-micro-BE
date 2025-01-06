@@ -1,6 +1,6 @@
 package com.infor.services.impl;
 
-import com.infor.DTO.UserListDTO;
+import com.infor.data.UserList;
 import com.infor.models.User;
 import com.infor.repositories.UserRepository;
 import com.infor.services.IUserService;
@@ -12,7 +12,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 import static com.infor.repositories.UserRepository.Specs.*;
@@ -54,10 +53,10 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserListDTO getAllUser(int page, int limit,
+    public UserList getAllUser(int page, int limit,
 //                                 String fullName, String userName, String email, String phone,
-                                 String key,
-                                 boolean isActive, int accId) {
+                               String key,
+                               boolean isActive, int accId) {
         Pageable pageable = PageRequest.of(page, limit);
 //        // Tạo logic OR cho các trường tìm kiếm tùy chọn
 //        Specification<User> searchSpec = Specification.where(byFullName(fullName))
@@ -79,12 +78,12 @@ public class UserService implements IUserService {
 //                .and(byPhone(phone));
 
         Page<User> userPage = userRepository.findAll(spec, pageable);
-//        UserListDTO userListDTO=UserListDTO.builder()
+//        UserList userListDTO=UserList.builder()
 //                .total(userPage.getTotalElements())
 //                .curentPage(userPage.getTotalPages())
 //                .users(userPage.getContent())
 //                .build();
-        return UserListDTO.builder()
+        return UserList.builder()
                 .totalPage(userPage.getTotalPages())
                 .total(userPage.getTotalElements())
                 .users(userPage.getContent())

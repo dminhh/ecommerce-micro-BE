@@ -1,7 +1,7 @@
 package com.infor.mappers;
 
-import com.infor.DTO.AddressDTO;
-import com.infor.DTO.AddressResponseDTO;
+import com.infor.data.AddressReq;
+import com.infor.data.AddressResponse;
 import com.infor.models.Address;
 import com.infor.models.City;
 import com.infor.models.District;
@@ -23,7 +23,7 @@ public interface AddressMapper {
     @Mapping(source = "aDTO.user_id", target = "user_id")
     @Mapping(source = "aDTO.id", target = "id")
     @Mapping(source = "phone", target = "phone")
-    Address addressInputToAddress(AddressDTO aDTO, String phone);
+    Address addressInputToAddress(AddressReq aDTO, String phone);
 
     // Tạo phương thức để ánh xạ field 'direction' từ City, District, Ward
     default String mapDirection(City city, District district, Ward ward) {
@@ -38,10 +38,10 @@ public interface AddressMapper {
     @Mapping(source = "ward.id", target = "ward_code") // Ánh xạ ID của Ward
     @Mapping(source = "id", target = "id") // Ánh xạ ID của Ward
     @Mapping(source = "default", target = "isDefault")
-    AddressResponseDTO addressToAddressDTO(Address address);
+    AddressResponse addressToAddressDTO(Address address);
 
 
-    // Phương thức ánh xạ List<Address> thành List<AddressDTO>
+    // Phương thức ánh xạ List<Address> thành List<AddressReq>
 
-    List<AddressResponseDTO> addressListToAddressDTOList(List<Address> addresses);
+    List<AddressResponse> addressListToAddressDTOList(List<Address> addresses);
 }

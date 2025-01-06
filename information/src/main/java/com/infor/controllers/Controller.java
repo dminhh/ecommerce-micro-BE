@@ -1,8 +1,8 @@
 package com.infor.controllers;
 
 import com.common.DTO.ResponseObject;
-import com.infor.DTO.AccountDTO;
-import com.infor.DTO.UserDTO;
+import com.infor.data.AccountResponse;
+import com.infor.data.UserResp;
 import com.infor.filters.JwtTokenService;
 import com.infor.services.IRedisInfoService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,12 +34,12 @@ public abstract class Controller<T> {
         );
     }
 
-    public AccountDTO getAccount(HttpServletRequest request) {
+    public AccountResponse getAccount(HttpServletRequest request) {
         int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getAccount(account_id);
     }
 
-    public UserDTO getUser(HttpServletRequest request) {
+    public UserResp getUser(HttpServletRequest request) {
         int account_id = getAccountIdFromTokenRequest(request);
         return redisProdService.getUserByAccount(account_id);
     }

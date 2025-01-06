@@ -4,7 +4,7 @@ import com.common.DTO.ResponseObject;
 import com.common.controllers.ControllerUtil;
 import com.common.services.IEmailService;
 import com.common.services.IRedisService;
-import com.iden.DTO.*;
+import com.iden.data.*;
 import com.iden.custom.CustomClientException;
 import com.iden.mappers.AccountMapper;
 import com.iden.models.Account;
@@ -16,8 +16,6 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,7 +55,7 @@ public class AuthController {
      * Khi tai khoan cua nguoi dung da xac thuc moi co the dang nhap he thong
      */
     @PostMapping("/login")
-    public ResponseEntity<Object> login(@Valid @RequestBody LoginInputDTO inputDTO) {
+    public ResponseEntity<Object> login(@Valid @RequestBody LoginReq inputDTO) {
         try {
             log.info("login da vao");
             DataOutput<Object> dataOutput = DataOutput.builder().build();
@@ -71,7 +69,7 @@ public class AuthController {
 
 
                 // Gọi API ngoài thông qua Feign client
-                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                ResponseEntity<UserClientResponse> externalApiResponse =null;
                 try {
                     externalApiResponse = userClient.getUserInfo("Bearer " + JWT);
                 }catch (CustomClientException e){
@@ -80,31 +78,31 @@ public class AuthController {
 
 
                 log.info("code");
-                UserDTO userDTO=null;
+                UserReq userReq =null;
                 if(externalApiResponse==null) {
 //                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
                 }
 //                if (externalApiResponse.getStatusCode().is2xxSuccessful())
                 else{
                     log.info("success");
-                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    UserClientResponse userInfo = (UserClientResponse)externalApiResponse.getBody();
                     // Xử lý dữ liệu từ API ngoài nếu cần
-                    userDTO= (UserDTO) userInfo.getData();
+                    userReq = (UserReq) userInfo.getData();
 
                 }
-                if(userDTO==null ){
+                if(userReq ==null ){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
                 }
-                if(!userDTO.isActive()){
+                if(!userReq.isActive()){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
                 }
                 redisAccountService.pushTokenToRedis(JWT,account.get().getId());
-                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                AccountResponse accountResponse = accountMapper.accountToAccountDTO(account.get(), userReq);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);
-                respDTO.setAccount(accountDTO);
+                respDTO.setAccount(accountResponse);
 
                 return ControllerUtil.ok(respDTO);
             } else {
@@ -147,7 +145,7 @@ public class AuthController {
 
 
                 // Gọi API ngoài thông qua Feign client
-                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                ResponseEntity<UserClientResponse> externalApiResponse =null;
                 try {
                     externalApiResponse = userClient.getUserInfo("Bearer " + JWT);
                 }catch (CustomClientException e){
@@ -156,22 +154,22 @@ public class AuthController {
 
 
                 log.info("code");
-                UserDTO userDTO=null;
+                UserReq userReq =null;
                 if(externalApiResponse==null) {
 //                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
                 }
 //                if (externalApiResponse.getStatusCode().is2xxSuccessful())
                 else{
                     log.info("success");
-                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    UserClientResponse userInfo = (UserClientResponse)externalApiResponse.getBody();
                     // Xử lý dữ liệu từ API ngoài nếu cần
-                    userDTO= (UserDTO) userInfo.getData();
+                    userReq = (UserReq) userInfo.getData();
 
                 }
-                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                AccountResponse accountResponse = accountMapper.accountToAccountDTO(account.get(), userReq);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 respDTO.setToken(JWT);
-                respDTO.setAccount(accountDTO);
+                respDTO.setAccount(accountResponse);
 
                 return ControllerUtil.ok(respDTO);
             } else {
@@ -194,7 +192,7 @@ public class AuthController {
         try {
 
             DataOutput<Object> dataOutput = DataOutput.builder().build();
-            AccountDTO respDTO = AccountDTO.builder().build();
+            AccountResponse respDTO = AccountResponse.builder().build();
             Optional<Account> account = accountService.getAccountById(accountId);
             //check pass
             if (account.isPresent()) {
@@ -245,12 +243,12 @@ public class AuthController {
             log.info("account, {}" , accountId);
             ResponseLoginDTO responseLoginDTO=  ResponseLoginDTO.builder().build();
             DataOutput<Object> dataOutput = DataOutput.builder().build();
-            AccountDTO respDTO = AccountDTO.builder().build();
+            AccountResponse respDTO = AccountResponse.builder().build();
             Optional<Account> account = accountService.getAccountById(Integer.parseInt(accountId));
             //check pass
             if (account.isPresent()) {
                 // Gọi API ngoài thông qua Feign client
-                ResponseEntity<UserClientResponseDTO> externalApiResponse =null;
+                ResponseEntity<UserClientResponse> externalApiResponse =null;
                 try {
                     externalApiResponse = userClient.getUserInfo("Bearer " + authHeader.substring(7));
                 }catch (CustomClientException e){
@@ -259,36 +257,36 @@ public class AuthController {
 
 
                 log.info("code");
-                UserDTO userDTO=null;
+                UserReq userReq =null;
                 if(externalApiResponse==null) {
 //                    return ControllerUtil.error("Lỗi khi gọi API ngoài");
                 }
 //                if (externalApiResponse.getStatusCode().is2xxSuccessful())
                 else{
                     log.info("success");
-                    UserClientResponseDTO userInfo = (UserClientResponseDTO)externalApiResponse.getBody();
+                    UserClientResponse userInfo = (UserClientResponse)externalApiResponse.getBody();
                     // Xử lý dữ liệu từ API ngoài nếu cần
-                    userDTO= (UserDTO) userInfo.getData();
+                    userReq = (UserReq) userInfo.getData();
 
                 }
-                if(userDTO==null ){
+                if(userReq ==null ){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Dang nhap khong thanh cong");
                 }
-                if(!userDTO.isActive()){
+                if(!userReq.isActive()){
                     dataOutput.setMessage("Dang nhap khong thanh cong");
                     return ControllerUtil.invalidated(null, "Tai khoan cua ban da bi khoa");
                 }
                 String JWT = jwtTokenService.generateToken(account.get());
 
-//                assert userDTO != null;
+//                assert userReq != null;
                 redisAccountService.pushTokenToRedis(JWT,Integer.parseInt(accountId));
-                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+                AccountResponse accountResponse = accountMapper.accountToAccountDTO(account.get(), userReq);
                 dataOutput.setSuccess(true).setData(JWT).setMessage("Dang nhap thanh cong");
                 responseLoginDTO.setToken(JWT);
-                responseLoginDTO.setAccount(accountDTO);
+                responseLoginDTO.setAccount(accountResponse);
 
-//                AccountDTO accountDTO = accountMapper.accountToAccountDTO(account.get(),userDTO);
+//                AccountResponse accountResponse = accountMapper.accountToAccountDTO(account.get(),userReq);
                 return ControllerUtil.ok(responseLoginDTO);
             } else {
                 dataOutput.setMessage("Dang nhap khong thanh cong");
@@ -374,7 +372,7 @@ public class AuthController {
      * Chuc nang dang ky nguoi dung
      */
     @PostMapping("/registry")
-    public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInputDTO inputDTO) {
+    public ResponseEntity<DataOutput<Object>> registry(@Valid @RequestBody RegistryInput inputDTO) {
         log.info("register");
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
@@ -398,13 +396,13 @@ public class AuthController {
             inputDTO.setPassword(passwordEncoder.encode(inputDTO.getPassword()));
 
             Account account = accountService.createAccount(accountMapper.registryInputToAccount(inputDTO, role));
-            InitialUserDTO initialUserDTO= InitialUserDTO.builder()
+            InitialUser initialUser = InitialUser.builder()
                     .is_active(true)
                     .user_name(inputDTO.getUsername())
                     .email(inputDTO.getEmail())
                     .account_id(account.getId()+"")
                     .build();
-            userClient.initialUser(initialUserDTO);
+            userClient.initialUser(initialUser);
             dataOutput.setSuccess(true).setData(null).setMessage("Tao tai khoan thanh cong");
             return ResponseEntity.ok(dataOutput);
 
@@ -419,7 +417,7 @@ public class AuthController {
      * Su dung email de nhan ma OTP
      */
     @GetMapping("/forgot/request")
-    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestBody SendMailInputDTO request) {
+    public ResponseEntity<DataOutput<Object>> requestForgotPassword(@Valid @RequestBody SendMailInput request) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             String email=request.getEmail();
@@ -482,15 +480,15 @@ public class AuthController {
      * Chi co the hoat dong khi da dang nhap
      */
     @PostMapping("/change/request")
-    public ResponseEntity<DataOutput<Object>> requestChangePassword(@Valid @RequestBody ChangeInputDTO changeInputDTO) {
-        Optional<Account> account = accountService.getAccountByUsername(changeInputDTO.getUsername());
+    public ResponseEntity<DataOutput<Object>> requestChangePassword(@Valid @RequestBody ChangeInput changeInput) {
+        Optional<Account> account = accountService.getAccountByUsername(changeInput.getUsername());
         DataOutput<Object> dataOutput = DataOutput.builder().build();
         try {
             if (accounts.get(account.get().getId()) != null) {
                 dataOutput.setMessage("Tai khoan dang thuc hien yeu cau thay doi thong tin");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
-            if (accountService.checkIfUsernameExists(changeInputDTO.getUsername())) {
+            if (accountService.checkIfUsernameExists(changeInput.getUsername())) {
                 dataOutput.setMessage("Username da ton tai");
                 return ResponseEntity.badRequest().body(dataOutput);
             }
@@ -514,8 +512,8 @@ public class AuthController {
 
     //can xoa thay doi trong vong 2 phut neu khong xac thuc otp
     @PostMapping("/change/response")
-    public ResponseEntity<DataOutput<Object>> responseChangePassword(@Valid @RequestBody ChangeInputDTO changeInputDTO) {
-        Optional<Account> account = accountService.getAccountByUsername(changeInputDTO.getUsername());
+    public ResponseEntity<DataOutput<Object>> responseChangePassword(@Valid @RequestBody ChangeInput changeInput) {
+        Optional<Account> account = accountService.getAccountByUsername(changeInput.getUsername());
         DataOutput<Object> dataOutput = DataOutput.builder().build();
         try {
             if (accounts.get(account.get().getId()) != null) {
@@ -526,8 +524,8 @@ public class AuthController {
             if (otp != null) {
                 Account accountInChange = Account.builder()
                         .id(account.get().getId())
-                        .username(changeInputDTO.getUsername())
-                        .password(changeInputDTO.getPassword())
+                        .username(changeInput.getUsername())
+                        .password(changeInput.getPassword())
 //                        .phone(account.get().getPhone())
                         .email(account.get().getEmail())
                         .updated_at(LocalDateTime.now())
@@ -548,7 +546,7 @@ public class AuthController {
 
     //Gui mat khau cho nguoi dung khi quen mat khau
     @PostMapping("/forgot-password")
-    public ResponseEntity<DataOutput<Object>> forgotPassword(@Valid @RequestBody SendMailInputDTO request) {
+    public ResponseEntity<DataOutput<Object>> forgotPassword(@Valid @RequestBody SendMailInput request) {
         try {
             DataOutput<Object> dataOutput = DataOutput.builder().build();
             String email=request.getEmail();
@@ -577,7 +575,7 @@ public class AuthController {
 
 
     @PostMapping("/change-password")
-    public ResponseEntity<DataOutput<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangePasswordDTO request) {
+    public ResponseEntity<DataOutput<Object>> changePassword(HttpServletRequest httpServletRequest,@RequestBody ChangePasswordRequest request) {
         try {
             String authHeader = httpServletRequest.getHeader("Authorization");
             String accountId = jwtTokenService.getAccountId(authHeader.substring(7))+"";
@@ -618,7 +616,7 @@ public class AuthController {
 
 
     @PostMapping("/change-email")
-    public ResponseEntity<DataOutput<Object>> changeMail(HttpServletRequest httpServletRequest,@RequestBody ChangeMailDTO request) {
+    public ResponseEntity<DataOutput<Object>> changeMail(HttpServletRequest httpServletRequest,@RequestBody ChangeMailRequest request) {
         try {
 
             String authHeader = httpServletRequest.getHeader("Authorization");

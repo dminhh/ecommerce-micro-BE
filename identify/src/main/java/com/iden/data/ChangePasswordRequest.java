@@ -1,7 +1,5 @@
-package com.iden.DTO;
+package com.iden.data;
 
-import com.iden.validators.ICharPassword;
-import com.iden.validators.ICharUsername;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,6 +9,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class ChangeMailDTO {
-    private String newEmail;
+public class ChangePasswordRequest {
+    private String oldPassword;
+    private String newPassword;
 }

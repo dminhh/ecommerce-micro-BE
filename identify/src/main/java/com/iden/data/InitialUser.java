@@ -1,12 +1,11 @@
-package com.iden.DTO;
+package com.iden.data;
 
 import lombok.Builder;
 import lombok.Data;
-import org.springframework.stereotype.Component;
 
 @Data
 @Builder
-public class InitialUserDTO {
+public class InitialUser {
     private String user_name;
     private String email;
     private boolean is_active;

@@ -1,8 +1,8 @@
 package com.iden.mappers;
 
-import com.iden.DTO.AccountDTO;
-import com.iden.DTO.RegistryInputDTO;
-import com.iden.DTO.UserDTO;
+import com.iden.data.AccountResponse;
+import com.iden.data.RegistryInput;
+import com.iden.data.UserReq;
 import com.iden.models.Account;
 import com.iden.models.Role;
 import org.mapstruct.Mapper;
@@ -17,7 +17,7 @@ public interface AccountMapper {
     @Mapping(source = "regis.email", target = "email")
     @Mapping(source = "role", target = "role")
     @Mapping(target = "id", ignore = true) // Bỏ qua ánh xạ cho id
-    Account registryInputToAccount(RegistryInputDTO regis, Role role);
+    Account registryInputToAccount(RegistryInput regis, Role role);
 
 
 
@@ -27,5 +27,5 @@ public interface AccountMapper {
     @Mapping(source = "account.role", target = "role")
     @Mapping(source = "user", target = "user")
     @Mapping(source = "account.id", target = "id")
-    AccountDTO accountToAccountDTO(Account account, UserDTO user);
+    AccountResponse accountToAccountDTO(Account account, UserReq user);
 }

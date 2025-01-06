@@ -1,4 +1,4 @@
-package com.iden.DTO;
+package com.iden.data;
 
 import com.common.utils.otp.GenerateOTPCode;
 import jakarta.persistence.*;

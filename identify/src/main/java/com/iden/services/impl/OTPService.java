@@ -3,7 +3,7 @@ package com.iden.services.impl;
 import com.common.services.IRedisService;
 import com.common.utils.ConvertJson;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.iden.DTO.OTP;
+import com.iden.data.OTP;
 import com.iden.services.IOTPService;
 import com.common.utils.otp.GenerateOTPCode;
 import org.springframework.beans.factory.annotation.Autowired;
