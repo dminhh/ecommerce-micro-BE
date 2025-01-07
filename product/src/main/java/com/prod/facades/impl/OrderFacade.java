@@ -74,6 +74,7 @@ public class OrderFacade implements IOrderFacade {
 
     @Override
     public void createOrder(OrderInfo orderInfo) {
+        boolean available = false;
         Order order = orderService.createOrder(
                 Order.builder()
                         .user_id(orderInfo.getUser_id())
@@ -115,17 +116,19 @@ public class OrderFacade implements IOrderFacade {
                     .add(CreateOrderProductIfTrue.builder()
                             .orderProductService(orderProductService)
                             .cartProductService(cartProductService)
-                            .build());
+                            .build())
+                    .add(new CallNotification());
             chain.execute(data);
             if (!data.isSuccess()) {
                 log.error(data.getMessage());
             } else {
                 log.info("Dat hang thanh cong");
-                long total = order.getTotal();
-                order.setTotal(total + data.getValue().getQuantity() * data.getValue().getPrice());
+                available = true;
+//                long total = order.getTotal();
+//                order.setTotal(total + data.getValue().getQuantity() * data.getValue().getPrice());
             }
         }
-        if (order.getTotal() > 0) {
+        if (available) {
             order.setUpdate_at(LocalDateTime.now());
             orderService.createOrder(order);
             billService.createBill(
