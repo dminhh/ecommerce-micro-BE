@@ -8,6 +8,8 @@ import com.prod.chains.createProduct.*;
 import com.prod.chains.getProducts.*;
 import com.prod.facades.data.ProductInfo;
 import com.prod.facades.IProductFacade;
+import com.prod.facades.flaskAPIs.GetLabelFromFlask;
+import com.prod.facades.flaskAPIs.UpdateFAISSIndex;
 import com.prod.models.details.Detail;
 import com.prod.models.elk.ESProducts;
 import com.prod.models.products.*;
@@ -58,6 +60,10 @@ public class ProductFacade implements IProductFacade {
     @Autowired
     private ConvertListPage<ProductInfo> convertListPage;
     @Autowired
+    private UpdateFAISSIndex updateFAISSIndex;
+    @Autowired
+    private GetLabelFromFlask flask;
+    @Autowired
     private IESProductService esService;
     @Autowired
     private ConvertESToProductDTO esToProductDTO;
@@ -79,6 +85,7 @@ public class ProductFacade implements IProductFacade {
                     .add(GetLabelByName.builder()
                             .labelService(labelService)
                             .labelProductService(labelProductService)
+                            .flask(flask)
                             .build())
                     .add(new CreateImages(imageService))
                     .add(CreateCSPs.builder()
@@ -92,7 +99,8 @@ public class ProductFacade implements IProductFacade {
                             .build())
                     .add(CreateSignature.builder()
                             .productService(productService)
-                            .build());
+                            .build())
+                    .add(new UpdateFAISSFromFlask(updateFAISSIndex));
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
                 try {
@@ -138,6 +146,7 @@ public class ProductFacade implements IProductFacade {
                     .add(GetLabelByName.builder()
                             .labelService(labelService)
                             .labelProductService(labelProductService)
+                            .flask(flask)
                             .build())
                     .add(new CreateImages(imageService))
                     .add(CreateCSPs.builder()
@@ -151,7 +160,8 @@ public class ProductFacade implements IProductFacade {
                             .build())
                     .add(CreateSignature.builder()
                             .productService(productService)
-                            .build());
+                            .build())
+                    .add(new UpdateFAISSFromFlask(updateFAISSIndex));
             chain.execute(dataDTO);
             if (dataDTO.isSuccess()) {
                 try {

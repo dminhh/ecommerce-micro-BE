@@ -4,6 +4,7 @@ import com.common.DTO.ResponseObject;
 import com.prod.JPARepositories.batchs.ProductDataRepository;
 import com.prod.batch.DTO.ProductData;
 import com.prod.facades.IBatchFacade;
+import com.prod.facades.flaskAPIs.GetLabelFromFlask;
 import com.prod.models.ENUM.Type_Image;
 import com.prod.models.carts.Color;
 import com.prod.models.carts.Color_Size_Product;
@@ -74,6 +75,8 @@ public class BatchFacade implements IBatchFacade {
     private ProductDataRepository dataRepository;
     @Autowired
     private ISmallQuantityService smallQuantityService;
+    @Autowired
+    private GetLabelFromFlask flask;
 
     @Override
     public ResponseObject<String> insertDetail() {
@@ -402,7 +405,7 @@ public class BatchFacade implements IBatchFacade {
     }
 
     private Set<String> createLabelProduct(Category category, int productId, String title, List<String> sig) {
-        String[] cateCode = getLabel(title);
+        String[] cateCode = flask.getLabel(title);
         if (cateCode == null) {
             cateCode = category.getName().toUpperCase().split(" ");
         }
@@ -433,50 +436,5 @@ public class BatchFacade implements IBatchFacade {
 
         }
         return sigBuilder;
-    }
-
-    private String[] getLabel(String title) {
-        try {
-            // Tạo RestTemplate
-            RestTemplate restTemplate = new RestTemplate();
-
-            // Tạo request body
-            Map<String, String> requestBody = Map.of("title", title);
-
-            // Cấu hình headers
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
-
-            // Gửi POST request tới Flask
-            ResponseEntity<Map> response = restTemplate.exchange(
-                    "http://localhost:5000/label",
-                    HttpMethod.POST,
-                    entity,
-                    Map.class
-            );
-
-            // Xử lý kết quả trả về
-            if (response.getStatusCode() == HttpStatus.OK) {
-                Map<String, Object> responseBody = response.getBody();
-                if (requestBody.get("title") != null) {
-                    assert responseBody != null;
-                    List<String> rawLabels = (List<String>)
-                            responseBody.get("labels");
-                    log.info("Nhan duoc cac nhan: " + rawLabels);
-                    // Chuẩn hóa nhãn: loại bỏ khoảng trắng thừa
-                    return rawLabels.stream()
-                            .map(String::trim)
-                            .filter(label -> !label.isEmpty()) // Loại bỏ nhãn rỗng
-                            .toArray(String[]::new);
-                }
-            }
-            return null;
-
-        } catch (Exception e) {
-            log.error("Lỗi khi gọi Flask API: " + e.getMessage() + "\nVoi san pham " + title);
-            return null;
-        }
     }
 }
