@@ -38,6 +38,7 @@ public class AuthConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/registry",
+                                "/api/auth/insert",
                                 "/api/auth/forgot/request",
                                 "/api/auth/forgot-password",
                                 "/api/batch",

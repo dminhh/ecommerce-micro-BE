@@ -1,6 +1,7 @@
 package com.iden.services;
 
 import com.iden.data.InitialUser;
+import com.iden.data.InitialUser1;
 import com.iden.data.UserClientResponse;
 import com.iden.configs.FeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -20,4 +21,7 @@ public interface IUserClient {
 
     @PostMapping("/api/info/user/create")
     ResponseEntity<UserClientResponse> initialUser(@RequestBody InitialUser initialUser);
+
+    @PostMapping("/api/info/user/create")
+    ResponseEntity<UserClientResponse> initialUser2(@RequestBody InitialUser1 initialUser);
 }

@@ -2,6 +2,7 @@ package com.iden.models;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.checkerframework.common.aliasing.qual.Unique;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -28,6 +29,7 @@ public class Account implements UserDetails {
 //    @Column(name = "phone")
 //    private String phone;
     @Column(name = "email")
+    @Unique
     private String email;
 //    @Enumerated(EnumType.STRING)
 //    private Role role;
