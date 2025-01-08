@@ -22,8 +22,8 @@ public class Order {
     private int user_id;
     @Builder.Default
     private String status = Order_Status.CHO_XAC_NHAN.toString();
-    @Transient
-    private long total;
+//    @Transient
+//    private long total;
     private LocalDateTime date;
     @Builder.Default
     private LocalDateTime create_at = LocalDateTime.now();
